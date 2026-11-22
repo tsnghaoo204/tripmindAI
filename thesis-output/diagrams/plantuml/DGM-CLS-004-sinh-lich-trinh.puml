@@ -1,0 +1,51 @@
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0288D1
+  ArrowColor #0288D1
+  HeaderBackgroundColor #E1F5FE
+}
+
+class "AiPlannerUI" <<boundary>> {
+  + hienThiFormTuyChonAI()
+  + guiYeuCauSinhLichTrinh()
+  + hienThiTienTrinhXuLy()
+  + xemLichTrinhGoiY()
+}
+
+class "AiTripPlannerController" <<control>> {
+  + sinhLichTrinhAI(tripId, dto)
+  + xayDungPromptCauTruc(trip, weather)
+  + kiemTraCuPhapVaToaDo(json)
+  + luuLichTrinhVaoCSDL(tripId, plan)
+}
+
+class "TRIPS" <<entity>> {
+  - id : bigint
+  - destination_id : bigint
+  - start_date : date
+  - end_date : date
+  - budget : bigint
+  --
+  + layThongTinChuyenDi(id)
+}
+
+class "ACTIVITIES" <<entity>> {
+  - id : bigint
+  - itinerary_day_id : bigint
+  - title : varchar(200)
+  - order_index : smallint
+  --
+  + luuHangLoatHoatDong(list)
+}
+
+AiPlannerUI "1" --> "1" AiTripPlannerController : goiXuLy
+AiTripPlannerController "1" --> "*" TRIPS : docDuLieu
+AiTripPlannerController "1" --> "*" ACTIVITIES : taoHoatDong
+@enduml

@@ -1,0 +1,160 @@
+@startuml DGM-ERD-001-tong-the
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5597
+  ArrowColor #2F5597
+  HeaderBackgroundColor #2F5597
+}
+
+entity "users" as users {
+  * id : bigint <<PK>>
+  --
+  * email : varchar(255) <<UQ>>
+  * password_hash : varchar(72)
+  * name : varchar(120)
+  role : varchar(16)
+  is_active : boolean
+  token_version : int
+}
+
+entity "user_preferences" as user_pref {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  travel_style : varchar(16)
+  budget_preference : varchar(16)
+  preferences_json : jsonb
+}
+
+entity "destinations" as dests {
+  * id : bigint <<PK>>
+  --
+  name : varchar(160)
+  country : varchar(80)
+  latitude : numeric
+  longitude : numeric
+}
+
+entity "trips" as trips {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  * destination_id : bigint <<FK>>
+  * title : varchar(160)
+  start_date : date
+  end_date : date
+  budget : bigint
+  currency : char(3)
+}
+
+entity "itinerary_days" as days {
+  * id : bigint <<PK>>
+  --
+  * trip_id : bigint <<FK>>
+  day_number : smallint
+  date : date
+}
+
+entity "activities" as acts {
+  * id : bigint <<PK>>
+  --
+  * itinerary_day_id : bigint <<FK>>
+  place_id : bigint <<FK>>
+  title : varchar(200)
+  start_time : time
+  end_time : time
+  estimated_cost : bigint
+  order_index : smallint
+}
+
+entity "places" as places {
+  * id : bigint <<PK>>
+  --
+  * provider : varchar(24)
+  * external_id : varchar(255)
+  name : varchar(255)
+  category : varchar(64)
+  rating : numeric(2,1)
+}
+
+entity "expenses" as expenses {
+  * id : bigint <<PK>>
+  --
+  * trip_id : bigint <<FK>>
+  category : varchar(16)
+  amount : bigint
+  expense_date : date
+}
+
+entity "trip_checklist_items" as checklist {
+  * id : bigint <<PK>>
+  --
+  * trip_id : bigint <<FK>>
+  title : varchar(120)
+  category : varchar(16)
+  is_done : boolean
+}
+
+entity "conversations" as convs {
+  * id : bigint <<PK>>
+  --
+  * trip_id : bigint <<FK>>
+  * user_id : bigint <<FK>>
+  title : varchar(160)
+}
+
+entity "messages" as msgs {
+  * id : bigint <<PK>>
+  --
+  * conversation_id : bigint <<FK>>
+  role : varchar(16)
+  content : text
+}
+
+entity "ai_proposals" as proposals {
+  * id : bigint <<PK>>
+  --
+  * trip_id : bigint <<FK>>
+  status : varchar(16)
+  changes_json : jsonb
+}
+
+entity "blog_posts" as blogs {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  trip_id : bigint <<FK>>
+  title : varchar(200)
+  content : text
+}
+
+entity "destination_knowledge" as know {
+  * id : bigint <<PK>>
+  --
+  * destination_id : bigint <<FK>>
+  title : varchar(200)
+  content : text
+  category : varchar(32)
+}
+
+users ||--o| user_pref : "1..1"
+users ||--o{ trips : "1..*"
+dests ||--o{ trips : "1..*"
+trips ||--o{ days : "1..*"
+days ||--o{ acts : "1..*"
+places ||--o{ acts : "0..*"
+trips ||--o{ expenses : "1..*"
+trips ||--o{ checklist : "1..*"
+trips ||--o{ convs : "1..*"
+convs ||--o{ msgs : "1..*"
+trips ||--o{ proposals : "1..*"
+users ||--o{ blogs : "1..*"
+dests ||--o{ know : "1..*"
+@enduml

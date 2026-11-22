@@ -4,7 +4,7 @@
 
 Du lịch đang trở thành nhu cầu phổ biến trong đời sống, đặc biệt là các chuyến đi tự túc của cá nhân, gia đình hoặc nhóm bạn. Tuy nhiên, việc lập kế hoạch cho một chuyến đi vẫn tiêu tốn nhiều thời gian: người dùng phải tự tìm kiếm điểm tham quan, quán ăn, nơi lưu trú trên nhiều nguồn khác nhau, tự sắp xếp thứ tự di chuyển trong ngày, ước tính chi phí, theo dõi thời tiết và chuẩn bị đồ dùng cần mang theo. Thông tin thường nằm rải rác ở các ứng dụng bản đồ, trang đánh giá, mạng xã hội và bảng tính cá nhân nên khó tổng hợp và dễ bỏ sót.
 
-Sự phát triển của các mô hình ngôn ngữ lớn mở ra khả năng hỗ trợ lập kế hoạch bằng ngôn ngữ tự nhiên. Dù vậy, nếu chỉ sử dụng một chatbot thông thường, hệ thống dễ đưa ra địa điểm không có thật, thông tin lỗi thời hoặc tự ý thay đổi kế hoạch mà người dùng không kiểm soát được. Vì vậy cần một cách tiếp cận trong đó trí tuệ nhân tạo đóng vai trò tác tử (AI Agent): được phép đọc dữ liệu chuyến đi, gọi các công cụ nghiệp vụ và dịch vụ dữ liệu thực, nhưng mọi thay đổi chỉ được ghi vào kế hoạch khi người dùng chấp thuận.
+Sự phát triển của các mô hình ngôn ngữ lớn mở ra khả năng hỗ trợ lập kế hoạch bằng ngôn ngữ tự nhiên. Dù vậy, nếu chỉ sử dụng một chatbot thông thường, hệ thống dễ đưa ra địa điểm không có thật, thông tin lỗi thời hoặc tự ý thay đổi kế hoạch mà người dùng không kiểm soát được. Vì vậy cần một cách tiếp cận trong đó trí tuệ nhân tạo đóng vai trò tác tử AI Agent: được phép đọc dữ liệu chuyến đi, gọi các công cụ nghiệp vụ và dịch vụ dữ liệu thực, nhưng mọi thay đổi chỉ được ghi vào kế hoạch khi người dùng chấp thuận.
 
 Xuất phát từ nhu cầu đó, đề tài “XÂY DỰNG ỨNG DỤNG WEB LẬP KẾ HOẠCH DU LỊCH THÔNG MINH TRIPMIND AI” được lựa chọn nhằm xây dựng một ứng dụng web giúp người dùng tạo chuyến đi, lập lịch trình theo ngày, quản lý ngân sách và danh sách chuẩn bị, đồng thời được trợ lý AI hỗ trợ đề xuất lịch trình dựa trên địa điểm thực, dữ liệu thời tiết và kinh nghiệm do cộng đồng chia sẻ.
 
@@ -23,7 +23,7 @@ Mục tiêu của đề tài là xây dựng một hệ thống web lập kế h
 
 ## 3. Đối tượng và phạm vi
 
-Đối tượng sử dụng hệ thống gồm người dùng có nhu cầu lập kế hoạch du lịch tự túc và quản trị viên vận hành nền tảng. Phạm vi đề tài tập trung vào ứng dụng web (giao diện tiếng Việt) chạy trên trình duyệt máy tính và thiết bị di động, dữ liệu điểm đến hướng tới người dùng Việt Nam với đơn vị tiền tệ mặc định là đồng Việt Nam. Các nghiệp vụ đặt phòng, thanh toán trực tuyến, chia sẻ chi phí giữa nhiều thành viên và ứng dụng di động gốc nằm ngoài phạm vi của đồ án.
+Đối tượng sử dụng hệ thống gồm người dùng có nhu cầu lập kế hoạch du lịch tự túc và quản trị viên vận hành nền tảng. Phạm vi đề tài tập trung vào ứng dụng web giao diện tiếng Việt chạy trên trình duyệt máy tính và thiết bị di động, dữ liệu điểm đến hướng tới người dùng Việt Nam với đơn vị tiền tệ mặc định là đồng Việt Nam. Các nghiệp vụ đặt phòng, thanh toán trực tuyến, chia sẻ chi phí giữa nhiều thành viên và ứng dụng di động gốc nằm ngoài phạm vi của đồ án.
 
 ## 4. Phương pháp thực hiện
 

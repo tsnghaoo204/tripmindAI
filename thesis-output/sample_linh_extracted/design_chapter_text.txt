@@ -1,0 +1,486 @@
+=== PAGE 60 ===
+ 50 
+CHƯƠNG 2. THIẾT KẾ HỆ THỐNG 
+Thiết kế hệ thống là quá trình thiết kế kiến trúc và các thành phần của hệ 
+thống phần mềm để đáp ứng các yêu cầu nghiệp vụ cụ thể. Quá trình này bao 
+gồm việc xác định kiến trúc tổng thể, các thành phần, các mô đun và giao diện 
+của hệ thống, cũng như xác định các công nghệ và công cụ sẽ được sử dụng để 
+triển khai hệ thống. 
+2.1.Mô hình kiến trúc MVVM 
+2.1.1.Khái niệm 
+MVVM (Model – View – ViewModel) là một mô hình kiến trúc phần 
+mềm được sử dụng phổ biến trong phát triển ứng dụng, đặc biệt là các ứng dụng 
+có giao diện người dùng như Android, iOS, WPF,... 
+ 
+Hình 2.1 Mô hình MVVM 
+Mô hình này được phát triển nhằm cải thiện những hạn chế của MVC và 
+MVP, đặc biệt là vấn đề phụ thuộc giữa giao diện (View) và logic xử lý. 
+Các hoạt động của MVVM: 
+- View: Tương tự như trong mô hình MVC, View là phần giao diện của 
+ứng dụng để hiển thị dữ liệu và nhận tương tác của người dùng. 
+- Model: Cũng tương tự như trong mô hình MVC. Model là các đối tượng 
+giúp truy xuất và thao tác trên dữ liệu thực sự. 
+
+
+=== PAGE 61 ===
+ 51 
+- ViewModel: Lớp trung gian giữa View và Model. ViewModel có thể 
+được xem là thành phần thay thế cho Controller trong mô hình MVC. Nó 
+chứa các mã lệnh cần thiết để thực hiện data binding, command. 
+Đặc điểm 
+- Phân tách rõ ràng: MVVM giúp phân tách giữa logic và view một cách 
+rõ ràng và rạch ròi. 
+- Hỗ trợ unit test hiệu quả: MVVM hỗ trợ unit test hiệu quả. 
+- Hỗ trợ tốt cho dự án hỗ trợ nhiều loại thiết bị và kích thước khác nhau. 
+- ViewModel không hề biết gì về View: Một ViewModel có thể được sử 
+dụng cho nhiều View (one-to-many). 
+So sánh mô hình MVVM và mô hình khác 
+- Mô hình MVVM có nhiều điểm khác biệt so với các mô hình kiến trúc 
+truyền thống như MVC và MVP. Trong khi ở MVC, Controller đóng vai 
+trò trung gian giữa View và Model nhưng vẫn tồn tại sự phụ thuộc khá 
+chặt chẽ giữa các thành phần, thì MVVM sử dụng ViewMode l để tách 
+biệt hoàn toàn giao diện và logic xử lý. Đặc biệt, MVVM hỗ trợ cơ chế 
+Data Binding giúp View có thể tự động cập nhật khi dữ liệu thay đổi mà 
+không cần can thiệp thủ công như trong MVC. 
+- So với MVP, MVVM tiếp tục cải tiến bằng cách giảm sự phụ thuộc giữa 
+thành phần trung gian và View. Trong MVP, Presenter vẫn cần biết và 
+tương tác trực tiếp với View thông qua interface, dẫn đến việc tăng độ 
+phức tạp trong quản lý và bảo trì. Ngược lại, trong MVVM, ViewModel 
+không hề biết đến sự tồn tại của View mà chỉ cung cấp dữ liệu và xử lý 
+logic, còn View sẽ tự động liên kết thông qua Data Binding. Điều này 
+giúp mã nguồn trở nên linh hoạt hơn và dễ dàng tái sử dụng. 
+- MVVM được đánh giá cao hơn MVC và MVP về khả năng tách biệt các 
+thành phần, hỗ trợ kiểm thử và tự động hóa cập nhật giao diện. Tuy nhiên, 
+MVVM cũng có độ phức tạp cao hơn và yêu cầu lập trình viên phải hiểu 
+rõ cơ chế Data Binding để sử dụng hiệu quả. 
+
+=== PAGE 62 ===
+ 52 
+2.2. Thiết kế Backend 
+2.2.1. Thiết kế CSDL 
+2.2.1.1. Các yêu cầu dữ liệu 
+Sau quá trình phân tích và thu thập dữ liệu, ứng dụng kid learning cần phải 
+lưu trữ các dữ liệu sau: 
+- Các môn học: bao gồm mã môn học, tên môn học. Một môn học chứa 1 
+hay nhiều chủ đề. 
+- Các chủ đề: bao gồm mã chủ đề, tên chủ đề, mã môn học, khối lớp áp 
+dụng. Một chủ đề thuộc về 1 môn học. Một chủ đề chứa 1 hay nhiều 
+câu hỏi. 
+- Các câu hỏi: bao gồm mã câu hỏi, nội dung câu hỏi, loại câu hỏi, đáp 
+án A, đáp án B, đáp án C, đáp án D, đáp án đúng, độ khó, mã chủ đề, 
+mã người tạo, thời gian tạo. Một câu hỏi thuộc về 1 chủ đề. Một câu hỏi 
+có thể nằm trong 1 hay nhiều chi tiết bài tập. 
+- Các bài tập: bao gồm mã bài tập, tên bài tập, mã môn học, lớp nhận bài, 
+thời hạn nộp, trạng thái công bố, mã người tạo, thời gian tạo. Một bài 
+tập có 1 hay nhiều chi tiết bài tập. Một bài tập được tạo ra bởi 1 người 
+dùng. 
+- Các chi tiết bài tập: bao gồm mã bài tập, mã câu hỏi, thứ tự câu hỏi. 
+Một chi tiết bài tập chứa thông tin 1 câu hỏi. Một chi tiết bài tập nằm 
+trong 1 bài tập. 
+- Các người dùng: bao gồm mã người dùng, họ tên, tên đăng nhập, mật 
+khẩu, vai trò, tên lớp, mã avatar, mã người tạo, thời gian tạo, trạng thái 
+hoạt động, trạng thái phê duyệt. Một người dùng có thể tạo ra 0, 1 hoặc 
+nhiều bài tập. Một người dùng có thể có 0, 1 hoặc nhiều kết quả làm 
+bài. Một người dùng có 1 hay nhiều bản ghi tiến độ học tập. 
+- Các kết quả làm bài: bao gồm mã kết quả, mã người dùng, mã bài tập, 
+điểm số, tổng số câu, số câu đúng, thời gian làm bài, thời điểm hoàn 
+
+=== PAGE 63 ===
+ 53 
+thành. Một kết quả thuộc về 1 người dùng. Một kết quả gắn với 1 bài 
+tập. 
+- Các nhật ký trả lời: bao gồm mã nhật ký, mã kết quả, mã câu hỏi, câu 
+trả lời của học sinh, trạng thái đúng sai, thời gian trả lời. Một nhật ký 
+thuộc về 1 kết quả. Một nhật ký ghi lại câu trả lời cho 1 câu hỏi. 
+- Các bản ghi tiến độ: bao gồm mã tiến độ, mã người dùng, mã chủ đề, số 
+bài đã hoàn thành, tổng số bài, thời gian truy cập gần nhất. Một bản ghi 
+tiến độ thuộc về 1 người dùng. Một bản ghi tiến độ theo dõi việc học 1 
+chủ đề. 
+- Các thành tích: bao gồm mã thành tích, tên thành tích, mô tả, biểu 
+tượng, điều kiện đạt được. Một thành tích có thể được nhận bởi 0, 1 
+hoặc nhiều người dùng. 
+- Các thành tích của người dùng: bao gồm mã người dùng, mã thành tích, 
+thời điểm đạt được. Một bản ghi thuộc về 1 người dùng. Một bản ghi 
+ghi nhận 1 thành tích đã đạt. 
+
+=== PAGE 64 ===
+ 54 
+ 
+Hình 2.1: Bảng dữ liệu 
+ 
+
+
+=== PAGE 65 ===
+ 55 
+2.2.2 Các bảng dữ liệu chính 
+2.2.2.1 Bảng Subjects 
+ 
+Hình 2.2: Bảng Subjects 
+2.2.2.2 Bảng Topics 
+ 
+Hình 2.3: Bảng Topics 
+2.2.2.3 Bảng Users 
+ 
+Hình 2.4: Bảng Users 
+2.2.2.4 Bảng Achievements 
+ 
+Hình 2.5: Bảng Achievements 
+ 
+
+
+=== PAGE 66 ===
+ 56 
+2.2.2.5 Bảng Questions 
+ 
+Hình 2.6: Bảng Quetions 
+ 
+2.2.2.6 Bảng Exercises 
+ 
+Hình 2.7: Bảng Exercises 
+2.2.2.7 Bảng Progress 
+ 
+Hình 2.8: Bảng Progress 
+ 
+
+
+=== PAGE 67 ===
+ 57 
+2.2.2.8 Bảng User_Achievements 
+ 
+Hình 2.9: Bảng User_Achievements 
+2.2.2.9 Bảng Results 
+ 
+Hình 2.10: Bảng Results 
+2.2.2.10 Bảng Answer_Logs 
+ 
+Hình 2.11: Bảng Answer_Logs 
+2.2.2.11 Bảng Exercise_Questions 
+ 
+Hình 2.12: Bảng Exercise_Questions 
+ 
+ 
+
+
+=== PAGE 68 ===
+ 58 
+2.2.3. Thiết kế use case 
+2.2.3.1 Use case Đăng nhập 
+ 
+Hình 2.13 Biểu đồ hoạt động của use case Đăng nhập 
+ 
+
+
+=== PAGE 69 ===
+ 59 
+ 
+Hình 2.14 Biểu đồ trình tự của use case Đăng nhập 
+ 
+ 
+Hình 2.15. Biểu đồ lớp chi tiết của use case Đăng nhập 
+ 
+
+
+=== PAGE 70 ===
+ 60 
+2.2.3.2 Use case Đăng ký 
+ 
+Hình 2.16. Biểu đồ hoạt động của use case Đăng ký 
+ 
+
+
+=== PAGE 71 ===
+ 61 
+ 
+Hình 2.17. Biểu đồ trình tự của use case Đăng ký 
+ 
+ 
+Hình 2.18. Biểu đồ lớp chi tiết của use case Đăng ký 
+ 
+
+
+=== PAGE 72 ===
+ 62 
+2.2.3.3 Use case Quản lý giáo viên 
+ 
+Hình 2.19. Biểu đồ hoạt động của use case Quản lý giáo viên 
+ 
+
+
+=== PAGE 73 ===
+ 63 
+ 
+Hình 2.20. Biểu đồ trình tự của use case Quản lý giáo viên 
+ 
+Hình 2.21. Biểu đồ lớp chi tiết của use case Quản lý giáo viên 
+ 
+
+
+=== PAGE 74 ===
+ 64 
+2.2.3.4.Use case Quản lý học sinh 
+Hình 2.22. Biểu đồ hoạt động của use case Quản lý học sinh 
+
+
+=== PAGE 75 ===
+ 65 
+ 
+ 
+Hình 2.23. Biểu đồ trình tự của use case Quản lý học sinh 
+ 
+
+
+=== PAGE 76 ===
+ 66 
+Hình 2.24. Biểu đồ lớp chi tiết của use case Quản lý học sinh 
+ 
+
+
+=== PAGE 77 ===
+ 67 
+2.2.3.5 Use case Quản lý bài tập 
+ 
+Hình 2.25. Biểu đồ hoạt động của use case Quản lý bài tập 
+ 
+
+
+=== PAGE 78 ===
+ 68 
+ 
+Hình 2.26. Biểu đồ trình tự của use case Quản lý bài tập 
+ 
+
+
+=== PAGE 79 ===
+ 69 
+ 
+Hình 2.27. Biểu đồ lớp chi tiết của use case Quản lý bài tập 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  
+
+
+=== PAGE 80 ===
+ 70 
+ 
+2.2.3.6 Use case Quản lý câu hỏi 
+ 
+Hình 2.28. Biểu đồ hoạt động của use case Quản lý câu hỏi 
+ 
+
+
+=== PAGE 81 ===
+ 71 
+ 
+ 
+Hình 2.29. Biểu đồ trình tự của use case Quản lý câu hỏi 
+ 
+
+
+=== PAGE 82 ===
+ 72 
+ 
+Hình 2.30. Biểu đồ lớp chi tiết của use case Quản lý câu hỏi 
+ 
+2.2.3.7 Use case Thống kê 
+ 
+Hình 2.31. Biểu đồ hoạt động của use case Thống kê 
+ 
+
+
+=== PAGE 83 ===
+ 73 
+ 
+Hình 2.32. Biểu đồ trình tự của use case Thống kê 
+ 
+Hình 2.33. Biểu đồ lớp chi tiết của use case Thống kê 
+ 
+
+
+=== PAGE 84 ===
+ 74 
+2.2.3.8 Use case Học tập môn toán 
+ 
+Hình 2.34. Biểu đồ hoạt động của use case Học tập môn toán 
+ 
+
+
+=== PAGE 85 ===
+ 75 
+ 
+Hình 2.35. Biểu đồ trình tự của use case Học tập môn toán 
+ 
+Hình 2.36. Biểu đồ lớp chi tiết của use case Học tập môn toán 
+ 
+
+
+=== PAGE 86 ===
+ 76 
+2.2.3.9 Use case Học tập môn Tiếng Việt 
+ 
+ 
+Hình 2.37. Biểu đồ hoạt động của use case Học tập môn Tiếng Việt 
+ 
+
+
+=== PAGE 87 ===
+ 77 
+ 
+Hình 2.38. Biểu đồ trình tự của use case Học tập môn Tiếng Việt 
+ 
+Hình 2.39. Biểu đồ lớp chi tiết của use case Học tập môn Tiếng Việt 
+ 
+
+
+=== PAGE 88 ===
+ 78 
+2.2.3.10 Use case Gia sư AI 
+ 
+Hình 2.40. Biểu đồ hoạt động của use case Gia sư AI 
+ 
+
+
+=== PAGE 89 ===
+ 79 
+ 
+Hình 2.41. Biểu đồ trình tự của use case Gia sư AI 
+ 
+Hình 2.42. Biểu đồ lớp chi tiết của use case Gia sư AI 
+ 
+
+
+=== PAGE 90 ===
+ 80 
+2.3 Thiết kế Front-end 
+2.3.1 Nguyên tắc thiết kế giao diện 
+- Đơn giản và trực quan: Giao diện nên rõ ràng, dễ hiểu và không rối 
+rắm. Các chức năng chính cần được hiển thị một cách dễ dàng để người 
+dùng có thể truy cập mà không gặp khó khăn. 
+- Nhất quán: Mọi phần của giao diện nên có phong cách và cách bố trí 
+giống nhau, bao gồm màu sắc, font chữ và biểu tượng, để người dùng 
+có thể dễ dàng làm quen. 
+- Phản hồi nhanh chóng: Giao diện cần thông báo cho người dùng biết 
+chuyện gì đang xảy ra sau mỗi thao tác (ví dụ: đổi màu nút khi nhấn, 
+hiển thị thanh tiến trình khi tải dữ liệu). Điều này giúp người dùng cảm 
+thấy họ đang kiểm soát được hệ thống. 
+- Dễ điều hướng: Hệ thống menu và các liên kết cần được sắp xếp logic, 
+giúp người dùng tìm thấy thứ họ cần chỉ trong vài lần nhấp chuột. Cấu 
+trúc thông tin nên được phân cấp rõ ràng để không gây lạc lõng. 
+- Tính linh hoạt và hiệu quả: Giao diện nên được tối ưu hóa cho cả người 
+dùng mới và người dùng chuyên nghiệp. Việc cung cấp các phím tắt 
+hoặc khả năng tùy chỉnh giúp người dùng hoàn thành tác vụ nhanh hơn 
+theo thói quen cá nhân. 
+ 
+
+=== PAGE 91 ===
+ 81 
+2.3.1.1. Giao diện use case Đăng nhập 
+ 
+Hình 2.43 : Hình dung màn hình của use case Đăng nhập 
+ 
+
+
+=== PAGE 92 ===
+ 82 
+2.3.1.2. Giao diện use case Đăng ký 
+Hình 2.44 : Hình dung màn hình của use case Đăng ký 
+ 
+
+
+=== PAGE 93 ===
+ 83 
+2.3.1.3. Giao diện use case Quản lý học sinh 
+Hình 2.45  : Hình dung màn hình của use case Quản lý học sinh 
+ 
+
+
+=== PAGE 94 ===
+ 84 
+2.3.1.4. Giao diện use case Quản lý bài tập 
+ 
+Hình 2.46: Hình dung màn hình của use case Quản lý bài tập 
+2.3.1.5. Giao diện use case Quản lý câu hỏi 
+ 
+Hình 2.47 : Hình dung màn hình của use case Quản lý câu hỏi 
+
+
+=== PAGE 95 ===
+ 85 
+2.3.1.6. Giao diện use case Quản lý giáo viên 
+ 
+Hình 2.48: Hình dung màn hình của use case Quản lý giáo viên 
+ 
+
+
+=== PAGE 96 ===
+ 86 
+2.3.1.7. Giao diện use case Học tập môn Toán 
+ 
+Hình 2.49: Hình dung màn hình của use case Học tập môn Toán 
+
+
+=== PAGE 97 ===
+ 87 
+2.3.1.8. Giao diện use case Học tập môn Tiếng Việt 
++  
+Hình 2.50: Hình dung màn hình của use case Học tập môn Tiếng Việt 
+ 
+
+
+=== PAGE 98 ===
+ 88 
+2.3.1.9. Giao diện use case Thống kê 
+ 
+Hình 2.51: Hình dung màn hình của use case Thống Kê 
+
+
+=== PAGE 99 ===
+ 89 
+2.3.1.10. Giao diện use case Gia sư AI 
+ 
+Hình 2.52: Hình dung màn hình của use case Gia sư AI 
+ 
+ 
+ 
+ 
+ 
+  
+
+
+=== PAGE 100 ===
+ 90 
+ 
+CHƯƠNG 3: CÀI ĐẶT VÀ THỬ NGHIỆM 
+3.1. Hướng dẫn sử dụng 
+Bước 1: Mở link git sau và tải về 
+https://github.com/linhnguyen0421/doantotnghiep 
+Bước 2: Mở thư mục vừa tải bằng Android Studio. 
+Bước 3: Chọn máy ảo và chạy dự án. 
+3.2. Thử nghiệm đánh giá ứng dụng chạy thực tế 
+● Môi trường chạy: Ứng dụng chạy thử nghiệm trên môi trường local  sử 
+dụng trình giả lập Android từ Android Studio hoặc trên thiết bị Android 
+thực qua kết nối USB. 
+● Tính năng và trạng thái hoạt động: 
+●  Đánh giá chung: Ứng dụng hoạt động ổn định với các chức năng cơ bản 
+và phù hợp cho mục đích demo. 
+3.3. Kết luận 
+3.3.1. Kết quả đạt được 
+Qua quá trình xây dựng và thử nghiệm ứng dụng học tập KidLearning trên 
+nền tảng Android Studio, nhóm đã hoàn thành bộ khung chức năng cốt lõi, tạo 
+tiền đề tốt cho một công cụ hỗ trợ giáo dục sớm. Cụ thể: 
+- Giao diện trực quan: Thiết kế theo phong cách trẻ trung, màu sắc sinh 
+động, phù hợp với tâm lý học lứa tuổi từ 4-10, giúp các em dễ dàng 
+tương tác mà không cần quá nhiều sự hướng dẫn từ người lớn. 
+- Quản lý nội dung học tập hiệu quả: Hệ thống đảm bảo thực hiện chính 
+xác các thao tác thêm, sửa, xóa và tìm kiếm các bài học hoặc chủ đề 
+giáo dục. 
+- Khả năng hoạt động bền bỉ: Dữ liệu được lưu trữ cục bộ bằng SQLite, 
+giúp trẻ có thể học tập mọi lúc, mọi nơi ngay cả khi không có kết nối 
+Internet. 
+

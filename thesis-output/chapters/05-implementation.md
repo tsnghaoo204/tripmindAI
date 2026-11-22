@@ -10,22 +10,16 @@
 | Ngôn ngữ | Java 21 | Ngôn ngữ ổn định, kiểu tĩnh, hỗ trợ luồng ảo giúp xử lý hiệu quả nhiều tác vụ chờ vào ra như gọi AI và API bên ngoài. |
 | Framework | Spring Boot 3.4 | Cấu hình tự động, máy chủ web nhúng, hỗ trợ kiểm tra dữ liệu, giao dịch và lập lịch tác vụ định kỳ. |
 | Bảo mật | Spring Security, JWT | Chuỗi bộ lọc xác thực không trạng thái, phân quyền theo vai trò; mật khẩu băm bằng BCrypt. |
-| Truy cập dữ liệu | Spring Data JPA (Hibernate) | Ánh xạ thực thể – bảng, truy vấn khai báo, kiểm tra khớp lược đồ khi khởi động. |
+| Truy cập dữ liệu | Spring Data JPA, Hibernate | Ánh xạ thực thể – bảng, truy vấn khai báo, kiểm tra khớp lược đồ khi khởi động. |
 | Cơ sở dữ liệu | PostgreSQL 16 | Toàn vẹn dữ liệu với khóa ngoại, ràng buộc kiểm tra, kiểu JSONB, ràng buộc duy nhất kiểm tra trễ. |
 | Bộ nhớ đệm, hàng đợi | Redis 7.4, Redisson | Giới hạn tần suất, bộ đệm thời tiết và địa điểm, hàng đợi tác vụ sinh lịch trình, khóa phân tán, phát – nhận tiến độ. |
 | Tích hợp AI | Spring AI 1.0 | Kết nối dịch vụ LLM theo chuẩn OpenAI, khai báo công cụ cho mô hình gọi. |
-| Tài liệu API | OpenAPI (Swagger UI) | Tự sinh tài liệu API, có thể tắt khi triển khai. |
+| Tài liệu API | OpenAPI, Swagger UI | Tự sinh tài liệu API, có thể tắt khi triển khai. |
 | Kiểm thử | JUnit 5, Mockito, Testcontainers | Kiểm thử đơn vị và kiểm thử tích hợp với PostgreSQL, Redis thật trong vùng chứa. |
 
 ### 4.1.2. Mô hình kiến trúc Backend
 
-- Lớp bộ lọc: giới hạn kích thước nội dung yêu cầu, xác thực mã phiên và đối chiếu phiên bản mã với tài khoản, giới hạn tần suất truy cập.
-- Lớp điều khiển: định tuyến yêu cầu tới đúng chức năng, kiểm tra dữ liệu đầu vào theo các quy tắc ràng buộc, lấy định danh người dùng hiện tại và đóng gói phản hồi JSON theo cấu trúc thống nhất.
-- Lớp dịch vụ: thực hiện quy tắc nghiệp vụ như kiểm tra quyền sở hữu, giới hạn độ dài chuyến đi, tính ngân sách, áp dụng đề xuất, sinh gợi ý danh sách chuẩn bị.
-- Mô-đun tác tử AI: vòng lặp hội thoại, bộ thực thi công cụ, quản lý đề xuất, tiến trình sinh lịch trình chạy nền.
-- Lớp truy cập dữ liệu: thực hiện các thao tác thêm, đọc, sửa, xóa trên cơ sở dữ liệu, tách biệt khỏi nghiệp vụ.
-- Bộ kết nối dịch vụ ngoài: đóng gói việc gọi dịch vụ LLM, Google Places, Open-Meteo; xử lý thời gian chờ và lỗi để các dịch vụ phía trên có thể suy giảm chức năng một cách an toàn.
-- Bộ xử lý lỗi tập trung: chuyển mọi ngoại lệ thành mã lỗi nghiệp vụ và mã trạng thái HTTP phù hợp, không làm lộ thông tin nội bộ.
+Kiến trúc Backend được tổ chức phân lớp chặt chẽ: lớp bộ lọc xác thực mã phiên JWT, kiểm tra phiên bản token và giới hạn tần suất; lớp điều khiển tiếp nhận yêu cầu, kiểm thực Bean Validation và chuyển giao xử lý; lớp dịch vụ thực thi toàn bộ quy tắc nghiệp vụ; mô-đun tác tử AI điều phối vòng lặp gọi công cụ và quản lý đề xuất; lớp truy cập dữ liệu giao tiếp CSDL qua Spring Data JPA; các bộ kết nối bên ngoài đóng gói việc gọi API bên ngoài với cơ chế suy giảm an toàn; và bộ xử lý lỗi tập trung chuẩn hóa mọi phản hồi.
 
 @fig{DGM-ARC-002-backend}{Mô hình kiến trúc Backend}
 
@@ -37,7 +31,7 @@
 | Xác thực | Mã phiên có chữ ký, hiệu lực mặc định 24 giờ, gửi kèm trong tiêu đề mỗi yêu cầu. |
 | Thu hồi phiên | Mỗi tài khoản có số phiên bản mã; đổi mật khẩu hoặc bị khóa sẽ tăng số phiên bản làm các mã cũ mất hiệu lực. |
 | Phân quyền | Khu vực quản trị chỉ dành cho vai trò Quản trị viên; dữ liệu cá nhân chỉ chủ sở hữu truy cập được. |
-| Chống dò mật khẩu | Tạm khóa đăng nhập sau 5 lần sai theo email (hoặc 20 lần theo địa chỉ IP) trong 5 phút. |
+| Chống dò mật khẩu | Tạm khóa đăng nhập sau 5 lần sai theo email hoặc 20 lần theo địa chỉ IP trong 5 phút. |
 | Giới hạn tần suất | 120 yêu cầu mỗi phút cho mỗi người dùng hoặc địa chỉ IP; 20 lượt sử dụng AI mỗi giờ cho mỗi người dùng. |
 | Giới hạn dữ liệu vào | Kiểm tra độ dài, định dạng từng trường; nội dung yêu cầu tối đa 1 MB; đường dẫn ảnh phải dùng giao thức https. |
 | An toàn khi dùng AI | Định danh chuyến đi và người dùng do máy chủ cung cấp cho công cụ, không lấy từ mô hình; nội dung cộng đồng được đánh dấu là dữ liệu không tin cậy; đề xuất chỉ áp dụng khi người dùng đồng ý. |
@@ -65,12 +59,7 @@ Trò chuyện với trợ lý AI sử dụng Server-Sent Events: các bước ki
 
 ### 4.2.2. Mô hình kiến trúc Frontend
 
-- Các thành phần giao diện: trang và hộp thoại theo từng nhóm chức năng (chuyến đi, lịch trình, trợ lý AI, ngân sách, danh sách chuẩn bị, cộng đồng, quản trị) cùng bộ thành phần dùng chung.
-- Lớp định tuyến: điều hướng giữa các trang, chuyển hướng về trang đăng nhập khi chưa có phiên và chặn người dùng thường vào trang quản trị.
-- Lớp biểu mẫu và kiểm tra dữ liệu: kiểm tra dữ liệu nhập trước khi gửi lên máy chủ.
-- Lớp truy vấn: gọi dữ liệu, lưu đệm và làm mới sau mỗi thao tác thay đổi.
-- Lớp API: gửi yêu cầu HTTP, đọc luồng sự kiện SSE, chuẩn hóa thông báo lỗi.
-- Trạng thái xác thực: lưu phiên trên trình duyệt và thông báo cho toàn ứng dụng khi đăng nhập hoặc đăng xuất.
+Frontend được cấu trúc theo các thành phần độc lập: các trang và hộp thoại nghiệp vụ theo từng phân hệ chức năng; lớp định tuyến TanStack Router quản lý bảo vệ trang; lớp biểu mẫu kiểm tra tính hợp lệ dữ liệu tại client; lớp truy vấn TanStack Query quản lý lưu đệm và đồng bộ dữ liệu; lớp API xử lý kết nối HTTP và nhận luồng Server-Sent Events; cùng bộ quản lý trạng thái xác thực phiên làm việc người dùng.
 
 @fig{DGM-ARC-003-frontend}{Mô hình kiến trúc Frontend}
 
@@ -84,15 +73,15 @@ Tác tử AI được cài đặt dưới dạng vòng lặp do ứng dụng t�
 | Nhóm | Công cụ |
 |---|---|
 | Đọc dữ liệu chuyến đi | Lấy thông tin chuyến đi hiện tại; lấy lịch trình; lấy sở thích người dùng; lấy địa điểm đã lưu; tính ngân sách; lấy thời tiết; tìm mẹo từ tri thức điểm đến. |
-| Địa điểm | Tìm kiếm địa điểm thực (loại trừ địa điểm người dùng không thích); tính khoảng cách; đề xuất danh sách địa điểm. |
-| Đề xuất thay đổi | Tạo đề xuất thêm, xóa, cập nhật, sắp xếp lại hoạt động; tối ưu thứ tự hoạt động trong ngày theo quãng đường (thuật toán láng giềng gần nhất kết hợp cải tiến 2-opt). |
+| Địa điểm | Tìm kiếm địa điểm thực, loại trừ địa điểm người dùng đã đánh giá không thích; tính khoảng cách; đề xuất danh sách địa điểm. |
+| Đề xuất thay đổi | Tạo đề xuất thêm, xóa, cập nhật, sắp xếp lại hoạt động; tối ưu thứ tự hoạt động trong ngày theo quãng đường bằng thuật toán láng giềng gần nhất kết hợp cải tiến 2-opt. |
 | Danh sách chuẩn bị | Gợi ý các mục chuẩn bị dựa trên quy tắc và thời tiết. |
 
 Khi tạo đề xuất, hệ thống kiểm tra từng thao tác với dữ liệu thực của chuyến đi, loại bỏ thao tác không hợp lệ kèm lý do, từ chối toàn bộ đề xuất nếu có hai thao tác tác động lên cùng một hoạt động, và tính chênh lệch chi phí, thời gian di chuyển. Khi áp dụng, hệ thống lưu “dấu vân tay” nội dung của từng hoạt động bị tác động; khi hoàn tác, hoạt động nào đã được người dùng chỉnh sửa thủ công sau đó sẽ được giữ nguyên thay vì ghi đè. Với chức năng sinh lịch trình, mỗi hoạt động do mô hình đề xuất phải khớp một địa điểm trong danh sách đã thu thập hoặc một kết quả tìm kiếm có tên tương đồng tối thiểu 50%; các mục không đạt bị loại và được báo lại cho người dùng.
 
 ## 4.4. Triển khai hệ thống
 
-Hệ thống được đóng gói bằng Docker Compose gồm ba vùng chứa: máy chủ ứng dụng Backend (chạy với người dùng không có đặc quyền và có kiểm tra tình trạng hoạt động), PostgreSQL 16 và Redis 7.4; dữ liệu được lưu trên các ổ lưu trữ riêng, cổng cơ sở dữ liệu và Redis chỉ mở trong phạm vi máy chủ. Lược đồ cơ sở dữ liệu được khởi tạo bằng kịch bản lược đồ trước khi chạy ứng dụng, ứng dụng kiểm tra sự khớp giữa thực thể và lược đồ khi khởi động. Lịch trình có thể được xuất ra tệp lịch theo chuẩn iCalendar [6] để nhập vào các ứng dụng lịch. Frontend được dựng thành các tệp tĩnh và phục vụ độc lập với Backend. Quy trình tích hợp liên tục trên GitHub Actions tự động biên dịch và chạy kiểm thử Backend, đồng thời kiểm tra kiểu, kiểm tra quy tắc mã, chạy kiểm thử và dựng Frontend trên hai phiên bản Node.js mỗi khi có thay đổi.
+Hệ thống được đóng gói bằng Docker Compose gồm ba vùng chứa: máy chủ ứng dụng Backend thiết lập quyền tối thiểu và kiểm tra trạng thái hoạt động định kỳ, PostgreSQL 16 và Redis 7.4; dữ liệu được lưu trên các ổ lưu trữ riêng, cổng cơ sở dữ liệu và Redis chỉ mở trong phạm vi máy chủ. Lược đồ cơ sở dữ liệu được khởi tạo bằng kịch bản lược đồ trước khi chạy ứng dụng, ứng dụng kiểm tra sự khớp giữa thực thể và lược đồ khi khởi động. Lịch trình có thể được xuất ra tệp lịch theo chuẩn iCalendar [6] để nhập vào các ứng dụng lịch. Frontend được dựng thành các tệp tĩnh và phục vụ độc lập với Backend. Quy trình tích hợp liên tục trên GitHub Actions tự động biên dịch và chạy kiểm thử Backend, đồng thời kiểm tra kiểu, kiểm tra quy tắc mã, chạy kiểm thử và dựng Frontend trên hai phiên bản Node.js mỗi khi có thay đổi.
 
 @fig{DGM-ARC-005-trien-khai}{Mô hình triển khai hệ thống}
 

@@ -60,6 +60,13 @@ def set_table_borders(table, sz=4):
         el.set(qn("w:color"), "000000")
         borders.append(el)
     tblPr.append(borders)
+    cellMar = OxmlElement("w:tblCellMar")
+    for edge, val in [("top", "40"), ("bottom", "40"), ("left", "80"), ("right", "80")]:
+        m = OxmlElement(f"w:{edge}")
+        m.set(qn("w:w"), val)
+        m.set(qn("w:type"), "dxa")
+        cellMar.append(m)
+    tblPr.append(cellMar)
 
 
 def set_repeat_header(row):
@@ -188,14 +195,14 @@ def para(doc_or_cell, text="", style=None, align=None, indent=True, size=None, b
     return p
 
 
-def cell_text(cell, text, bold=False, align=None, size=13, italic=False):
+def cell_text(cell, text, bold=False, align=None, size=11, italic=False):
     cell.text = ""
     lines = text.split("<br>")
     for k, line in enumerate(lines):
         p = cell.paragraphs[0] if k == 0 else cell.add_paragraph()
         p.paragraph_format.first_line_indent = Cm(0)
         p.paragraph_format.space_after = Pt(0)
-        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.line_spacing = 1.05
         p.alignment = align if align is not None else WD_ALIGN_PARAGRAPH.LEFT
         add_inline(p, line, size=size, bold=bold, italic=italic)
 
@@ -210,13 +217,13 @@ def setup_styles(doc):
     pf = normal.paragraph_format
     pf.line_spacing = 1.5
     pf.space_before = Pt(0)
-    pf.space_after = Pt(3)
+    pf.space_after = Pt(0)
     pf.first_line_indent = Cm(1.27)
     pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    specs = {"Heading 1": (16, True, False, WD_ALIGN_PARAGRAPH.CENTER, 12),
-             "Heading 2": (14, True, False, WD_ALIGN_PARAGRAPH.LEFT, 6),
-             "Heading 3": (14, True, False, WD_ALIGN_PARAGRAPH.LEFT, 6),
-             "Heading 4": (14, True, True, WD_ALIGN_PARAGRAPH.LEFT, 6)}
+    specs = {"Heading 1": (16, True, False, WD_ALIGN_PARAGRAPH.CENTER, 8),
+             "Heading 2": (14, True, False, WD_ALIGN_PARAGRAPH.LEFT, 4),
+             "Heading 3": (14, True, False, WD_ALIGN_PARAGRAPH.LEFT, 3),
+             "Heading 4": (14, True, True, WD_ALIGN_PARAGRAPH.LEFT, 3)}
     for name, (size, bold, italic, align, before) in specs.items():
         s = st[name]
         s.font.name = FONT
@@ -236,18 +243,18 @@ def setup_styles(doc):
                 del rf.attrib[qn(a)]
         s.paragraph_format.alignment = align
         s.paragraph_format.space_before = Pt(before)
-        s.paragraph_format.space_after = Pt(6)
+        s.paragraph_format.space_after = Pt(2)
         s.paragraph_format.first_line_indent = Cm(0)
-        s.paragraph_format.line_spacing = 1.5
+        s.paragraph_format.line_spacing = 1.25
         s.paragraph_format.keep_with_next = True
     for name in ("FigureCaption", "TableCaption"):
         s = st.add_style(name, 1)
         s.base_style = normal
         s.font.italic = True
-        s.font.size = Pt(14)
+        s.font.size = Pt(12)
         s.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
         s.paragraph_format.first_line_indent = Cm(0)
-        s.paragraph_format.space_after = Pt(6)
+        s.paragraph_format.space_after = Pt(2)
     st["TableCaption"].paragraph_format.keep_with_next = True
     for lvl in (1, 2, 3):
         try:
@@ -255,8 +262,24 @@ def setup_styles(doc):
         except KeyError:
             s = st.add_style(f"TOC {lvl}", 1)
         s.base_style = normal
+        s.font.size = Pt(12)
+        s.paragraph_format.line_spacing = 1.15
+        s.paragraph_format.space_before = Pt(0)
+        s.paragraph_format.space_after = Pt(0)
         s.paragraph_format.first_line_indent = Cm(0)
         s.paragraph_format.left_indent = Cm(0.5 * (lvl - 1))
+        s.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    for name in ("Table of Figures", "Table of Tables"):
+        try:
+            s = st[name]
+        except KeyError:
+            s = st.add_style(name, 1)
+        s.base_style = normal
+        s.font.size = Pt(12)
+        s.paragraph_format.line_spacing = 1.15
+        s.paragraph_format.space_before = Pt(0)
+        s.paragraph_format.space_after = Pt(0)
+        s.paragraph_format.first_line_indent = Cm(0)
         s.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
 
@@ -425,6 +448,8 @@ def add_figure(doc, fid, caption):
         p.paragraph_format.first_line_indent = Cm(0)
         p.paragraph_format.keep_with_next = True
         p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.space_before = Pt(2)
+        p.paragraph_format.space_after = Pt(2)
         p.add_run().add_picture(str(img), width=Cm(width))
     else:
         t = doc.add_table(rows=1, cols=1)
@@ -432,8 +457,8 @@ def add_figure(doc, fid, caption):
         set_table_borders(t, sz=8)
         cell = t.rows[0].cells[0]
         set_cell_shading(cell, "F2F2F2")
-        cell_text(cell, f"[ẢNH CẦN BỔ SUNG] {caption}", italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, size=12)
-        for _ in range(4):
+        cell_text(cell, f"[ẢNH CẦN BỔ SUNG] {caption}", italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, size=11)
+        for _ in range(3):
             cell.add_paragraph()
         for cp_ in cell.paragraphs:
             cp_.paragraph_format.keep_with_next = True
@@ -444,12 +469,15 @@ def add_figure(doc, fid, caption):
         state["placeholders"].append((f"Hình {num}", fid, caption))
     cp = doc.add_paragraph(style="FigureCaption")
     cp.add_run(f"Hình {num}. {caption}")
+    cp.paragraph_format.space_after = Pt(3)
 
 
 def add_md_table(doc, key, caption, rows, widths=None):
     if caption:
         cp = doc.add_paragraph(style="TableCaption")
         cp.add_run(f"Bảng {state['tabs'][key]}. {caption}")
+        cp.paragraph_format.space_before = Pt(3)
+        cp.paragraph_format.space_after = Pt(2)
     header = rows[0]
     t = doc.add_table(rows=len(rows), cols=len(header))
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -457,11 +485,12 @@ def add_md_table(doc, key, caption, rows, widths=None):
     for i, r in enumerate(rows):
         for j in range(len(header)):
             txt = r[j] if j < len(r) else ""
-            al = WD_ALIGN_PARAGRAPH.CENTER if i == 0 else None
-            cell_text(t.rows[i].cells[j], txt, bold=(i == 0), align=al)
+            al = WD_ALIGN_PARAGRAPH.CENTER if i == 0 or (j == 0 and len(txt) <= 4) else None
+            cell_text(t.rows[i].cells[j], txt, bold=(i == 0), align=al, size=11)
+            if i == 0:
+                set_cell_shading(t.rows[0].cells[j], "D9E1F2")
     set_repeat_header(t.rows[0])
     set_col_widths(t, widths or auto_widths(rows))
-    doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
 
 def merge_row(row, start, end):
@@ -472,6 +501,8 @@ def merge_row(row, start, end):
 def add_usecase(doc, key, caption, spec):
     cp = doc.add_paragraph(style="TableCaption")
     cp.add_run(f"Bảng {state['tabs'][key]}. {caption}")
+    cp.paragraph_format.space_before = Pt(3)
+    cp.paragraph_format.space_after = Pt(2)
     order = [("Tác nhân", "actors"), ("Mô tả", "desc"), ("Sự kiện kích hoạt chức năng", "trigger"),
              ("Tiền điều kiện", "pre"), ("Luồng sự kiện chính", "main"), ("Luồng sự kiện thay thế", "alt"),
              ("Hậu điều kiện", "post")]
@@ -479,41 +510,39 @@ def add_usecase(doc, key, caption, spec):
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(t)
     r0 = t.rows[0].cells
-    cell_text(r0[0], "Tên use case")
-    cell_text(r0[1], spec.get("name", ""))
-    cell_text(r0[2], "Mã Use Case")
-    cell_text(r0[3], spec.get("code", ""))
+    cell_text(r0[0], "Tên use case", bold=True, size=11)
+    cell_text(r0[1], spec.get("name", ""), size=11)
+    cell_text(r0[2], "Mã Use Case", bold=True, size=11)
+    cell_text(r0[3], spec.get("code", ""), size=11)
     for i, (label, k) in enumerate(order, start=1):
         row = t.rows[i]
-        cell_text(row.cells[0], label)
+        cell_text(row.cells[0], label, bold=True, size=11)
         c = merge_row(row, 1, 3)
         if k in ("main", "alt"):
             c.text = ""
             flows = spec.get(k, [])
             nt = c.add_table(rows=1, cols=3)
             set_table_borders(nt)
-            cell_text(nt.rows[0].cells[0], "#", bold=True)
-            cell_text(nt.rows[0].cells[1], "Thực hiện bởi", bold=True)
-            cell_text(nt.rows[0].cells[2], "Hành động", bold=True)
+            cell_text(nt.rows[0].cells[0], "#", bold=True, size=10.5)
+            cell_text(nt.rows[0].cells[1], "Thực hiện bởi", bold=True, size=10.5)
+            cell_text(nt.rows[0].cells[2], "Hành động", bold=True, size=10.5)
             for item in flows:
                 nr = nt.add_row()
                 if isinstance(item, str):
                     m = nr.cells[0].merge(nr.cells[2])
-                    cell_text(m, item, align=WD_ALIGN_PARAGRAPH.CENTER)
+                    cell_text(m, item, align=WD_ALIGN_PARAGRAPH.CENTER, size=10.5)
                     set_cell_shading(m, "BDD7EE")
                 else:
                     for j in range(3):
-                        cell_text(nr.cells[j], item[j])
+                        cell_text(nr.cells[j], item[j], size=10.5)
             set_col_widths(nt, [1.1, 2.6, 8.8])
             # bỏ đoạn trống đầu ô do python-docx tạo
             first = c.paragraphs[0]
             if not first.text:
                 first._p.getparent().remove(first._p)
-            c.add_paragraph().paragraph_format.space_after = Pt(0)
         else:
-            cell_text(c, spec.get(k, ""))
+            cell_text(c, spec.get(k, ""), size=11)
     set_col_widths(t, [3.0, 5.5, 3.5, 4.0])
-    doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
 
 def add_testcase(doc, key, caption, spec):
@@ -524,15 +553,14 @@ def add_testcase(doc, key, caption, spec):
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(t)
     for i, (k, v) in enumerate([("ID", spec["id"]), ("Mô tả", spec["desc"]), ("Nhánh", spec["branch"])]):
-        cell_text(t.rows[i].cells[0], k)
-        cell_text(merge_row(t.rows[i], 1, 4), v)
+        cell_text(t.rows[i].cells[0], k, size=11)
+        cell_text(merge_row(t.rows[i], 1, 4), v, size=11)
     for j, h in enumerate(["STT", "Kịch bản", "Dữ liệu vào", "Đầu ra kỳ vọng", "Đầu ra thực tế"]):
-        cell_text(t.rows[3].cells[j], h, bold=True)
+        cell_text(t.rows[3].cells[j], h, bold=True, size=11)
     for i, r in enumerate(rows):
         for j in range(5):
-            cell_text(t.rows[4 + i].cells[j], r[j] if j < len(r) else "")
+            cell_text(t.rows[4 + i].cells[j], r[j] if j < len(r) else "", size=11)
     set_col_widths(t, [1.7, 3.0, 3.5, 4.3, 3.5])
-    doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
 
 # ------------------------------------------------------------------ parser
@@ -665,7 +693,11 @@ def render(doc, text):
         while i < len(lines) and lines[i].strip() and not re.match(r"^(#|@|\||\s*[-+•] |>)", lines[i].strip()):
             buf.append(lines[i].strip())
             i += 1
-        para(doc, " ".join(buf))
+        text = " ".join(buf)
+        if text.startswith("**[") and "]" in text[:8]:
+            para(doc, text, indent=False, space_after=3)
+        else:
+            para(doc, text)
 
 
 def unnumbered_heading(doc, text, toc=True):

@@ -1,0 +1,68 @@
+@startuml DGM-ARC-001-tong-the
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+package "Frontend (Client Side)" {
+  [React 18 + Vite] as ReactApp
+  [TailwindCSS & Shadcn UI] as UITheme
+  [TanStack Query & Client State] as StateClient
+}
+
+package "Backend (Spring Boot 3.4 / Java 21)" {
+  package "Presentation Layer (REST Controllers)" {
+    [AuthController] as CtrlAuth
+    [TripController, ItineraryController] as CtrlTrip
+    [AiTripPlannerController, AiChatAssistantController] as CtrlAI
+    [CommunityPostController, AdminController] as CtrlAdmin
+  }
+
+  package "Business Logic Layer (Services)" {
+    [AuthService & Security] as SvcAuth
+    [TripService & ItineraryService] as SvcTrip
+    [AiTripPlannerService & AiAssistantService] as SvcAI
+    [PlaceService & CommunityService] as SvcComm
+  }
+
+  package "Data Access Layer (JPA Repositories)" {
+    [UserRepository, TripRepository] as RepoCore
+    [ItineraryDayRepo, ActivityRepo] as RepoPlan
+    [ConversationRepo, MessageRepo, ProposalRepo] as RepoAI
+    [BlogPostRepo, DestinationKnowledgeRepo] as RepoComm
+  }
+}
+
+package "Persistence & Caching" {
+  database "PostgreSQL 17\n(tripmind DB)" as DB
+  database "Redis 8.10\n(RateLimit & Cache)" as Redis
+}
+
+package "External Services" {
+  cloud "Google Places API" as ExtPlaces
+  cloud "OpenAI LLM Gateway" as ExtAI
+  cloud "Open-Meteo Weather API" as ExtWeather
+}
+
+ReactApp --> CtrlAuth : REST / JSON (HTTP/HTTPS)
+ReactApp --> CtrlAI : SSE Streaming (text/event-stream)
+CtrlAuth --> SvcAuth
+CtrlTrip --> SvcTrip
+CtrlAI --> SvcAI
+CtrlAdmin --> SvcComm
+
+SvcAuth --> RepoCore
+SvcTrip --> RepoPlan
+SvcAI --> RepoAI
+SvcComm --> RepoComm
+
+SvcAuth ..> Redis : Kiểm tra Rate Limit
+RepoCore --> DB : JDBC / Hibernate
+RepoPlan --> DB
+RepoAI --> DB
+RepoComm --> DB
+
+SvcAI --> ExtAI : Gửi prompt & nhận JSON / SSE
+SvcTrip --> ExtWeather : Lấy thông tin thời tiết
+SvcComm --> ExtPlaces : Tìm kiếm địa điểm du lịch
+@enduml

@@ -1,0 +1,52 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+skinparam sequence {
+  ParticipantBackgroundColor #E1F5FE
+  ParticipantBorderColor #0288D1
+  ActorBackgroundColor #E1F5FE
+  ActorBorderColor #0288D1
+  LifeLineBorderColor #0288D1
+  LifeLineBackgroundColor #E1F5FE
+  ArrowColor #000000
+}
+
+actor ":NguoiDung" as User
+boundary ":LichTrinhUI" as UI
+control ":AiTripPlannerController" as Ctrl
+entity ":DESTINATION_KNOWLEDGE" as KnowTable
+entity ":ITINERARY_DAYS" as DayTable
+entity ":ACTIVITIES" as ActTable
+
+User -> UI : 1: Nhấn nút "Sinh lịch trình AI"
+activate UI
+UI -> Ctrl : 2: generateItinerary()
+activate Ctrl
+Ctrl -> Ctrl : 3: kiemTraQuyenVaHanMuc()
+Ctrl -> Ctrl : 4: khoiTaoTacVuSinhLichTrinhNen()
+Ctrl --> UI : 5: xacNhanTiepNhan()
+deactivate Ctrl
+UI -> Ctrl : 6: streamGenerationStatus()
+activate Ctrl
+
+Ctrl -> KnowTable : 7: layTriThucDiemDen()
+activate KnowTable
+KnowTable --> Ctrl : 8: traVeDanhSachTriThuc
+deactivate KnowTable
+Ctrl -> Ctrl : 9: tongHopNguCanhVaGoiLLM()
+Ctrl -> Ctrl : 10: kiemChungDiaDiemThucTe()
+Ctrl -> DayTable : 11: layDanhSachNgay()
+activate DayTable
+DayTable --> Ctrl : 12: traVeDanhSachNgay
+deactivate DayTable
+Ctrl -> ActTable : 13: luuToanBoHoatDong()
+activate ActTable
+ActTable --> Ctrl : 14: xacNhanLuuThanhCong
+deactivate ActTable
+Ctrl --> UI : 15: truyenPhatDuLieuSSE()
+deactivate Ctrl
+UI --> User : 16: Hiển thị toàn bộ lịch trình gợi ý lên giao diện
+deactivate UI
+@enduml

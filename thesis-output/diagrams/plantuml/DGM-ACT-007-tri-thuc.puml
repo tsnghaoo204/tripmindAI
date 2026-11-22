@@ -1,0 +1,47 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+skinparam activity {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+  FontSize 11
+}
+skinparam swimlane {
+  BorderColor #000000
+  TitleFontSize 12
+  TitleFontColor #000000
+}
+skinparam arrow {
+  Color #000000
+}
+skinparam decision {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+}
+
+|Quản trị viên|
+start
+:Đăng nhập vào Cổng quản trị (Admin Portal);
+:Xem thống kê tổng quan (người dùng, chuyến đi, bài viết);
+if (Chọn quản lý người dùng hay tri thức?) then (Quản lý người dùng)
+  :Tìm kiếm tài khoản người dùng theo email;
+  :Chọn Khóa hoặc Mở khóa tài khoản;
+  |Hệ thống|
+  :Cập nhật trạng thái is_active và tăng token_version;
+  :Thu hồi hiệu lực toàn bộ phiên làm việc của tài khoản;
+  :Thông báo cập nhật tài khoản thành công;
+else (Quản lý tri thức điểm đến)
+  |Quản trị viên|
+  :Xem danh sách tri thức cẩm nang điểm đến;
+  :Biên tập nội dung hoặc chọn "Phê duyệt tri thức";
+  |Hệ thống|
+  :Cập nhật trạng thái tri thức thành APPROVED;
+  :Đồng bộ dữ liệu phục vụ trợ lý ảo AI tra cứu;
+  :Thông báo phê duyệt thành công;
+endif
+|Quản trị viên|
+:Xem bảng dữ liệu quản trị đã cập nhật;
+stop
+@enduml

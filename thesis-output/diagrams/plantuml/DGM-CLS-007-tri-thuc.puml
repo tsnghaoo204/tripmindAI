@@ -1,0 +1,51 @@
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0288D1
+  ArrowColor #0288D1
+  HeaderBackgroundColor #E1F5FE
+}
+
+class "AdminUI" <<boundary>> {
+  + hienThiDashboardQuanTri()
+  + hienThiDanhSachNguoiDung()
+  + khoaTaiKhoan(userId)
+  + pheDuyetTriThuc(id)
+}
+
+class "AdminController" <<control>> {
+  + khoaTaiKhoan(userId)
+  + luuTriThuc(dto)
+  + pheDuyetTriThuc(id)
+}
+
+class "USERS" <<entity>> {
+  - id : bigint
+  - email : varchar(255)
+  - is_active : boolean
+  - token_version : int
+  --
+  + capNhatTrangThai(id, status)
+}
+
+class "DESTINATION_KNOWLEDGE" <<entity>> {
+  - id : bigint
+  - destination_id : bigint
+  - title : varchar(200)
+  - content : text
+  - status : varchar(16)
+  --
+  + luuTriThuc(know)
+  + capNhatTrangThaiTriThuc(id, status)
+}
+
+AdminUI "1" --> "1" AdminController : goiXuLy
+AdminController "1" --> "*" USERS : quanLyNguoiDung
+AdminController "1" --> "*" DESTINATION_KNOWLEDGE : quanLyTriThuc
+@enduml

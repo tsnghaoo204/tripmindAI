@@ -1,0 +1,54 @@
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0288D1
+  ArrowColor #0288D1
+  HeaderBackgroundColor #E1F5FE
+}
+
+class "LichTrinhUI" <<boundary>> {
+  + hienThiLichTrinh(dayId)
+  + moModalThemHoatDong()
+  + chonDiaDiem(placeId)
+  + capNhatTimeline()
+}
+
+class "ItineraryController" <<control>> {
+  + timKiemDiaDiem(keyword)
+  + kiemTraKhungGio(dayId, start, end)
+  + luuHoatDong(dayId, dto)
+  + capNhatThuTu(dayId, listOrder)
+}
+
+class "PLACES" <<entity>> {
+  - id : bigint
+  - name : varchar(255)
+  - category : varchar(64)
+  - rating : numeric
+  --
+  + timKiemDiaDiem(tuKhoa)
+}
+
+class "ACTIVITIES" <<entity>> {
+  - id : bigint
+  - itinerary_day_id : bigint
+  - title : varchar(200)
+  - start_time : time
+  - end_time : time
+  - estimated_cost : bigint
+  - order_index : smallint
+  --
+  + layThuTuLonNhat(dayId)
+  + luuHoatDong(act)
+}
+
+LichTrinhUI "1" --> "1" ItineraryController : goiXuLy
+ItineraryController "1" --> "*" PLACES : timKiem
+ItineraryController "1" --> "*" ACTIVITIES : quanLyHoatDong
+@enduml

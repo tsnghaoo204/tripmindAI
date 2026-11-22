@@ -1,0 +1,50 @@
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0288D1
+  ArrowColor #0288D1
+  HeaderBackgroundColor #E1F5FE
+}
+
+class "ChatAiUI" <<boundary>> {
+  + hienThiKhungChat()
+  + guiTinNhan()
+  + nhanTokenSSE(chunk)
+  + hienThiTheDeXuat(propId)
+}
+
+class "AiChatAssistantController" <<control>> {
+  + guiTinNhanAI(convId, content)
+  + streamChat(convId, message)
+  + apDungDeXuat(proposalId)
+}
+
+class "MESSAGES" <<entity>> {
+  - id : bigint
+  - conversation_id : bigint
+  - role : varchar(16)
+  - content : text
+  --
+  + luuTinNhan(convId, role, text)
+}
+
+class "AI_PROPOSALS" <<entity>> {
+  - id : bigint
+  - trip_id : bigint
+  - status : varchar(16)
+  - changes_json : jsonb
+  --
+  + luuDeXuat(tripId, json, status)
+  + capNhatTrangThaiDeXuat(id, status)
+}
+
+ChatAiUI "1" --> "1" AiChatAssistantController : ketNoiSSE
+AiChatAssistantController "1" --> "*" MESSAGES : luuTinNhan
+AiChatAssistantController "1" --> "*" AI_PROPOSALS : quanLyDeXuat
+@enduml

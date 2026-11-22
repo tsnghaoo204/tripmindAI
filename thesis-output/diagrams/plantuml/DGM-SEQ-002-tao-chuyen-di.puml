@@ -1,0 +1,55 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+skinparam sequence {
+  ParticipantBackgroundColor #E1F5FE
+  ParticipantBorderColor #0288D1
+  ActorBackgroundColor #E1F5FE
+  ActorBorderColor #0288D1
+  LifeLineBorderColor #0288D1
+  LifeLineBackgroundColor #E1F5FE
+  ArrowColor #000000
+}
+
+actor ":NguoiDung" as User
+boundary ":ChuyenDiUI" as UI
+control ":TripController" as Ctrl
+entity ":DESTINATIONS" as DestTable
+entity ":TRIPS" as TripTable
+entity ":ITINERARY_DAYS" as DayTable
+
+User -> UI : 1: Nhập câu mô tả chuyến đi và nhấn nút "Phân tích & Điền"
+activate UI
+UI -> Ctrl : 2: parsePrompt()
+activate Ctrl
+Ctrl -> Ctrl : 3: kiemTraHanMucAI()
+Ctrl -> Ctrl : 4: goiLlmBocTachThucThe()
+Ctrl --> UI : 5: traVeThongTinGoiY()
+deactivate Ctrl
+UI --> User : 6: Điền sẵn thông tin lên biểu mẫu tạo chuyến đi
+deactivate UI
+
+User -> UI : 7: Kiểm tra, chỉnh sửa thông tin và nhấn nút "Khởi tạo chuyến đi"
+activate UI
+UI -> Ctrl : 8: createTrip()
+activate Ctrl
+Ctrl -> DestTable : 9: timKiemDiemDenTheoId()
+activate DestTable
+DestTable --> Ctrl : 10: traVeThongTinDiemDen
+deactivate DestTable
+Ctrl -> Ctrl : 11: kiemTraTinhHopLe()
+Ctrl -> TripTable : 12: luuChuyenDi()
+activate TripTable
+TripTable --> Ctrl : 13: traVeChuyenDiMoi
+deactivate TripTable
+Ctrl -> DayTable : 14: khoiTaoDanhSachNgayLichTrinh()
+activate DayTable
+DayTable --> Ctrl : 15: xacNhanKhoiTao
+deactivate DayTable
+Ctrl --> UI : 16: thongBaoTaoThanhCong()
+deactivate Ctrl
+UI --> User : 17: Chuyển hướng tới màn hình Chi tiết chuyến đi
+deactivate UI
+@enduml

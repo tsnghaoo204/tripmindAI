@@ -1,0 +1,61 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+skinparam sequence {
+  ParticipantBackgroundColor #E1F5FE
+  ParticipantBorderColor #0288D1
+  ActorBackgroundColor #E1F5FE
+  ActorBorderColor #0288D1
+  LifeLineBorderColor #0288D1
+  LifeLineBackgroundColor #E1F5FE
+  ArrowColor #000000
+}
+
+actor ":NguoiDung" as User
+boundary ":TroLyAiUI" as UI
+control ":AiChatAssistantController" as Ctrl
+entity ":MESSAGES" as MsgTable
+entity ":AI_PROPOSALS" as PropTable
+entity ":ACTIVITIES" as ActTable
+
+User -> UI : 1: Nhập câu hỏi yêu cầu điều chỉnh lịch trình và nhấn nút "Gửi"
+activate UI
+UI -> Ctrl : 2: chat()
+activate Ctrl
+Ctrl -> MsgTable : 3: luuTinNhanNguoiDung()
+activate MsgTable
+MsgTable --> Ctrl : 4: xacNhanLuu
+deactivate MsgTable
+Ctrl -> Ctrl : 5: thucThiVongLapCongCuLLM()
+Ctrl -> PropTable : 6: taoDeXuatThayDoi()
+activate PropTable
+PropTable --> Ctrl : 7: traVeDeXuat
+deactivate PropTable
+Ctrl -> MsgTable : 8: luuTinNhanPhanHoi()
+activate MsgTable
+MsgTable --> Ctrl : 9: xacNhanLuu
+deactivate MsgTable
+Ctrl --> UI : 10: hienThiCauTraLoiVaDeXuat()
+deactivate Ctrl
+UI --> User : 11: Hiển thị phản hồi kèm thẻ đề xuất thay đổi
+deactivate UI
+
+User -> UI : 12: Xem chi tiết thay đổi và nhấn nút "Áp dụng"
+activate UI
+UI -> Ctrl : 13: apply()
+activate Ctrl
+Ctrl -> PropTable : 14: capNhatTrangThaiDeXuat()
+activate PropTable
+PropTable --> Ctrl : 15: traVeChiTietThayDoi
+deactivate PropTable
+Ctrl -> ActTable : 16: capNhatLichTrinhChuyenDi()
+activate ActTable
+ActTable --> Ctrl : 17: xacNhanCapNhat
+deactivate ActTable
+Ctrl --> UI : 18: thongBaoApDungThanhCong()
+deactivate Ctrl
+UI --> User : 19: Tự động cập nhật lại lịch trình trên màn hình
+deactivate UI
+@enduml

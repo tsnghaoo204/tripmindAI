@@ -1,0 +1,58 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+skinparam activity {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+  FontSize 11
+}
+skinparam swimlane {
+  BorderColor #000000
+  TitleFontSize 12
+  TitleFontColor #000000
+}
+skinparam arrow {
+  Color #000000
+}
+skinparam decision {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+}
+
+|Người dùng|
+start
+:Mở hộp thoại "Tạo chuyến đi mới";
+if (Nhập câu mô tả tự do để AI gợi ý?) then (Có)
+  :Nhập mô tả chuyến đi (VD: Đi Đà Nẵng 3 ngày 2 đêm);
+  :Nhấn "Trích xuất thông tin bằng AI";
+  |Hệ thống|
+  :Phân tích câu văn bản qua mô hình LLM;
+  :Tự động điền điểm đến, ngày đi, số người, phong cách;
+  |Người dùng|
+  :Xem thông tin được điền sẵn;
+else (Không)
+  |Người dùng|
+  :Tự chọn điểm đến trong danh mục có sẵn;
+  :Chọn ngày bắt đầu, ngày kết thúc và ngân sách;
+endif
+
+:Nhấn nút "Xác nhận tạo chuyến đi";
+
+|Hệ thống|
+:Kiểm tra tính hợp lệ dữ liệu (ngày về >= ngày đi, ngân sách > 0);
+if (Dữ liệu hợp lệ?) then (Có)
+  :Lưu bản ghi chuyến đi vào bảng TRIPS;
+  :Tự động khởi tạo danh sách ngày rỗng vào ITINERARY_DAYS;
+  :Thông báo tạo chuyến đi thành công;
+  |Người dùng|
+  :Điều hướng sang màn hình Chi tiết chuyến đi;
+  stop
+else (Không)
+  :Thông báo lỗi dữ liệu không hợp lệ;
+  |Người dùng|
+  :Hiển thị cảnh báo yêu cầu nhập lại;
+  stop
+endif
+@enduml

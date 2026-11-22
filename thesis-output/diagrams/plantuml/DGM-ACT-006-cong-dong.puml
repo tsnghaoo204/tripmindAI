@@ -1,0 +1,52 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+skinparam activity {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+  FontSize 11
+}
+skinparam swimlane {
+  BorderColor #000000
+  TitleFontSize 12
+  TitleFontColor #000000
+}
+skinparam arrow {
+  Color #000000
+}
+skinparam decision {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+}
+
+|Người dùng|
+start
+:Mở mục "Cộng đồng du lịch";
+:Xem các bài viết kinh nghiệm và cẩm nang;
+if (Đăng bài viết mới?) then (Có)
+  :Nhấn nút "Tạo bài viết";
+  :Nhập tiêu đề, nội dung kinh nghiệm;
+  :Gắn liên kết với chuyến đi thực tế (tùy chọn);
+  :Nhấn "Đăng bài";
+  |Hệ thống|
+  :Kiểm tra nội dung hợp lệ;
+  :Lưu bài viết vào bảng BLOG_POSTS;
+  :Thông báo đăng bài thành công;
+  |Người dùng|
+  :Bài viết xuất hiện trên Bảng tin;
+else (Không)
+endif
+
+|Người dùng|
+:Mở bài viết của thành viên khác;
+:Gửi bình luận hoặc nhấn nút "Thích bài viết";
+
+|Hệ thống|
+:Lưu bình luận mới hoặc tăng bộ đếm lượt thích;
+:Cập nhật số lượt tương tác bài viết;
+|Người dùng|
+:Xem bình luận và số lượt thích được cập nhật;
+stop
+@enduml

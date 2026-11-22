@@ -1,0 +1,54 @@
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0288D1
+  ArrowColor #0288D1
+  HeaderBackgroundColor #E1F5FE
+}
+
+class "TripUI" <<boundary>> {
+  + hienThiFormTaoChuyenDi()
+  + nhapThongTinChuyenDi()
+  + dienThongTinTuAI(dto)
+  + dieuHuongChiTiet(tripId)
+}
+
+class "TripController" <<control>> {
+  + layDanhSachDiemDen()
+  + guiMoTaChuyenDi(prompt)
+  + taoChuyenDiMoi(dto)
+  + kiemTraHopLe(dto)
+}
+
+class "TRIPS" <<entity>> {
+  - id : bigint
+  - user_id : bigint
+  - destination_id : bigint
+  - title : varchar(160)
+  - start_date : date
+  - end_date : date
+  - budget : bigint
+  --
+  + luuChuyenDi(trip)
+  + timTheoId(id)
+}
+
+class "ITINERARY_DAYS" <<entity>> {
+  - id : bigint
+  - trip_id : bigint
+  - day_number : smallint
+  - date : date
+  --
+  + taoNgayLichTrinh(day)
+}
+
+TripUI "1" --> "1" TripController : goiXuLy
+TripController "1" --> "*" TRIPS : docGhi
+TripController "1" --> "*" ITINERARY_DAYS : taoLichTrinh
+@enduml

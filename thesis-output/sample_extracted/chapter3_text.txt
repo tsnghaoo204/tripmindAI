@@ -1,0 +1,291 @@
+=== PAGE 42 ===
+32 
+ 
+ 
+CHƯƠNG 3. THIẾT KẾ WEBSITE SÀN GIAO DỊCH ĐỒ CŨ 
+REHUB 
+Thiết k ế phần mềm là giai đo ạn quan tr ọng trong quá trình phát tri ển hệ 
+thống, nằm giữa giai đoạn phân tích yêu cầu và giai đoạn hiện thực. Ở giai đoạn 
+này, các đặc tả yêu cầu đã được phân tích sẽ được chuyển đổi thành một mô hình 
+thiết kế chi tiết, làm cơ sở cho việc lập trình và kiểm thử.  
+Có thể hiểu, thiết kế phần mềm là quá trình xác đ ịnh cấu trúc, thành ph ần, 
+mối quan h ệ và cách th ức tương tác gi ữa các thành ph ần trong h ệ thống, nhằm 
+đảm bảo phần mềm có thể đáp ứng đúng các yêu cầu chức năng và phi chức năng 
+đã đề ra. 
+3.1. Thiết kế kiến trúc  
+Hệ thống được phát triển theo mô hình Model-View-Controller, giúp tách biệt rõ 
+ràng giữa giao diện người dùng, logic nghiệp vụ, và quản lý dữ liệu, đảm bảo hệ 
+thống dễ bảo trì và mở rộng. 
+ 
+Hình 3.1. Tổng quan mô hình Model-View-Controller 
+Bảng 3.1. Tổng quan thành phần kiến trúc của dự án theo mô hình 
+Thành phần Mô tả 
+Model (D ữ 
+liệu) 
+Quản lý dữ liệu và nghiệp vụ, bao gồm các lớp xử lý dữ liệu, truy 
+vấn cơ sở dữ liệu PostgreSQL và lưu trữ tệp trên MinIO. 
+
+
+=== PAGE 43 ===
+33 
+ 
+ 
+View (Giao 
+diện) 
+Giao diện người dùng được xây dựng bằng React + TypeScript, 
+hiển thị dữ liệu và xử lý tương tác người dùng ở phía client. 
+Controller 
+(Điều 
+khiển) 
+Các API endpoint trong FastAPI đóng vai trò tiếp nhận request, 
+kiểm tra dữ liệu, gọi xử lý nghiệp vụ và trả response JSON cho 
+frontend. 
+3.2. Thiết kế Backend  
+3.2.1. Thiết kế các biểu đồ mô tả các chức năng 
+3.2.1.1. Chức năng "Khám phá tin đăng" 
+• Biểu đồ hoạt động: 
+ 
+Hình 3.2. Biểu đồ hoạt động chức năng "Khám phá tin đăng" 
+• Biểu đồ tuần tự: 
+
+
+=== PAGE 44 ===
+34 
+ 
+ 
+ 
+
+
+=== PAGE 45 ===
+35 
+ 
+ 
+ 
+Hình 3.3. Biểu đồ tuần tự chức năng "Khám phá tin đăng" 
+  
+
+
+=== PAGE 46 ===
+36 
+ 
+ 
+• Biểu đồ lớp: 
+ 
+Hình 3.4. Biểu đồ lớp chức năng "Khám phá tin đăng" 
+3.2.1.2. Chức năng "Xác thực người dùng" 
+• Biểu đồ hoạt động: 
+ 
+
+
+=== PAGE 47 ===
+37 
+ 
+ 
+ 
+Hình 3.5. Biểu đồ hoạt động chức năng "Xác thực người dùng" 
+• Biểu đồ tuần tự: 
+ 
+
+
+=== PAGE 48 ===
+38 
+ 
+ 
+ 
+
+
+=== PAGE 49 ===
+39 
+ 
+ 
+ 
+Hình 3.6. Biểu đồ trình tự chức năng "Xác thực người dùng" 
+• Biểu đồ lớp: 
+ 
+Hình 3.7. Biểu đồ lớp chức năng "Xác thực người dùng" 
+3.2.1.3. Chức năng "Quản lý tin đăng" 
+• Biểu đồ hoạt động: 
+
+
+=== PAGE 50 ===
+40 
+ 
+ 
+ 
+Hình 3.8. Biểu đồ hoạt động chức năng "Quản lý tin đăng" 
+• Biểu đồ tuần tự:  
+ 
+
+
+=== PAGE 51 ===
+41 
+ 
+ 
+ 
+ 
+Hình 3.9. Biểu đồ tuần tự chức năng "Quản lý tin đăng" 
+
+
+=== PAGE 52 ===
+42 
+ 
+ 
+• Biểu đồ lớp: 
+ 
+Hình 3.10. Biểu đồ lớp chức năng "Quản lý tin đăng" 
+3.2.1.4.  Chức năng "Thương lượng giá" 
+• Biểu đồ hoạt động: 
+ 
+Hình 3.11. Biểu đồ lớp chức năng "Thương lượng" 
+
+
+=== PAGE 53 ===
+43 
+ 
+ 
+• Biểu đồ tuần tự: 
+
+
+=== PAGE 54 ===
+44 
+ 
+ 
+ 
+Hình 3.12. Biểu đồ tuần tự chức năng "Thương lượng" 
+
+
+=== PAGE 55 ===
+45 
+ 
+ 
+• Biểu đồ lớp: 
+ 
+Hình 3.13. Biểu đồ lớp chức năng "Thương lượng" 
+3.2.1.5.  Chức năng "Thực hiện giao dịch" 
+• Biểu đồ hoạt động: 
+Hình 3.14. Biểu đồ hoạt động chức năng "Thực hiện giao dịch" 
+• Biểu đồ tuần tự: 
+
+
+=== PAGE 56 ===
+46 
+ 
+ 
+ 
+Hình 3.15. Biểu đồ tuần tự chức năng "Thực hiện giao dịch" 
+
+
+=== PAGE 57 ===
+47 
+ 
+ 
+• Biểu đồ lớp: 
+ 
+Hình 3.16. Biểu đồ lớp chức năng "Thực hiện giao dịch" 
+3.2.1.6. Chức năng "Quản lý đơn hàng" 
+• Biểu đồ hoạt động: 
+ 
+Hình 3.17. Biểu đồ hoạt động chức năng "Quản lý đơn hàng" 
+
+
+=== PAGE 58 ===
+48 
+ 
+ 
+• Biểu đồ tuần tự: 
+ 
+ 
+
+
+=== PAGE 59 ===
+49 
+ 
+ 
+ 
+ 
+Hình 3.18. Biểu đồ tuần tự chức năng "Quản lý đơn hàng" 
+
+
+=== PAGE 60 ===
+50 
+ 
+ 
+• Biểu đồ lớp: 
+ 
+Hình 3.19. Biểu đồ lớp chức năng "Quản lý đơn hàng" 
+3.2.1.7. Chức năng "Đánh giá" 
+• Biểu đồ hoạt động: 
+ 
+Hình 3.20. Biểu đồ hoạt động chức năng "Đánh giá" 
+
+
+=== PAGE 61 ===
+51 
+ 
+ 
+• Biểu đồ tuần tự: 
+ 
+Hình 3.21. Biểu đồ tuần tự chức năng "Đánh giá" 
+
+
+=== PAGE 62 ===
+52 
+ 
+ 
+• Biểu đồ lớp: 
+ 
+Hình 3.22. Biểu đồ lớp chức năng "Đánh giá" 
+3.2.1.8. Chức năng "Kiểm duyệt tin đăng" 
+• Biểu đồ hoạt động: 
+ 
+Hình 3.23. Biểu đồ hoạt động chức năng "Kiểm duyệt tin đăng" 
+
+
+=== PAGE 63 ===
+53 
+ 
+ 
+• Biểu đồ tuần tự: 
+ 
+Hình 3.24. Biểu đồ tuần tự chức năng "Kiểm duyệt tin đăng" 
+
+
+=== PAGE 64 ===
+54 
+ 
+ 
+• Biểu đồ lớp: 
+ 
+Hình 3.25. Biểu đồ lớp chức năng "Kiểm duyệt tin đăng" 
+3.2.2. Thiết kế cơ sở dữ liệu 
+ 
+Hình 3.26. Biều đồ ERD 
+
+
+=== PAGE 65 ===
+55 
+ 
+ 
+ 
+3.3. Thiết kế Frontend 
+3.3.1. Thiết kế giao diện phía người dùng 
+3.3.1.1. Giao diện trang “Xác thực người dùng” 
+ 
+Hình 3.26. Hình dung giao diện “Xác thực người dùng” 
+3.3.1.2. Giao diện trang “Chi tiết tin đăng” 
+ 
+Hình 3.27. Hình dung giao diện trang "Chi tiết tin đăng" 
+
+
+=== PAGE 66 ===
+56 
+ 
+ 
+3.3.1.3. Giao diện trang “Đơn hàng của tôi” 
+ 
+Hình 3.28. Hình dung giao diện trang “Đơn hàng của tôi” 
+3.3.1.4. Giao diện trang “Tin đăng của tôi” 
+ 
+Hình 3.29. Hình dung giao diện trang "Tin đăng của tôi” 
+
+

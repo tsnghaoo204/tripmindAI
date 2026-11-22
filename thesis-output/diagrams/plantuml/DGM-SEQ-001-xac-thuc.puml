@@ -1,0 +1,55 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+skinparam sequence {
+  ParticipantBackgroundColor #E1F5FE
+  ParticipantBorderColor #0288D1
+  ActorBackgroundColor #E1F5FE
+  ActorBorderColor #0288D1
+  LifeLineBorderColor #0288D1
+  LifeLineBackgroundColor #E1F5FE
+  ArrowColor #000000
+}
+
+actor ":NguoiDung" as User
+boundary ":XacThucUI" as UI
+control ":AuthController" as Ctrl
+entity ":USERS" as Table
+
+User -> UI : 1: Nhập thông tin và nhấn nút "Đăng ký tài khoản"
+activate UI
+UI -> Ctrl : 2: register()
+activate Ctrl
+Ctrl -> Ctrl : 3: kiemTraDinhDang()
+Ctrl -> Table : 4: timTheoEmail()
+activate Table
+Table --> Ctrl : 5: traVeKetQua
+deactivate Table
+Ctrl -> Ctrl : 6: bamMatKhauBCrypt()
+Ctrl -> Table : 7: taoNguoiDung()
+activate Table
+Table --> Ctrl : 8: traVeNguoiDungMoi
+deactivate Table
+Ctrl --> UI : 9: thongBaoThanhCong()
+UI --> User : 10: Chuyển sang màn hình Đăng nhập
+deactivate Ctrl
+deactivate UI
+
+User -> UI : 11: Nhập email, mật khẩu và nhấn nút "Đăng nhập"
+activate UI
+UI -> Ctrl : 12: login()
+activate Ctrl
+Ctrl -> Ctrl : 13: kiemTraSoLanDangNhapSai()
+Ctrl -> Table : 14: timTheoEmail()
+activate Table
+Table --> Ctrl : 15: traVeThongTinTaiKhoan
+deactivate Table
+Ctrl -> Ctrl : 16: doiChieuMatKhau()
+Ctrl -> Ctrl : 17: taoTokenJWT()
+Ctrl --> UI : 18: traVeTokenJWT()
+deactivate Ctrl
+UI --> User : 19: Lưu phiên làm việc và chuyển tới Dashboard
+deactivate UI
+@enduml

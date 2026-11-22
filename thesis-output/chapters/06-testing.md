@@ -138,4 +138,4 @@ Toàn bộ ca kiểm thử tự động đều đạt, cho thấy các quy tắc
 - Phía giao diện chưa có kiểm thử thành phần và kiểm thử đầu – cuối tự động; kết quả kiểm thử thủ công trên giao diện cần được ghi nhận bổ sung.
 - Các kiểm thử AI dùng bộ giả lập mô hình; chất lượng câu trả lời của mô hình thực chưa được đánh giá định lượng.
 - Chưa thực hiện kiểm thử hiệu năng, chịu tải và quét bảo mật tự động.
-- Hai tính năng mới bổ sung (tạo bài tổng kết bằng AI, sao chép lịch trình từ bài viết cộng đồng) chưa có kiểm thử tự động.
+- Hai tính năng mới bổ sung gồm tạo bài tổng kết bằng AI và sao chép lịch trình từ bài viết cộng đồng chưa có kiểm thử tự động.

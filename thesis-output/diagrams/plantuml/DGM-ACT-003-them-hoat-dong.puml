@@ -1,0 +1,59 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+
+skinparam activity {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+  FontSize 11
+}
+skinparam swimlane {
+  BorderColor #000000
+  TitleFontSize 12
+  TitleFontColor #000000
+}
+skinparam arrow {
+  Color #000000
+}
+skinparam decision {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+}
+
+|Người dùng|
+start
+:Mở màn hình Chi tiết lịch trình;
+:Chọn ngày lịch trình cần bổ sung hoạt động;
+:Nhấn nút "Thêm hoạt động";
+if (Tìm kiếm từ kho địa điểm du lịch?) then (Có)
+  :Nhập từ khóa tìm địa danh, nhà hàng;
+  |Hệ thống|
+  :Truy vấn danh sách địa điểm phù hợp;
+  |Người dùng|
+  :Chọn một địa điểm từ kết quả gợi ý;
+else (Không)
+  |Người dùng|
+  :Tự nhập tên hoạt động tùy chọn;
+endif
+
+:Thiết lập khung giờ và chi phí ước tính;
+:Nhấn "Lưu hoạt động";
+
+|Hệ thống|
+:Kiểm tra tính hợp lệ về thời gian;
+if (Khung giờ hợp lệ?) then (Có)
+  :Gán số thứ tự hoạt động trong ngày (order_index);
+  :Lưu hoạt động mới vào bảng ACTIVITIES;
+  :Cập nhật tổng chi phí dự tính của chuyến đi;
+  :Thông báo thêm hoạt động thành công;
+  |Người dùng|
+  :Hoạt động mới hiển thị trên Dòng thời gian (Timeline);
+  stop
+else (Không)
+  :Báo lỗi thời gian không hợp lệ hoặc trùng lặp;
+  |Người dùng|
+  :Hiển thị lỗi và yêu cầu chỉnh sửa;
+  stop
+endif
+@enduml

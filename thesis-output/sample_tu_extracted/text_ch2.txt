@@ -1,0 +1,470 @@
+=== PAGE 55 ===
+ 
+ 
+53 
+ 
+CHƢƠNG 2. THIẾT KẾ HỆ THỐNG 
+ Thiết kế hệ thống là quá trình thiết kế kiến trúc và các thành phần của 
+hệ thống phần mềm để đáp ứng các yêu cầu nghiệp vụ cụ thể. Quá trình này 
+bao gồm việc xác định kiến trúc tổng thể, các thành phần, các mô đun và giao 
+diện của hệ thống, cũng như xác định các công nghệ và công cụ sẽ được sử 
+dụng để triển khai hệ thống. 
+2.1. Thiết kế kiến trúc 
+2.1.1. Tổng quan về Kiến trúc Microservices 
+ Website bán điện thoại và laptop cho cửa  hàng Tú Computer được xây 
+dựng dựa trên kiến trúc Microservices. 
+ Kiến trúc Microservices là một cách thiết kế hệ thống phần mềm bằng 
+cách chia ứng dụng thành các thành phần nhỏ gọi là Microservices. Mỗi 
+Microservice có một nhiệm vụ cụ thể và hoạt động độc lập với các 
+Microservice khác, nhận yêu cầu, xử lý và trả về phản hồi tương ứng. 
+ Kiến trúc Microservices tập trung vào sự linh hoạt và khả năng đáp ứng 
+toàn diện. Nó cho phép hệ thống phát triển theo cách tiến hóa, đối phó với sự 
+thay đổi và sự cố. Ki ến trúc này sử dụng phương pháp quản lý phi tập trung 
+để tạo ra các công cụ giải quyết các vấn đề phức tạp. Kiến trúc này cũng được 
+thiết kế để xử lý sự cố và đảm bảo tính ổn định của hệ thống. 
+
+=== PAGE 56 ===
+ 
+ 
+54 
+ 
+ 
+Hình 2.1. Mô hình kiến trúc Microservices 
+2.1.2. Ƣu/Nhƣợc điểm của Microservices 
+ Ưu điểm: 
+ Triển khai và phân ph ối ứng dụng lớn và ph ức tạp một cách d ễ 
+dàng. 
+ Tăng cường khả năng bảo trì nh ờ các Microservice có quy mô 
+nhỏ, dễ hiểu và dễ thay đổi. 
+ Kiểm thử dễ dàng và phát hi ện lỗi sớm do quy mô nh ỏ của các 
+Microservice. 
+ Khả năng triển khai độc lập của từng Microservice. 
+ Khả năng phát triển nhanh chóng với sự phân công công việc cho 
+các đội phát triển riêng biệt. 
+ Tính cách ly lỗi, khi một Microservice gặp sự cố, chỉ ảnh hưởng 
+đến service đó, không làm ảnh hưởng đến toàn bộ hệ thống. 
+ Dễ dàng thay đổi công nghệ mới trong từng Microservice. 
+ Nhược điểm: 
+ Phức tạp trong việc xây dựng hệ thống phân tán. 
+ Đòi hỏi việc quản lý và xử lý giao tiếp giữa các Microservice. 
+
+
+=== PAGE 57 ===
+ 
+ 
+55 
+ 
+ Xử lý s ự cố một cách ph ức t ạp do lu ồng x ử lý đi qua nhi ều 
+Microservice. 
+ Đòi hỏi sự phối hợp giữa các đội phát triển khi thực hiện các yêu 
+cầu trải rộng trên nhiều Microservice. 
+ Khó khăn trong vi ệc đảm bảo toàn v ẹn dữ liệu khi áp d ụng cấu 
+trúc phân vùng. 
+ Quản lý và tri ển khai Microservices có th ể phức t ạp n ếu th ực 
+hiện thủ công. 
+ Xử lý các v ấn đ ề liên quan đ ến k ết n ối ch ậm, l ỗi và đ ồng b ộ 
+thông điệp giữa các Microservice. 
+2.2. Thiết kế cơ sở dữ liệu 
+2.2.1. Các biểu đồ chức năng 
+2.2.1.1. Use case “Đăng ký” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.2. Biểu đồ trình tự use case Đăng ký  
+ : KhachHang : KhachHang  : DangKyUI : DangKyUI  : DangKyController : DangKyController  : User : User
+1: kichIconUser, chonTaoTK()
+2: hienThiGiaoDienDangKy()
+3: nhapThongTinDangKy()
+4: nhanDangKy()
+5: taoTaiKhoanMoi( )
+6: creatUser()
+7: returnKetQua
+8: hienThiKetQua()
+
+=== PAGE 58 ===
+ 
+ 
+56 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.3. Biểu đồ lớp phân tích use case Đăng ký 
+2.2.1.2. Use case “Đăng nhập” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.4. Biểu đồ trình tự use case Đăng nhập 
+  
+ : NguoiDung : NguoiDung  : DangNhapUI : DangNhapUI  : DangNhapController : DangNhapController  : User : User  : Role : Role
+1: kichIconUser()
+2: hienThiGiaoDienDangNhap()
+3: nhapThongTinTK()
+5: kiemTraThongTin()
+6: getUser()
+7: getRole()
+8: returnKetQua()
+9: hienThiKetQua()
+4: nhanDangNhap()
+
+=== PAGE 59 ===
+ 
+ 
+57 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.5. Biểu đồ lớp phân tích use case Đăng nhập  
+
+
+=== PAGE 60 ===
+ 
+ 
+58 
+ 
+2.2.1.3. Use case “Quản lý cá nhân”  
+a. Biểu đồ trình tự 
+ 
+Hình 2.6. Biểu đồ trình tự use case Quản lý cá nhân  
+ : KhachHang : KhachHang  : QLCaNhanUI : QLCaNhanUI  : QLCaNhanController : QLCaNhanController  : User : User  : UserAddress : UserAddress
+1: kichHoSoCaNhan( )
+2: layThongTinTaiKhoan()
+3: getUsers()
+4: returnKetQua()
+5: hienThiThongTinTaiKhoan()
+6: thayDoiThongTin()
+7: capNhatThongTin()
+8: updateUsers()
+9: returnKetQua()
+10: hienThiKetQua( )
+11: themDiaChiMoi( )
+12: taoDiaChiMoi( )
+13: creatUserAddress( )
+14: returnKetQua()
+15: hienThiLaiDanhSachDiaChi( )
+16: suaDiaChi( )
+17: capNhatDiaChi( )
+18: updateUserAddress( )
+19: returnKetQua()
+20: hienThiLaiThongTinDiaChi( )
+21: xoaDiaChi( )
+22: xoaDiaChi( )
+23: deleteUserAddress( )
+24: returnKetQua()
+25: hienThiLaiDanhSachDiaChi( )
+
+=== PAGE 61 ===
+ 
+ 
+59 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.7. Biểu đồ lớp phân tích use case Quản lý cá nhân 
+  
+
+
+=== PAGE 62 ===
+ 
+ 
+60 
+ 
+2.2.1.4. Use case “Xem lịch sử mua” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.8. Biểu đồ trình tự use case Xem lịch sử mua  
+ : KhachHang : KhachHang  : X emLichSuMuaUI : X emLichSuMuaUI  : 
+XemLichSuMuaController
+ : 
+XemLichSuMuaController
+ : Order : Order  : OrderItem : OrderItem  : Rev iew : Rev iew
+1: kichDonMua( )
+2: layLichSuDonHang()
+3: getOrder( )
+4: getOrderItem( )
+5: returnKetQua()
+6: hienThiDanhSachDonHan...
+7: kichHuyDonHang( )
+8: huyDonHang()
+9: updateOrder( )
+10: returnKetQua()
+11: hienThiKetQua( )
+12: danhGiaSanPha...
+13: taoDanhGia()
+14: creatReview( )
+15: returnKetQua()
+16: hienThiKetQua( )
+17: kichMuaLai( )
+18: taoDonHangMoi()
+19: creatOrder( )
+20: creatOrderItem( )
+21: returnKetQua()
+22: hienThiKetQua( )
+
+=== PAGE 63 ===
+ 
+ 
+61 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.9. Biểu đồ lớp phân tích use case Xem lịch sử mua 
+  
+
+
+=== PAGE 64 ===
+ 
+ 
+62 
+ 
+2.2.1.5. Use case “Xem chi tiết sản phẩm”  
+a. Biểu đồ trình tự 
+ 
+Hình 2.10. Biểu đồ trình tự use case Xem chi tiết sản phẩm 
+b. Biểu đồ lớp 
+ 
+Hình 2.11. Biểu đồ lớp phân tích use case Xem chi tiết sản phẩm  
+ : NguoiDung : NguoiDung  : X emChiTietSanPhamUI : X emChiTietSanPhamUI  : 
+X emChiTietSanPhamController
+ : 
+X emChiTietSanPhamController
+ : Product : Product  : ProductImage : ProductImage  : ProductColor : ProductColor  : Rev iew : Rev iew
+1: chonMotSanPham()
+2: layThongTinSanPham()
+3: getProduct()
+4: getProductImage()
+5: getProductcolor()
+7: returnKetQua()
+8: hienThiThongTinChiTiet()
+6: getReview()
+
+
+=== PAGE 65 ===
+ 
+ 
+63 
+ 
+2.2.1.6. Use case “Quản lý giỏ hàng”  
+a. Biểu đồ trình tự 
+ 
+Hình 2.12. Biểu đồ trình tự use case Quản lý giỏ hàng  
+ : KhachHang : KhachHang  : QuanLyGioHangUI : QuanLyGioHangUI  : 
+QuanLyGioHangController
+ : 
+QuanLyGioHangController
+ : Cart : Cart  : CartItem : CartItem
+1: kichIconGioHang()
+2: layThongTinGioHang()
+3: getCart()
+4: getCartItem()
+5: return()
+6: hienThiThongTinGioHang()
+7: thayDoiSoLuong()
+8: capNhatSoLuong()
+9: updateCartItem()
+10: return()
+11: hienThiLaiThongTinDaCapNhat()
+12: xoaMotSanPham()
+13: xoaSanPhamKhoiGio()
+14: deleteCartItem()
+15: return()
+16: hienThiLaiThongTinSauKhiXoa()
+
+=== PAGE 66 ===
+ 
+ 
+64 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.13. Biểu đồ lớp phân tích use case Quản lý giỏ hàng 
+2.2.1.7. Use case “Thanh toán” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.14. Biểu đồ trình tự use case Thanh toán  
+ : KhachHang : KhachHang  : ThanhToanUI : ThanhToanUI  : ThanhToanController : ThanhToanController  : Order : Order  : OrderItem : OrderItem
+1: chonDiaChiNhanHang
+5: taoDonHangMoi()
+6: creatOrder()
+7: creatOrderItem()
+8: return()
+9: hienThiThongBaoThanhCong( )
+2: apMaGiamGia( )
+3: chonPhuongThucThanhToa...
+4: kichDatHang( )
+
+=== PAGE 67 ===
+ 
+ 
+65 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.15. Biểu đồ lớp phân tích use case Thanh toán 
+2.2.1.8. Use case “Quản lý khách hàng” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.16. Biểu đồ trình tự use case Quản lý khách hàng  
+ : Admin : Admin  : QLKhachHangUI : QLKhachHangUI  : QLKhachHangController : QLKhachHangController  : User : User
+1: kichQLKhachHang()
+6: khoaMoKhoaTaiKhoa...
+7: voHieuHoaHoacMoKhoaTaiKhoa...
+8: updateUser()
+9: return()
+10: hienThiThongBaoThanhCong()
+2: layDanhSachKhachHang( )
+3: getUser()
+4: returnKetQua()
+5: hienThiDanhSachKhachHan...
+
+=== PAGE 68 ===
+ 
+ 
+66 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.17. Biểu đồ lớp phân tích use case Quản lý khách hàng 
+  
+
+
+=== PAGE 69 ===
+ 
+ 
+67 
+ 
+2.2.1.9. Use case “Quản lý sản phẩm” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.18. Biểu đồ trình tự use case Quản lý sản phẩm  
+ : Admin : Admin  : QLSanPhamUI : QLSanPhamUI  : QLSanPhamController : QLSanPhamController  : Product : Product
+1: kichQuanLySanPham()
+6: themSanPham()
+7: taoSanPhamMoi()
+8: creatProduct( )
+9: returnKetQua()
+10: hienThiThongBaoThanhCong()
+11: suaSanPham()
+12: capNhatThongTinSanPham()
+13: updateProduct( )
+14: returnKetQua()
+15: hienThiLaiThongTinSanPham()
+16: xoaSanPham()
+17: xoaSanPhamDaChon()
+18: deleteProduct( )
+19: returnKetQua()
+20: hienThiThongBaoThanhCong()
+2: layDanhSachSanPham( )
+3: getProduct()
+4: returnKetQua()
+5: hienThiDanhSachSanPham( )
+
+=== PAGE 70 ===
+ 
+ 
+68 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.19. Biểu đồ lớp phân tích use case Quản lý sản phẩm 
+  
+
+
+=== PAGE 71 ===
+ 
+ 
+69 
+ 
+2.2.1.10. Use case “Quản lý đơn hàng” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.20. Biểu đồ trình tự use case Quản lý đơn hàng 
+  
+ : Admin : Admin  : QLDonHangUI : QLDonHangUI  : QLDonHangController : QLDonHangController  : Order : Order  : OrderItem : OrderItem
+1: kichQuanLyDonHang()
+2: layDanhSachDonHang()
+3: getOrder
+4: returnKetQua()
+5: hienThiDanhSachDonHang()
+6: xemDonHang()
+7: layThongTinDonHang()
+8: getOrderItem()
+9: returnKetQua()
+10: hienThiThongTinDonHang()
+11: thayDoiTrangThaiDonHang()
+12: capNhatTrangThaiDonHang()
+13: updateOrder()
+14: returnKetQua()
+15: hienThiThongBaoThanhCong()
+
+=== PAGE 72 ===
+ 
+ 
+70 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.21. Biểu đồ lớp phân tích use case "Quản lý đơn hàng" 
+  
+
+
+=== PAGE 73 ===
+ 
+ 
+71 
+ 
+2.2.1.11. Use case “Quản lý khuyến mãi” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.22. Biểu đồ trình tự use case Quản lý khuyến mãi 
+ : Admin : Admin  : QLKhuyenMaiUI : QLKhuyenMaiUI  : QLKhuyenMaiController : QLKhuyenMaiController  : Voucher : Voucher
+1: kichMaGiamGia()
+2: layDanhSachMaGiamGia()
+4: returnKetQua()
+5: hienThiDanhSachMaGiamGia()
+6: themMaGiamGiaMoi()
+7: taoMaGiamGiaMoi()
+9: returnKetQua()
+10: hienThiThongBaoThanhCong()
+11: suaMaGiamGia()
+12: capNhatMaGiamGia()
+14: returnKetQua()
+15: hienThiLaiThongTin()
+16: xoaMaGiamGia()
+17: xoaMaGiamGiaDaChon()
+19: returnKetQua()
+20: hienThiThongBaoThanhCong()
+3: getVoucher()
+8: creatVoucher()
+13: updateVoucher()
+18: deleteVoucher()
+
+=== PAGE 74 ===
+ 
+ 
+72 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.23. Biểu đồ lớp phân tích use case Quản lý khuyến mãi 
+2.2.1.12. Use case “Xem thống kê” 
+a. Biểu đồ trình tự 
+ 
+Hình 2.24. Biểu đồ trình tự use case Xem thống kê 
+  
+ : Admin : Admin  : ThongKeUI : ThongKeUI  : ThongKeController : ThongKeController  : User : User  : Product : Product  : Order : Order
+1: kichThongKe()
+2: thongKeSoLieu()
+3: getUsers()
+5: getOrder()
+6: returnKetQua()
+7: hienThiSoLieu()
+4: getProduct( )
+
+=== PAGE 75 ===
+ 
+ 
+73 
+ 
+b. Biểu đồ lớp 
+ 
+Hình 2.25. Biểu đồ lớp phân tích use case Xem thống kê 
+
+
