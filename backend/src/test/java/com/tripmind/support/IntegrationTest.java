@@ -88,7 +88,7 @@ public abstract class IntegrationTest {
     /** Tạo chuyến ở điểm đến gieo sẵn đầu tiên, trả về {@code data}. */
     protected JsonNode createTrip(String token, String startDate, String endDate) throws Exception {
         return call(post("/api/trips"), token, Map.of(
-                "destinationId", 1,
+                "destinationId", "DEST0000001",
                 "name", "Chuyen test",
                 "startDate", startDate,
                 "endDate", endDate,
@@ -116,7 +116,7 @@ public abstract class IntegrationTest {
     /**
      * Gửi một câu hỏi tới trợ lý, đợi luồng SSE đóng, trả về toàn bộ văn bản sự kiện.
      */
-    protected String chat(String token, long tripId, Object body) throws Exception {
+    protected String chat(String token, String tripId, Object body) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/trips/" + tripId + "/ai/chat")
                         .header("Authorization", "Bearer " + token)
                         .accept(MediaType.TEXT_EVENT_STREAM)

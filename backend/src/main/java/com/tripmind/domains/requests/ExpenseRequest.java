@@ -39,5 +39,5 @@ public class ExpenseRequest {
     @NotNull(message = "Expense date is required")
     private LocalDate expenseDate;
 
-    private Long activityId;
+    private String activityId;
 }

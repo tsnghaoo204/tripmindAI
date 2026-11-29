@@ -43,7 +43,7 @@ public class DestinationKnowledgeService {
     }
 
     @Transactional(readOnly = true)
-    public KnowledgeResponse findById(Long id) {
+    public KnowledgeResponse findById(String id) {
         DestinationKnowledgeEntity entity = knowledgeRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy dữ liệu tri thức ID=" + id));
         return KnowledgeResponse.fromEntity(entity);
@@ -81,7 +81,7 @@ public class DestinationKnowledgeService {
     }
 
     @Transactional
-    public KnowledgeResponse update(Long id, KnowledgeRequest request) {
+    public KnowledgeResponse update(String id, KnowledgeRequest request) {
         DestinationKnowledgeEntity entity = knowledgeRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy dữ liệu tri thức ID=" + id));
 
@@ -113,7 +113,7 @@ public class DestinationKnowledgeService {
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(String id) {
         if (!knowledgeRepository.existsById(id)) {
             throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy dữ liệu tri thức ID=" + id);
         }
@@ -122,7 +122,7 @@ public class DestinationKnowledgeService {
     }
 
     @Transactional
-    public KnowledgeResponse toggleActive(Long id) {
+    public KnowledgeResponse toggleActive(String id) {
         DestinationKnowledgeEntity entity = knowledgeRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy dữ liệu tri thức ID=" + id));
         entity.setActive(!entity.isActive());
@@ -186,7 +186,7 @@ public class DestinationKnowledgeService {
      * Phục vụ công cụ tra cứu tự động cho AI Agent trong lúc chat.
      */
     @Transactional(readOnly = true)
-    public List<KnowledgeResponse> searchKnowledge(Long destinationId, String destinationName, String keyword, int limit) {
+    public List<KnowledgeResponse> searchKnowledge(String destinationId, String destinationName, String keyword, int limit) {
         List<DestinationKnowledgeEntity> list = knowledgeRepository.searchActiveKnowledge(
                 destinationId,
                 destinationName != null ? destinationName.trim() : "",

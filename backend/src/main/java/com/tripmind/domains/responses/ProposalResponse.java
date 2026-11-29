@@ -22,9 +22,9 @@ import java.time.Instant;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ProposalResponse {
 
-    private Long id;
-    private Long tripId;
-    private Long conversationId;
+    private String id;
+    private String tripId;
+    private String conversationId;
     private ProposalKind kind;
     private ProposalStatus status;
     private String summary;

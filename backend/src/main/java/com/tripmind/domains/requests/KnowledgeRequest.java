@@ -19,7 +19,7 @@ import java.util.List;
 @AllArgsConstructor
 public class KnowledgeRequest {
 
-    private Long destinationId;
+    private String destinationId;
 
     @NotBlank(message = "Tên điểm đến không được để trống")
     @Size(max = 160, message = "Tên điểm đến tối đa 160 ký tự")

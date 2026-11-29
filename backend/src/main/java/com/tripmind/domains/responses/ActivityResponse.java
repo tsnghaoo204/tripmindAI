@@ -18,15 +18,15 @@ import java.time.LocalTime;
 @AllArgsConstructor
 public class ActivityResponse {
 
-    private Long id;
-    private Long dayId;
+    private String id;
+    private String dayId;
     private Short dayNumber;
     private Short orderIndex;
     private String title;
     private ActivityType activityType;
     private ActivityCreator createdBy;
     /** Đề xuất AI sinh ra hoạt động này; NULL nếu người dùng tự thêm. */
-    private Long fromProposalId;
+    private String fromProposalId;
     private LocalTime startTime;
     private LocalTime endTime;
     private Long estimatedCost;

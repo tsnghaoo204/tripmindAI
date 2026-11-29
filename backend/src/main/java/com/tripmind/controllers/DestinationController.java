@@ -37,7 +37,7 @@ public class DestinationController {
     @GetMapping("/{destinationId}")
     @Operation(summary = "Get destination details by ID")
     public ResponseEntity<ApiResponse<DestinationResponse>> getDestinationById(
-            @PathVariable Long destinationId) {
+            @PathVariable String destinationId) {
         DestinationResponse destination = destinationService.getDestinationById(destinationId);
         return ResponseEntity.ok(ApiResponse.ok(destination));
     }

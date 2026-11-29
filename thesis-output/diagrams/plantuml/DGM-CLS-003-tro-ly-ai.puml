@@ -1,0 +1,90 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0288D1
+  ArrowColor #0288D1
+  HeaderBackgroundColor #E1F5FE
+}
+
+class "TroLyAiUI" <<boundary>> {
+  + hienThiTienTrinhSinhLich()
+  + hienThiKhungChat()
+  + nhanLuongSSE(event)
+  + hienThiTheDeXuat(propId)
+}
+
+class "AiAssistantController" <<control>> {
+  + generateItinerary(tripId)
+  + streamGenerationStatus(jobId)
+  + chat(tripId, message)
+  + applyProposal(proposalId)
+  + revertProposal(proposalId)
+}
+
+class "IHeCSDL" <<entity>> {
+  + docDuLieu()
+  + taoBanGhi()
+  + capNhatDuLieu()
+  + ghiNhatKy()
+}
+
+class "DESTINATION_KNOWLEDGE" <<entity>> {
+  - id : varchar(20)
+  - destination_id : varchar(20)
+  - content : text
+  --
+  + layTriThucDiemDen(destId)
+}
+
+class "CONVERSATIONS" <<entity>> {
+  - id : varchar(20)
+  - trip_id : varchar(20)
+  - title : varchar(200)
+  --
+  + layHoacTaoHoiThoai(tripId)
+}
+
+class "MESSAGES" <<entity>> {
+  - id : varchar(20)
+  - conversation_id : varchar(20)
+  - role : varchar(12)
+  - content : text
+  --
+  + luuTinNhan(convId, role, text)
+}
+
+class "AI_PROPOSALS" <<entity>> {
+  - id : varchar(20)
+  - trip_id : varchar(20)
+  - status : varchar(16)
+  - changes_json : jsonb
+  --
+  + taoDeXuatThayDoi(prop)
+  + layDeXuatTheoId(id)
+  + capNhatTrangThaiApplied(id)
+}
+
+class "ACTIVITIES" <<entity>> {
+  - id : varchar(20)
+  - itinerary_day_id : varchar(20)
+  - title : varchar(200)
+  --
+  + luuToanBoHoatDong(list)
+  + capNhatHoatDongLichTrinh(ops)
+}
+
+TroLyAiUI "1" --> "1" AiAssistantController : ketNoiSSE
+AiAssistantController "1" --> "1" IHeCSDL : docGhi
+IHeCSDL "1" --> "*" DESTINATION_KNOWLEDGE : truyVan
+IHeCSDL "1" --> "*" CONVERSATIONS : truyVan
+IHeCSDL "1" --> "*" MESSAGES : truyVan
+IHeCSDL "1" --> "*" AI_PROPOSALS : truyVan
+IHeCSDL "1" --> "*" ACTIVITIES : truyVan
+@enduml

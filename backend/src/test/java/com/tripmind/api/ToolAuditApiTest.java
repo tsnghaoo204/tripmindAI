@@ -20,14 +20,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class ToolAuditApiTest extends IntegrationTest {
 
     private String token;
-    private long tripId;
+    private String tripId;
 
     @BeforeEach
     void setUp() throws Exception {
         llm.reset();
         token = registerUser();
         LocalDate start = LocalDate.now().plusDays(6);
-        tripId = createTrip(token, start.toString(), start.toString()).get("id").asLong();
+        tripId = createTrip(token, start.toString(), start.toString()).get("id").asText();
     }
 
     @Test

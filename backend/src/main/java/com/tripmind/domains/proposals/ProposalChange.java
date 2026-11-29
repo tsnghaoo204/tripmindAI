@@ -43,7 +43,7 @@ public sealed interface ProposalChange {
 
     /** Ảnh chụp gọn một hoạt động để hiện "trước / sau" và để dựng lại khi hoàn tác. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record ActivitySnapshot(Long id, Integer dayNumber, String title, ActivityType activityType, LocalTime startTime,
+    record ActivitySnapshot(String id, Integer dayNumber, String title, ActivityType activityType, LocalTime startTime,
                             LocalTime endTime, Long estimatedCost, String notes, String placeName) {
     }
 
@@ -60,17 +60,17 @@ public sealed interface ProposalChange {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Remove(long activityId, ActivitySnapshot before, String reason) implements ProposalChange {
+    record Remove(String activityId, ActivitySnapshot before, String reason) implements ProposalChange {
     }
 
     /** Trường null thì giữ nguyên; {@code dayNumber} khác ngày hiện tại là chuyển hoạt động sang ngày đó. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Update(long activityId, Integer dayNumber, String title, LocalTime startTime, LocalTime endTime,
+    record Update(String activityId, Integer dayNumber, String title, LocalTime startTime, LocalTime endTime,
                   Long estimatedCost, String notes, ActivitySnapshot before, String reason) implements ProposalChange {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Reorder(int dayNumber, List<Long> activityIds, List<Long> beforeOrder, String reason)
+    record Reorder(int dayNumber, List<String> activityIds, List<String> beforeOrder, String reason)
             implements ProposalChange {
     }
 }

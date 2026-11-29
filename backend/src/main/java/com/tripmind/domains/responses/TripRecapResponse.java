@@ -16,7 +16,7 @@ public class TripRecapResponse {
     private String title;
     private String destinationName;
     private String content;
-    private Long tripId;
+    private String tripId;
     private List<String> photoUrls;
     private Long totalSpent;
     private String currency;

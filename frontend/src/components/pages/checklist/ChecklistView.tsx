@@ -13,7 +13,7 @@ import { ChecklistColumn } from "./ChecklistColumn"
 import { ChecklistSuggestionsDialog } from "./ChecklistSuggestionsDialog"
 
 interface ChecklistViewProps {
-  tripId: number
+  tripId: string
 }
 
 const CATEGORIES: Array<{ id: ChecklistCategory; label: string }> = [
@@ -68,7 +68,7 @@ export function ChecklistView({ tripId }: ChecklistViewProps) {
       checklistApi.createItems(tripId, [{ title: newTitle.trim(), kind: newKind, category: newCategory }]),
     onSuccess: () => {
       setNewTitle("")
-      toast.success("Đã thêm vào checklist!")
+      toast.success("Đã thêm vào danh sách")
       invalidate()
     },
     onError: (err) => toast.error(getErrorMessage(err, "Không thể thêm mục")),
@@ -89,35 +89,43 @@ export function ChecklistView({ tripId }: ChecklistViewProps) {
 
   const packItems = items.filter((i) => i.kind === "PACK")
   const todoItems = items.filter((i) => i.kind === "TODO")
+  const doneCount = items.filter((i) => i.done).length
+  const pct = items.length > 0 ? Math.round((doneCount / items.length) * 100) : 0
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10 border border-emerald-500/20">
-        <div>
-          <h4 className="font-bold text-sm text-foreground flex items-center gap-2">
-            <Luggage className="h-4 w-4 text-emerald-500" aria-hidden />
-            Checklist Chuẩn Bị Trước Chuyến Đi
-          </h4>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {isPending ? "Đang tải..." : `Đã hoàn thành ${items.filter((i) => i.done).length} / ${items.length} mục`}
-          </p>
-        </div>
+      <Card className="p-5 bg-gradient-to-r from-[#dee7e2] via-[#eae7de] to-[#e7e0d4] dark:from-emerald-600/15 dark:via-teal-600/10 dark:to-amber-500/10 border-border">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-2 flex-1 max-w-md">
+            <div className="flex items-center justify-between">
+              <h4 className="font-bold text-sm text-foreground flex items-center gap-2">
+                <Luggage className="h-4 w-4 text-primary" aria-hidden />
+                Danh sách chuẩn bị
+              </h4>
+              <span className="text-xs font-bold tabular-nums text-primary">
+                {isPending ? "…" : `${doneCount}/${items.length} (${pct}%)`}
+              </span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-background/70 overflow-hidden border border-border/60">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-500"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
 
-        <Button
-          size="sm"
-          onClick={() => setIsSuggestOpen(true)}
-          className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
-        >
-          <Sparkles className="h-3.5 w-3.5" /> Gợi ý thông minh (AI & Thời tiết)
-        </Button>
-      </div>
+          <Button size="sm" onClick={() => setIsSuggestOpen(true)} className="gap-1.5 shrink-0">
+            <Sparkles className="h-3.5 w-3.5" /> Gợi ý theo thời tiết
+          </Button>
+        </div>
+      </Card>
 
       <Card className="p-4">
-        <form onSubmit={handleAddItem} className="flex flex-col sm:flex-row gap-2 sm:items-center text-xs">
+        <form onSubmit={handleAddItem} className="flex flex-col sm:flex-row gap-2.5 sm:items-center text-xs">
           <Input
             aria-label="Tên mục chuẩn bị"
             maxLength={120}
-            placeholder="Thêm mục chuẩn bị mới (VD: Mua kem chống nắng, Sạc dự phòng...)"
+            placeholder="Ví dụ: Kem chống nắng, Sạc dự phòng..."
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
             className="flex-1"
@@ -125,7 +133,7 @@ export function ChecklistView({ tripId }: ChecklistViewProps) {
           <div className="flex items-center gap-2">
             <select
               aria-label="Loại mục"
-              className="flex-1 sm:flex-initial rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none"
+              className="flex-1 sm:flex-initial h-10 rounded-xl border border-input bg-card px-3 text-xs font-medium outline-none focus:ring-2 focus:ring-ring"
               value={newKind}
               onChange={(e) => setNewKind(e.target.value as ChecklistKind)}
             >
@@ -134,7 +142,7 @@ export function ChecklistView({ tripId }: ChecklistViewProps) {
             </select>
             <select
               aria-label="Nhóm"
-              className="flex-1 sm:flex-initial rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none"
+              className="flex-1 sm:flex-initial h-10 rounded-xl border border-input bg-card px-3 text-xs font-medium outline-none focus:ring-2 focus:ring-ring"
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value as ChecklistCategory)}
             >
@@ -144,7 +152,7 @@ export function ChecklistView({ tripId }: ChecklistViewProps) {
                 </option>
               ))}
             </select>
-            <Button type="submit" size="sm" className="gap-1 shrink-0" disabled={addMutation.isPending}>
+            <Button type="submit" className="gap-1 shrink-0" disabled={addMutation.isPending}>
               <Plus className="h-3.5 w-3.5" /> Thêm
             </Button>
           </div>
@@ -156,16 +164,16 @@ export function ChecklistView({ tripId }: ChecklistViewProps) {
           icon={<Luggage className="h-4 w-4 text-primary" aria-hidden />}
           title="Đồ cần mang"
           doneLabel="đã chuẩn bị"
-          emptyText="Chưa có đồ dùng nào trong danh sách."
+          emptyText="Chưa có vật dụng nào."
           items={packItems}
           onToggle={(item) => toggleMutation.mutate(item)}
           onDelete={(item) => deleteMutation.mutate(item)}
         />
         <ChecklistColumn
-          icon={<CalendarCheck className="h-4 w-4 text-indigo-500" aria-hidden />}
+          icon={<CalendarCheck className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden />}
           title="Việc cần làm"
           doneLabel="đã hoàn tất"
-          emptyText="Chưa có việc cần làm nào trong danh sách."
+          emptyText="Chưa có đầu việc nào."
           items={todoItems}
           onToggle={(item) => toggleMutation.mutate(item)}
           onDelete={(item) => deleteMutation.mutate(item)}

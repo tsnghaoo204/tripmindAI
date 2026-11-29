@@ -16,18 +16,18 @@ export interface ChecklistSuggestionsResponse {
 }
 
 export const checklistApi = {
-  getChecklist: (tripId: number) => request<ChecklistItem[]>(`/api/trips/${tripId}/checklist`),
+  getChecklist: (tripId: string) => request<ChecklistItem[]>(`/api/trips/${tripId}/checklist`),
 
-  createItems: (tripId: number, data: CreateChecklistItemInput[]) =>
+  createItems: (tripId: string, data: CreateChecklistItemInput[]) =>
     request<ChecklistItem[]>(`/api/trips/${tripId}/checklist`, { method: "POST", data }),
 
   updateItem: (
-    itemId: number,
+    itemId: string,
     data: { done?: boolean; title?: string; category?: ChecklistCategory; dueDate?: string },
   ) => request<ChecklistItem>(`/api/checklist-items/${itemId}`, { method: "PATCH", data }),
 
-  deleteItem: (itemId: number) => request<void>(`/api/checklist-items/${itemId}`, { method: "DELETE" }),
+  deleteItem: (itemId: string) => request<void>(`/api/checklist-items/${itemId}`, { method: "DELETE" }),
 
-  getSuggestions: (tripId: number) =>
+  getSuggestions: (tripId: string) =>
     request<ChecklistSuggestionsResponse>(`/api/trips/${tripId}/checklist/suggestions`),
 }

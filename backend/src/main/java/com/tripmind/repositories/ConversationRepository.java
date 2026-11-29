@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ConversationRepository extends JpaRepository<ConversationEntity, Long> {
+public interface ConversationRepository extends JpaRepository<ConversationEntity, String> {
 
-    List<ConversationEntity> findByTripIdAndUserIdOrderByUpdatedAtDesc(Long tripId, Long userId);
+    List<ConversationEntity> findByTripIdAndUserIdOrderByUpdatedAtDesc(String tripId, String userId);
 
-    Optional<ConversationEntity> findByIdAndUserId(Long id, Long userId);
+    Optional<ConversationEntity> findByIdAndUserId(String id, String userId);
 }

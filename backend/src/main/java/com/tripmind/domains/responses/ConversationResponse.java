@@ -13,8 +13,8 @@ import java.time.Instant;
 @AllArgsConstructor
 public class ConversationResponse {
 
-    private Long id;
-    private Long tripId;
+    private String id;
+    private String tripId;
     private String title;
     private Instant createdAt;
     private Instant updatedAt;

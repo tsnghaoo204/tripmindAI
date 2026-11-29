@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class PlaceResponse {
 
-    private Long id;
+    private String id;
     private String provider;
     private String externalId;
     private String name;

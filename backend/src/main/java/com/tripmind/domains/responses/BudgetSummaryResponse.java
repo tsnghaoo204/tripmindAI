@@ -22,7 +22,7 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BudgetSummaryResponse {
 
-    private Long tripId;
+    private String tripId;
     private Long budget;
     private String currency;
     private Long estimatedTotal;

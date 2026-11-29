@@ -25,7 +25,7 @@ function runChat(response: Response) {
     const settle = () => setTimeout(() => resolve({ tokens, callbacks }), 0)
     callbacks.onDone.mockImplementation(settle)
     callbacks.onError.mockImplementation(settle)
-    aiApi.streamChat(1, { message: "hi" }, callbacks)
+    aiApi.streamChat("TRIP0000001", { message: "hi" }, callbacks)
   })
 }
 
@@ -44,13 +44,13 @@ describe("aiApi.streamChat", () => {
   it("fires onDone exactly once with the conversation id", async () => {
     const { callbacks } = await runChat(
       sseResponse([
-        'event: proposal\ndata: {"proposalId":7,"summary":"s","estimatedCostDelta":0,"travelTimeDelta":5,"changes":2}\n\n',
-        'event: done\ndata: {"messageId":3,"conversationId":42}\n\n',
+        'event: proposal\ndata: {"proposalId":"PROP0000007","summary":"s","estimatedCostDelta":0,"travelTimeDelta":5,"changes":2}\n\n',
+        'event: done\ndata: {"messageId":"MSG0000003","conversationId":"CONV0000042"}\n\n',
       ]),
     )
-    expect(callbacks.onProposal).toHaveBeenCalledWith(expect.objectContaining({ proposalId: 7, changes: 2 }))
+    expect(callbacks.onProposal).toHaveBeenCalledWith(expect.objectContaining({ proposalId: "PROP0000007", changes: 2 }))
     expect(callbacks.onDone).toHaveBeenCalledTimes(1)
-    expect(callbacks.onDone).toHaveBeenCalledWith({ messageId: 3, conversationId: 42 })
+    expect(callbacks.onDone).toHaveBeenCalledWith({ messageId: "MSG0000003", conversationId: "CONV0000042" })
     expect(callbacks.onError).not.toHaveBeenCalled()
   })
 

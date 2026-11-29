@@ -11,15 +11,15 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ChecklistItemRepository extends JpaRepository<ChecklistItemEntity, Long> {
+public interface ChecklistItemRepository extends JpaRepository<ChecklistItemEntity, String> {
 
-    List<ChecklistItemEntity> findByTripIdOrderByKindAscOrderIndexAscIdAsc(Long tripId);
+    List<ChecklistItemEntity> findByTripIdOrderByKindAscOrderIndexAscIdAsc(String tripId);
 
-    List<ChecklistItemEntity> findByTripIdAndKindOrderByOrderIndexAscIdAsc(Long tripId, ChecklistKind kind);
+    List<ChecklistItemEntity> findByTripIdAndKindOrderByOrderIndexAscIdAsc(String tripId, ChecklistKind kind);
 
     @Query("SELECT c FROM ChecklistItemEntity c WHERE c.id = :id AND c.trip.user.id = :userId")
-    Optional<ChecklistItemEntity> findByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
+    Optional<ChecklistItemEntity> findByIdAndUserId(@Param("id") String id, @Param("userId") String userId);
 
     @Query("SELECT COALESCE(MAX(c.orderIndex), -1) FROM ChecklistItemEntity c WHERE c.trip.id = :tripId AND c.kind = :kind")
-    short maxOrderIndex(@Param("tripId") Long tripId, @Param("kind") ChecklistKind kind);
+    short maxOrderIndex(@Param("tripId") String tripId, @Param("kind") ChecklistKind kind);
 }

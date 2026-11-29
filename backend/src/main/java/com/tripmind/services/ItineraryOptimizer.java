@@ -20,13 +20,13 @@ public class ItineraryOptimizer {
 
     private final DistanceService distanceService;
 
-    public record Stop(long id, Double lat, Double lng, boolean fixed) {
+    public record Stop(String id, Double lat, Double lng, boolean fixed) {
         boolean hasCoordinates() {
             return lat != null && lng != null;
         }
     }
 
-    public record Result(List<Long> order, long currentMeters, long optimizedMeters) {
+    public record Result(List<String> order, long currentMeters, long optimizedMeters) {
         public double improvement() {
             return currentMeters == 0 ? 0 : (currentMeters - optimizedMeters) / (double) currentMeters;
         }
@@ -136,7 +136,7 @@ public class ItineraryOptimizer {
         return distanceService.calculateDistanceMeters(a.lat(), a.lng(), b.lat(), b.lng());
     }
 
-    private List<Long> ids(List<Stop> stops) {
+    private List<String> ids(List<Stop> stops) {
         return stops.stream().map(Stop::id).toList();
     }
 }

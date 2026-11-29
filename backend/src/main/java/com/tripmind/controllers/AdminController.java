@@ -33,7 +33,7 @@ public class AdminController {
     @GetMapping("/tool-executions")
     @Operation(summary = "Assistant tool executions, filterable by user, tool, status and date range")
     public ResponseEntity<ApiResponse<PageResponse<ToolExecutionResponse>>> toolExecutions(
-            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String userId,
             @RequestParam(required = false) String tool,
             @RequestParam(required = false) ToolExecutionStatus status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
@@ -77,15 +77,15 @@ public class AdminController {
     @PutMapping("/users/{userId}")
     @Operation(summary = "Update user details or role as admin")
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateUser(
-            @PathVariable Long userId,
+            @PathVariable String userId,
             @jakarta.validation.Valid @RequestBody com.tripmind.domains.requests.AdminUpdateUserRequest request) {
         return ResponseEntity.ok(ApiResponse.ok("User updated successfully", adminService.updateUser(userId, request)));
     }
 
     @DeleteMapping("/users/{userId}")
     @Operation(summary = "Delete user as admin")
-    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Long userId) {
-        Long currentAdminId = com.tripmind.configurations.security.SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable String userId) {
+        String currentAdminId = com.tripmind.configurations.security.SecurityUtils.getCurrentUserId();
         adminService.deleteUser(currentAdminId, userId);
         return ResponseEntity.ok(ApiResponse.ok("User deleted successfully", null));
     }
@@ -93,14 +93,14 @@ public class AdminController {
     @PutMapping("/trips/{tripId}")
     @Operation(summary = "Update trip as admin")
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateTrip(
-            @PathVariable Long tripId,
+            @PathVariable String tripId,
             @RequestBody Map<String, Object> request) {
         return ResponseEntity.ok(ApiResponse.ok("Trip updated successfully", adminService.updateTrip(tripId, request)));
     }
 
     @DeleteMapping("/trips/{tripId}")
     @Operation(summary = "Delete any trip as admin")
-    public ResponseEntity<ApiResponse<Void>> deleteTrip(@PathVariable Long tripId) {
+    public ResponseEntity<ApiResponse<Void>> deleteTrip(@PathVariable String tripId) {
         adminService.deleteTrip(tripId);
         return ResponseEntity.ok(ApiResponse.ok("Trip deleted successfully", null));
     }

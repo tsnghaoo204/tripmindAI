@@ -33,8 +33,8 @@ class TripPromptParserServiceTest {
         Clock clock = Clock.fixed(Instant.parse("2026-03-10T20:00:00Z"), ZoneOffset.UTC);
         parser = new TripPromptParserService(llm, destinations, new ObjectMapper(), clock, props);
 
-        DestinationEntity daNangMoi = DestinationEntity.builder().id(7L).name("Khu đô thị Đà Nẵng Mới").build();
-        DestinationEntity daNang = DestinationEntity.builder().id(3L).name("Đà Nẵng").build();
+        DestinationEntity daNangMoi = DestinationEntity.builder().id("DEST0000007").name("Khu đô thị Đà Nẵng Mới").build();
+        DestinationEntity daNang = DestinationEntity.builder().id("DEST0000003").name("Đà Nẵng").build();
         when(destinations.findByNameContainingIgnoreCase(anyString())).thenReturn(List.of());
         when(destinations.findAll()).thenReturn(List.of(daNangMoi, daNang));
     }
@@ -44,7 +44,7 @@ class TripPromptParserServiceTest {
     void accentInsensitiveExactMatch() {
         Map<String, Object> r = parser.parsePrompt("đi Da Nang 3 ngày 2 đêm cho 2 người");
 
-        assertThat(r.get("destinationId")).isEqualTo(3L);
+        assertThat(r.get("destinationId")).isEqualTo("DEST0000003");
         assertThat(r.get("isCustomDestination")).isEqualTo(false);
         // 20:00 UTC = 03:00 ngày 11/3 giờ Việt Nam, nên ngày mai là 12/3.
         assertThat(r.get("startDate")).isEqualTo("2026-03-12");

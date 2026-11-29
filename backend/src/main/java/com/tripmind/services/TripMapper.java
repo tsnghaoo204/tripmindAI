@@ -27,10 +27,10 @@ public class TripMapper {
 
     public TripResponse toDetail(TripEntity trip) {
         TripResponse response = toSummary(trip, plannedDays(List.of(trip)).getOrDefault(trip.getId(), 0L));
-        Map<Long, Long> counts = new HashMap<>();
+        Map<String, Long> counts = new HashMap<>();
         if (trip.getId() != null) {
             for (Object[] row : activityRepository.countByDay(trip.getId())) {
-                counts.put((Long) row[0], (Long) row[1]);
+                counts.put((String) row[0], (Long) row[1]);
             }
         }
         response.setDays(trip.getDays().stream()
@@ -46,7 +46,7 @@ public class TripMapper {
     }
 
     public List<TripResponse> toSummaries(List<TripEntity> trips) {
-        Map<Long, Long> planned = plannedDays(trips);
+        Map<String, Long> planned = plannedDays(trips);
         return trips.stream()
                 .map(trip -> toSummary(trip, planned.getOrDefault(trip.getId(), 0L)))
                 .toList();
@@ -78,14 +78,14 @@ public class TripMapper {
                 .build();
     }
 
-    private Map<Long, Long> plannedDays(List<TripEntity> trips) {
-        Map<Long, Long> result = new HashMap<>();
+    private Map<String, Long> plannedDays(List<TripEntity> trips) {
+        Map<String, Long> result = new HashMap<>();
         if (trips.isEmpty() || trips.stream().anyMatch(t -> t.getId() == null)) {
             return result;
         }
-        List<Long> ids = trips.stream().map(TripEntity::getId).toList();
+        List<String> ids = trips.stream().map(TripEntity::getId).toList();
         for (Object[] row : tripRepository.countPlannedDays(ids, tripProperties.plannedDayMinActivities())) {
-            result.put((Long) row[0], (Long) row[1]);
+            result.put((String) row[0], (Long) row[1]);
         }
         return result;
     }

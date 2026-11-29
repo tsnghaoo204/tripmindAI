@@ -12,19 +12,19 @@ import java.util.List;
 
 public interface ItineraryService {
 
-    ItineraryResponse getItinerary(Long userId, Long tripId);
+    ItineraryResponse getItinerary(String userId, String tripId);
 
-    ActivityResponse addActivity(Long userId, Long tripId, CreateActivityRequest request);
+    ActivityResponse addActivity(String userId, String tripId, CreateActivityRequest request);
 
-    ActivityResponse updateActivity(Long userId, Long activityId, UpdateActivityRequest request);
+    ActivityResponse updateActivity(String userId, String activityId, UpdateActivityRequest request);
 
-    void deleteActivity(Long userId, Long activityId);
+    void deleteActivity(String userId, String activityId);
 
-    ItineraryDayResponse reorderActivities(Long userId, Long dayId, List<Long> activityIds);
+    ItineraryDayResponse reorderActivities(String userId, String dayId, List<String> activityIds);
 
     /**
      * Gợi ý chi phí cho một hoạt động: theo {@code placeId} đã có trong CSDL, hoặc theo
      * {@code priceLevel} lấy từ kết quả tìm kiếm khi địa điểm chưa được lưu.
      */
-    CostEstimateResponse estimateCost(Long userId, Long tripId, Long placeId, Integer priceLevel, ActivityType activityType);
+    CostEstimateResponse estimateCost(String userId, String tripId, String placeId, Integer priceLevel, ActivityType activityType);
 }

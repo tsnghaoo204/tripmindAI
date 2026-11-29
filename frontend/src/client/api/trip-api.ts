@@ -22,7 +22,7 @@ export interface DestinationInput {
 }
 
 export interface CreateTripInput {
-  destinationId?: number
+  destinationId?: string
   destinationPlaceId?: string
   destinationData?: DestinationInput
   name: string
@@ -49,25 +49,25 @@ export const tripApi = {
     const params = status ? `?status=${status}` : ""
     return request<Trip[]>(`/api/trips${params}`)
   },
-  getTripById: (tripId: number) => {
+  getTripById: (tripId: string) => {
     return request<Trip>(`/api/trips/${tripId}`)
   },
   createTrip: (data: CreateTripInput) => {
     return request<Trip>("/api/trips", { method: "POST", data })
   },
-  updateTrip: (tripId: number, data: UpdateTripInput) => {
+  updateTrip: (tripId: string, data: UpdateTripInput) => {
     return request<Trip>(`/api/trips/${tripId}`, { method: "PUT", data })
   },
-  updateTripPhase: (tripId: number, phase: TripPhase | null) => {
+  updateTripPhase: (tripId: string, phase: TripPhase | null) => {
     return request<Trip>(`/api/trips/${tripId}/phase`, { method: "PUT", data: { phase } })
   },
-  duplicateTrip: (tripId: number, data: { name?: string; startDate: string }) => {
+  duplicateTrip: (tripId: string, data: { name?: string; startDate: string }) => {
     return request<DuplicateTripResponse>(`/api/trips/${tripId}/duplicate`, { method: "POST", data })
   },
-  deleteTrip: (tripId: number) => {
+  deleteTrip: (tripId: string) => {
     return request<void>(`/api/trips/${tripId}`, { method: "DELETE" })
   },
-  exportIcs: (tripId: number) => {
+  exportIcs: (tripId: string) => {
     return downloadFile(`/api/trips/${tripId}/export.ics`, `trip-${tripId}.ics`)
   },
   parsePrompt: (prompt: string) => {

@@ -17,17 +17,26 @@ Em xin chân thành cảm ơn!
 | 1 | AI | Artificial Intelligence (Trí tuệ nhân tạo) |
 | 2 | API | Application Programming Interface (Giao diện lập trình ứng dụng) |
 | 3 | CI | Continuous Integration (Tích hợp liên tục) |
-| 4 | CRUD | Create – Read – Update – Delete (Thêm – Đọc – Cập nhật – Xóa) |
-| 5 | CSDL | Cơ sở dữ liệu |
-| 6 | DTO | Data Transfer Object (Đối tượng truyền dữ liệu) |
-| 7 | HTTP | Hypertext Transfer Protocol (Giao thức truyền tải siêu văn bản) |
-| 8 | JPA | Jakarta Persistence API (Chuẩn ánh xạ đối tượng – quan hệ trong Java) |
-| 9 | JSON | JavaScript Object Notation (Định dạng trao đổi dữ liệu) |
-| 10 | JWT | JSON Web Token (Chuẩn mã thông báo xác thực) |
-| 11 | LLM | Large Language Model (Mô hình ngôn ngữ lớn) |
-| 12 | REST | Representational State Transfer (Kiến trúc dịch vụ web) |
-| 13 | SPA | Single Page Application (Ứng dụng web một trang) |
-| 14 | SSE | Server-Sent Events (Sự kiện đẩy từ máy chủ) |
-| 15 | UC | Use Case (Ca sử dụng) |
-| 16 | UI | User Interface (Giao diện người dùng) |
-| 17 | UML | Unified Modeling Language (Ngôn ngữ mô hình hóa thống nhất) |
+| 4 | CORS | Cross-Origin Resource Sharing (Chia sẻ tài nguyên liên nguồn) |
+| 5 | CRUD | Create – Read – Update – Delete (Thêm – Đọc – Cập nhật – Xóa) |
+| 6 | CSDL | Cơ sở dữ liệu |
+| 7 | DDL | Data Definition Language (Ngôn ngữ định nghĩa dữ liệu) |
+| 8 | DTO | Data Transfer Object (Đối tượng truyền dữ liệu) |
+| 9 | ERD | Entity Relationship Diagram (Biểu đồ quan hệ thực thể) |
+| 10 | FK | Foreign Key (Khóa ngoại) |
+| 11 | HTTP | Hypertext Transfer Protocol (Giao thức truyền tải siêu văn bản) |
+| 12 | HTTPS | Hypertext Transfer Protocol Secure (Giao thức truyền tải siêu văn bản bảo mật) |
+| 13 | JPA | Jakarta Persistence API (Chuẩn ánh xạ đối tượng – quan hệ trong Java) |
+| 14 | JSON | JavaScript Object Notation (Định dạng trao đổi dữ liệu) |
+| 15 | JWT | JSON Web Token (Chuẩn mã thông báo xác thực) |
+| 16 | LLM | Large Language Model (Mô hình ngôn ngữ lớn) |
+| 17 | ORM | Object-Relational Mapping (Ánh xạ đối tượng – quan hệ) |
+| 18 | OSM | OpenStreetMap (Dữ liệu bản đồ mở) |
+| 19 | PK | Primary Key (Khóa chính) |
+| 20 | RBAC | Role-Based Access Control (Kiểm soát truy cập theo vai trò) |
+| 21 | REST | Representational State Transfer (Kiến trúc dịch vụ web) |
+| 22 | SPA | Single Page Application (Ứng dụng web một trang) |
+| 23 | SSE | Server-Sent Events (Sự kiện đẩy từ máy chủ) |
+| 24 | UC | Use Case (Ca sử dụng) |
+| 25 | UI | User Interface (Giao diện người dùng) |
+| 26 | UML | Unified Modeling Language (Ngôn ngữ mô hình hóa thống nhất) |

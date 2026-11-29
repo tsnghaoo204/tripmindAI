@@ -1,9 +1,9 @@
-# Ha tang chay local: PostgreSQL + Redis (+ backend, xem service `backend`).
+# Ha tang chay local: PostgreSQL + Redis + MinIO (+ backend, xem service `backend`).
 # Bien moi truong doc tu file .env o thu muc goc (xem .env.example).
-# Cong Postgres/Redis chi mo tren 127.0.0.1, khong lo ra mang ngoai.
+# Cong Postgres/Redis/MinIO chi mo tren 127.0.0.1, khong lo ra mang ngoai.
 #
-#   docker compose up -d postgres redis     # chi ha tang, backend chay bang mvn
-#   docker compose up -d --build            # ca backend
+#   docker compose up -d postgres redis minio  # chi ha tang, backend chay bang mvn
+#   docker compose up -d --build               # ca backend
 services:
   postgres:
     image: postgres:16.10-alpine
@@ -11,7 +11,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-tripmind}
       POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Dat DB_PASSWORD trong .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     ports:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
@@ -25,9 +25,9 @@ services:
   redis:
     image: redis:7.4.5-alpine
     restart: unless-stopped
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?Dat REDIS_PASSWORD trong .env}"]
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-tripmind123}"]
     environment:
-      REDISCLI_AUTH: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-tripmind123}
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
@@ -37,6 +37,24 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-tripmind}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-tripmind123}
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   backend:
     build: ./backend
@@ -48,14 +66,20 @@ services:
       DB_PORT: 5432
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-tripmind}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-tripmind123}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-tripmind}
       # application.yml khong map REDIS_PASSWORD, dung khoa Spring truc tiep
-      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-tripmind123}
     ports:
       - "${SERVER_PORT:-8088}:8088"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      minio:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8088/actuator/health || exit 1"]
@@ -67,3 +91,4 @@ services:
 volumes:
   pgdata:
   redisdata:
+  miniodata:

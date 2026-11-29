@@ -52,8 +52,8 @@ public class AiController {
      */
     @PostMapping("/api/trips/{tripId}/ai/chat")
     @Operation(summary = "Ask the assistant about this trip (text/event-stream)")
-    public SseEmitter chat(@PathVariable Long tripId, @Valid @RequestBody AiChatRequest request) {
-        Long userId = SecurityUtils.getCurrentUserId();
+    public SseEmitter chat(@PathVariable String tripId, @Valid @RequestBody AiChatRequest request) {
+        String userId = SecurityUtils.getCurrentUserId();
         agentService.precheck(userId, tripId, request.getConversationId());
 
         SseEmitter emitter = new SseEmitter(aiProperties.turnTimeout().plusSeconds(30).toMillis());
@@ -75,20 +75,20 @@ public class AiController {
 
     @GetMapping("/api/trips/{tripId}/ai/conversations")
     @Operation(summary = "Conversations of a trip, newest first")
-    public ResponseEntity<ApiResponse<List<ConversationResponse>>> conversations(@PathVariable Long tripId) {
+    public ResponseEntity<ApiResponse<List<ConversationResponse>>> conversations(@PathVariable String tripId) {
         return ResponseEntity.ok(ApiResponse.ok(conversationService.list(SecurityUtils.getCurrentUserId(), tripId)));
     }
 
     @GetMapping("/api/conversations/{conversationId}/messages")
     @Operation(summary = "Messages of a conversation, oldest first, with attachments")
-    public ResponseEntity<ApiResponse<List<MessageResponse>>> messages(@PathVariable Long conversationId) {
+    public ResponseEntity<ApiResponse<List<MessageResponse>>> messages(@PathVariable String conversationId) {
         return ResponseEntity.ok(ApiResponse.ok(conversationService.messages(SecurityUtils.getCurrentUserId(), conversationId)));
     }
 
     @GetMapping("/api/trips/{tripId}/ai/activity")
     @Operation(summary = "Tool executions of this trip (the assistant's audit log)")
     public ResponseEntity<ApiResponse<List<ToolExecutionResponse>>> activity(
-            @PathVariable Long tripId, @RequestParam(defaultValue = "50") int limit) {
+            @PathVariable String tripId, @RequestParam(defaultValue = "50") int limit) {
         return ResponseEntity.ok(ApiResponse.ok(conversationService.activity(SecurityUtils.getCurrentUserId(), tripId,
                 Math.min(Math.max(limit, 1), 200))));
     }

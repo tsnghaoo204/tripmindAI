@@ -15,7 +15,7 @@ import java.time.Instant;
 @AllArgsConstructor
 public class UserResponse {
 
-    private Long id;
+    private String id;
     private String email;
     private String name;
     private String avatarUrl;

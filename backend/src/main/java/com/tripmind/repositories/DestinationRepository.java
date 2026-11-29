@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface DestinationRepository extends JpaRepository<DestinationEntity, Long> {
+public interface DestinationRepository extends JpaRepository<DestinationEntity, String> {
 
     List<DestinationEntity> findByCountryOrderByNameAsc(String country);
 

@@ -28,7 +28,7 @@ class ChecklistSuggesterTest {
     private final LocalDate start = LocalDate.of(2026, 10, 20);
 
     private TripEntity trip(String country, String countryCode, GroupProfile group, int days) {
-        return TripEntity.builder().id(1L).startDate(start).endDate(start.plusDays(days - 1)).travelers((short) 3)
+        return TripEntity.builder().id("TRIP0000001").startDate(start).endDate(start.plusDays(days - 1)).travelers((short) 3)
                 .groupProfile(group)
                 .destination(DestinationEntity.builder().name("X").country(country)
                         .metadata(countryCode == null ? null : JsonNodeFactory.instance.objectNode().put("countryCode", countryCode))

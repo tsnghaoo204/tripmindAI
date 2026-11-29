@@ -63,7 +63,7 @@ export function ToolsTab() {
                     </Badge>
                   </td>
                   <td className="p-3 font-mono">{item.executionTimeMs ?? "--"} ms</td>
-                  <td className="p-3 font-mono">{item.userId != null ? `User #${item.userId}` : "--"}</td>
+                  <td className="p-3 font-mono">{item.userId ?? "--"}</td>
                   <td className="p-3 text-muted-foreground">{new Date(item.createdAt).toLocaleString("vi-VN")}</td>
                 </tr>
               ))}

@@ -61,7 +61,7 @@ class AuthServiceTest {
         when(passwordEncoder.encode("password123")).thenReturn("encoded_pass");
 
         UserEntity savedUser = UserEntity.builder()
-                .id(1L)
+                .id("USER0000001")
                 .email("user@tripmind.ai")
                 .passwordHash("encoded_pass")
                 .name("Nguyen Van A")
@@ -96,6 +96,20 @@ class AuthServiceTest {
     }
 
     @Test
+    void testRegisterConfirmPasswordMismatchThrowsValidationError() {
+        RegisterRequest request = RegisterRequest.builder()
+                .email("mismatch@tripmind.ai")
+                .password("password123")
+                .confirmPassword("password456")
+                .name("Nguyen Van C")
+                .build();
+
+        AppException ex = assertThrows(AppException.class, () -> authService.register(request));
+        assertEquals(ErrorCode.VALIDATION_ERROR, ex.getErrorCode());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
     void testLoginSuccess() {
         LoginRequest request = LoginRequest.builder()
                 .email("user@tripmind.ai")
@@ -103,7 +117,7 @@ class AuthServiceTest {
                 .build();
 
         UserEntity user = UserEntity.builder()
-                .id(1L)
+                .id("USER0000001")
                 .email("user@tripmind.ai")
                 .passwordHash("encoded_pass")
                 .name("Nguyen Van A")
@@ -130,7 +144,7 @@ class AuthServiceTest {
                 .build();
 
         UserEntity user = UserEntity.builder()
-                .id(1L)
+                .id("USER0000001")
                 .email("user@tripmind.ai")
                 .passwordHash("encoded_pass")
                 .name("Nguyen Van A")

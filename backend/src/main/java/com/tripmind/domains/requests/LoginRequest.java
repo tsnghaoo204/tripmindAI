@@ -14,12 +14,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class LoginRequest {
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
-    @Size(max = 254)
+    @NotBlank(message = "Vui lòng nhập email")
+    @Email(message = "Email không đúng định dạng")
+    @Size(max = 254, message = "Email không được vượt quá 254 ký tự")
     private String email;
 
-    @NotBlank(message = "Password is required")
-    @Size(max = 200)
+    @NotBlank(message = "Vui lòng nhập mật khẩu")
+    @Size(max = 200, message = "Mật khẩu không được vượt quá 200 ký tự")
     private String password;
 }

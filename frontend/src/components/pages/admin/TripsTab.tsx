@@ -49,7 +49,7 @@ export function TripsTab() {
   }, [trips, search])
 
   const deleteMutation = useMutation({
-    mutationFn: (tripId: number) => adminApi.deleteTrip(tripId),
+    mutationFn: (tripId: string) => adminApi.deleteTrip(tripId),
     onSuccess: () => {
       setDeletingTrip(null)
       toast.success("Đã xoá chuyến đi thành công!")
@@ -66,33 +66,25 @@ export function TripsTab() {
 
   return (
     <Card className="overflow-hidden border-border/80 shadow-sm">
-      <div className="p-4 border-b bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 border-b border-border/70 bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-bold text-sm">
-              Danh sách kế hoạch du lịch ({filtered.length} / {data?.totalElements ?? trips.length})
-            </h3>
-            <Badge variant="secondary" className="text-[10px]">
-              Đầy đủ Xem / Sửa / Xoá
-            </Badge>
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            Admin có thể tạo mới, cập nhật tên, giai đoạn, ngân sách hoặc xoá chuyến đi vi phạm
-          </p>
+          <h3 className="font-bold text-sm text-foreground">
+            Danh sách chuyến đi ({filtered.length} / {data?.totalElements ?? trips.length})
+          </h3>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative w-48 sm:w-64">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             <Input
               aria-label="Tìm chuyến đi"
-              placeholder="Tìm theo tên, địa điểm, User ID..."
+              placeholder="Tìm tên chuyến, điểm đến, mã..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-8 text-xs bg-background"
+              className="pl-8 h-9 text-xs"
             />
           </div>
-          <Button size="sm" onClick={() => setIsCreateOpen(true)} className="h-8 text-xs gap-1.5 cursor-pointer">
-            <Plus className="h-3.5 w-3.5" /> Tạo chuyến mới
+          <Button size="sm" onClick={() => setIsCreateOpen(true)} className="h-9 text-xs gap-1.5 cursor-pointer">
+            <Plus className="h-3.5 w-3.5" /> Tạo chuyến đi
           </Button>
         </div>
       </div>
@@ -140,7 +132,7 @@ export function TripsTab() {
                       <span className="font-medium">{t.destinationName || "--"}</span>
                       {t.country && <span className="text-muted-foreground text-[10px] block">{t.country}</span>}
                     </td>
-                    <td className="p-3 font-mono text-muted-foreground">User #{t.userId}</td>
+                    <td className="p-3 font-mono text-muted-foreground">{t.userId}</td>
                     <td className="p-3 text-muted-foreground">
                       {t.startDate} &rarr; {t.endDate}
                     </td>

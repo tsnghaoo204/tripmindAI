@@ -30,8 +30,8 @@ class KnowledgePromptApiTest extends IntegrationTest {
         String hide = "Ẩn đi " + UUID.randomUUID();
 
         call(post("/api/admin/knowledge"), admin, request(destination, keep), 201);
-        long hiddenId = call(post("/api/admin/knowledge"), admin, request(destination, hide), 201)
-                .at("/data/id").asLong();
+        String hiddenId = call(post("/api/admin/knowledge"), admin, request(destination, hide), 201)
+                .at("/data/id").asText();
 
         assertThat(knowledgeService.getFormattedKnowledgeForPrompt(byName(destination))).contains(keep, hide);
 

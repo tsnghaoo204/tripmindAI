@@ -10,7 +10,7 @@ import { MapPin, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react"
 import { toast } from "sonner"
 
 interface PlaceReviewModalProps {
-  tripId: number
+  tripId: string
   isOpen: boolean
   onClose: () => void
 }
@@ -24,7 +24,7 @@ export function PlaceReviewModal({ tripId, isOpen, onClose }: PlaceReviewModalPr
   })
 
   const rateMutation = useMutation({
-    mutationFn: ({ placeId, verdict }: { placeId: number; verdict: PlaceVerdict }) =>
+    mutationFn: ({ placeId, verdict }: { placeId: string; verdict: PlaceVerdict }) =>
       placeApi.ratePlace(tripId, placeId, verdict),
     onSuccess: (_res, { placeId, verdict }) => {
       toast.success(verdict === "LIKE" ? "Đã thích địa điểm!" : "Đã không thích địa điểm!")

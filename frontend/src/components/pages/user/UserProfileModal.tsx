@@ -1,4 +1,5 @@
 import { authApi } from "@/client/api/auth-api"
+import { fileApi } from "@/client/api/file-api"
 import { getErrorMessage } from "@/client/errors"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -7,8 +8,9 @@ import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAuth } from "@/contexts/auth-context"
 import { getToken, saveSession } from "@/lib/auth-storage"
-import { KeyRound, Shield, User as UserIcon } from "lucide-react"
-import { useEffect, useState } from "react"
+import { resolveImageUrl } from "@/lib/utils"
+import { KeyRound, Loader2, Shield, Upload, User as UserIcon } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 interface UserProfileModalProps {
@@ -23,6 +25,24 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
   const [name, setName] = useState(user?.name || "")
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || "")
   const [profileLoading, setProfileLoading] = useState(false)
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingAvatar(true)
+    try {
+      const res = await fileApi.upload(file, "users")
+      setAvatarUrl(res.path)
+      toast.success("Đã tải ảnh lên MinIO thành công")
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Không thể tải ảnh lên MinIO"))
+    } finally {
+      setUploadingAvatar(false)
+      if (fileInputRef.current) fileInputRef.current.value = ""
+    }
+  }
 
   // Password form state
   const [currentPassword, setCurrentPassword] = useState("")
@@ -136,7 +156,7 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
                   <div className="relative h-14 w-14 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center text-primary font-bold text-lg border-2 border-primary/20 shrink-0">
                     {avatarUrl ? (
                       <img
-                        src={avatarUrl}
+                        src={resolveImageUrl(avatarUrl)}
                         alt="Avatar preview"
                         className="h-full w-full object-cover"
                         onError={(e) => {
@@ -184,17 +204,41 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
                     htmlFor="user-avatar"
                     className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
                   >
-                    Link ảnh đại diện (URL https)
+                    Ảnh đại diện (MinIO Path hoặc URL)
                   </label>
-                  <Input
-                    id="user-avatar"
-                    type="url"
-                    value={avatarUrl}
-                    onChange={(e) => setAvatarUrl(e.target.value)}
-                    placeholder="https://example.com/avatar.jpg (để trống nếu muốn xóa)"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="user-avatar"
+                      value={avatarUrl}
+                      onChange={(e) => setAvatarUrl(e.target.value)}
+                      placeholder="users/USER0000001/avatar.jpg"
+                      className="font-mono text-xs"
+                    />
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      onChange={handleFileChange}
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      className="hidden"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploadingAvatar}
+                      className="shrink-0 gap-1.5"
+                    >
+                      {uploadingAvatar ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Upload className="h-4 w-4" />
+                      )}
+                      <span>{uploadingAvatar ? "Đang tải..." : "Tải ảnh"}</span>
+                    </Button>
+                  </div>
                   <p className="text-[11px] text-muted-foreground">
-                    Chỉ chấp nhận link ảnh an toàn bắt đầu bằng https://.
+                    Hỗ trợ tải trực tiếp lên MinIO S3 bucket, hoặc nhập đường dẫn MinIO dạng <code className="font-mono text-primary">users/.../avatar.jpg</code>.
                   </p>
                 </div>
 

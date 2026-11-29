@@ -87,32 +87,20 @@ export function KnowledgeManagementTab() {
 
   return (
     <div className="space-y-4">
-      <div className="p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">
+      <div className="p-4 rounded-2xl bg-card border border-border/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 rounded-xl bg-accent text-accent-foreground shrink-0">
             <BookOpen className="h-5 w-5" aria-hidden />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-bold text-sm text-foreground">
-                Quản Lý Dataset &amp; Tri Thức Du Lịch (Cộng Đồng &amp; Diễn Đàn)
-              </h3>
-              <Badge
-                variant="secondary"
-                className="text-[10px] bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-none font-bold"
-              >
-                Phase 2
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl">
-              Nạp các kinh nghiệm thực tế, mẹo giờ giấc, cảnh báo tránh bẫy từ Facebook, TikTok, Blog du lịch. Hệ thống
-              sẽ tự động <strong>rây lọc và nạp vào AI Prompt (RAG)</strong> để lịch trình do AI gợi ý mang tính chuẩn
-              xác và am hiểu địa phương.
+            <h3 className="font-bold text-sm text-foreground">Cẩm nang &amp; Kinh nghiệm điểm đến</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Lưu trữ mẹo địa phương, lưu ý di chuyển và quán ăn đặc sắc theo từng điểm đến
             </p>
           </div>
         </div>
-        <Button size="sm" onClick={() => openForm(null)} className="gap-1.5 cursor-pointer text-xs shrink-0 shadow-md">
-          <Plus className="h-4 w-4" /> Thêm mẹo du lịch mới
+        <Button size="sm" onClick={() => openForm(null)} className="gap-1.5 cursor-pointer text-xs shrink-0">
+          <Plus className="h-4 w-4" /> Thêm mục cẩm nang
         </Button>
       </div>
 
@@ -197,7 +185,7 @@ export function KnowledgeManagementTab() {
         <Card className="overflow-hidden border-border/80 shadow-sm">
           <div className="p-3.5 border-b bg-muted/30 flex items-center justify-between text-xs">
             <div className="font-semibold text-foreground flex items-center gap-2">
-              <span>Danh sách tri thức trong Dataset</span>
+              <span>Danh sách cẩm nang điểm đến</span>
               <Badge variant="outline" className="text-[10px] font-mono">
                 {totalElements} mục
               </Badge>
@@ -257,9 +245,9 @@ export function KnowledgeManagementTab() {
       <ConfirmDialog
         open={deletingItem !== null}
         onOpenChange={(open) => !open && setDeletingItem(null)}
-        title="Xoá tri thức khỏi dataset"
-        description={`Bạn có chắc muốn xoá tri thức "${deletingItem?.title}" khỏi dataset AI? Thao tác này không thể hoàn tác.`}
-        confirmText="Xoá tri thức"
+        title="Xoá mục cẩm nang"
+        description={`Bạn có chắc muốn xoá "${deletingItem?.title}"? Thao tác này không thể hoàn tác.`}
+        confirmText="Xoá mục này"
         variant="destructive"
         isLoading={deleteMutation.isPending}
         onConfirm={() => {

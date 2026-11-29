@@ -11,7 +11,7 @@ import { toast } from "sonner"
 import { EXPENSE_CATEGORIES } from "./budget-categories"
 
 interface ExpenseFormProps {
-  tripId: number
+  tripId: string
   currency: string
   onCreated: () => void
 }

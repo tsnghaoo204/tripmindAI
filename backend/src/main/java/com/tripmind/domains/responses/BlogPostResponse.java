@@ -15,9 +15,9 @@ import java.util.List;
 @AllArgsConstructor
 public class BlogPostResponse {
 
-    private Long id;
+    private String id;
     private PublicUserResponse user;
-    private Long tripId;
+    private String tripId;
     private String destinationName;
     private String title;
     private String content;
@@ -28,7 +28,7 @@ public class BlogPostResponse {
     private boolean isUpvoted;
     @com.fasterxml.jackson.annotation.JsonProperty("isConvertedToKnowledge")
     private boolean isConvertedToKnowledge;
-    private Long convertedKnowledgeId;
+    private String convertedKnowledgeId;
     private Instant createdAt;
     private Instant updatedAt;
 

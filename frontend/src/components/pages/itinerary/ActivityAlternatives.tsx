@@ -40,7 +40,7 @@ export function ActivityAlternatives({ activity, currency, onChanged }: Activity
   })
 
   const selectMutation = useMutation({
-    mutationFn: (altId: number) => itineraryApi.selectAlternative(activity.id, altId),
+    mutationFn: (altId: string) => itineraryApi.selectAlternative(activity.id, altId),
     onSuccess: (updated) => {
       toast.success(`Đã đổi sang: ${updated.title}`)
       onChanged()
@@ -49,20 +49,20 @@ export function ActivityAlternatives({ activity, currency, onChanged }: Activity
   })
 
   return (
-    <div className="mt-2 pt-2.5 border-t border-border/60 w-full">
+    <div className="mt-2 pt-2 border-t border-border/50 w-full animate-fade-in">
       <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+        <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
           <Sparkles className="h-3 w-3 text-amber-500" aria-hidden />
-          <span>Lựa chọn theo ngân sách ({activity.activityType === "ACCOMMODATION" ? "Lưu trú" : "Ăn uống"}):</span>
-        </div>
+          Lựa chọn thay thế:
+        </span>
         {alternatives.length === 0 && (
           <button
             type="button"
             onClick={() => loadMutation.mutate()}
             disabled={loadMutation.isPending}
-            className="text-[11px] text-primary hover:underline font-semibold cursor-pointer flex items-center gap-1 disabled:opacity-60"
+            className="text-[11px] text-primary hover:underline font-medium cursor-pointer flex items-center gap-1 disabled:opacity-60 transition-colors"
           >
-            <span>💡 {loadMutation.isPending ? "Đang tìm lựa chọn..." : "Gợi ý lựa chọn theo ngân sách"}</span>
+            <span>{loadMutation.isPending ? "Đang tìm phương án..." : "Gợi ý đổi theo ngân sách"}</span>
           </button>
         )}
       </div>
@@ -78,8 +78,8 @@ export function ActivityAlternatives({ activity, currency, onChanged }: Activity
               disabled={selectMutation.isPending}
               className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${
                 alt.isSelected
-                  ? "bg-primary/10 border-primary shadow-sm ring-1 ring-primary/40"
-                  : "bg-muted/30 hover:bg-muted/70 border-border/80 hover:border-border"
+                  ? "bg-primary/10 border-primary shadow-xs ring-1 ring-primary/40"
+                  : "bg-muted/40 hover:bg-muted/80 border-border/60 hover:border-border"
               }`}
             >
               <div>

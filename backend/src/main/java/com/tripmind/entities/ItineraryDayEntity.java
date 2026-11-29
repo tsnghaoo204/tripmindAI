@@ -1,5 +1,6 @@
 package com.tripmind.entities;
 
+import com.tripmind.entities.id.PrefixedId;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -22,8 +23,9 @@ import java.util.List;
 public class ItineraryDayEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "DAY", sequence = "seq_itinerary_days")
+    @Column(length = 20)
+    private String id;
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)

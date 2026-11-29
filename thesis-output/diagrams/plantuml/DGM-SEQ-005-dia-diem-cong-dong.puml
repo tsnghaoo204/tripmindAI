@@ -1,0 +1,139 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 120
+
+skinparam sequence {
+  ParticipantBackgroundColor #E1F5FE
+  ParticipantBorderColor #0288D1
+  ActorBackgroundColor #E1F5FE
+  ActorBorderColor #0288D1
+  LifeLineBorderColor #0288D1
+  LifeLineBackgroundColor #E1F5FE
+  ArrowColor #000000
+}
+
+actor ":NguoiDung" as User
+boundary ":DiaDiemCongDongUI" as UI
+control ":PlaceCommunityController" as Ctrl
+entity ":IHeCSDL" as DB
+entity ":PLACES" as PlaceTable
+entity ":USER_PLACES" as RateTable
+entity ":TRIPS" as TripTable
+entity ":BLOG_POSTS" as BlogTable
+entity ":BLOG_COMMENTS" as CmtTable
+
+note left of User
+  Khám phá, lưu &
+  Đánh giá địa điểm
+end note
+User -> UI : 1: Nhập từ khóa tìm địa điểm, nhấn Lưu hoặc Đánh giá
+activate UI
+UI -> Ctrl : 2: handlePlaceAction()
+activate Ctrl
+alt tìm kiếm địa điểm
+  Ctrl -> DB : 3: timDiaDiemTrongHeThong()
+  activate DB
+  DB -> PlaceTable : 4: timTheoTuKhoaVaDiemDen()
+  activate PlaceTable
+  PlaceTable --> DB : 5: traVeDanhSachDiaDiem
+  deactivate PlaceTable
+  DB --> Ctrl : 6: traVeKetQua
+  deactivate DB
+else đánh giá địa điểm sau chuyến đi
+  Ctrl -> DB : 7: luuDanhGiaDiaDiem()
+  activate DB
+  DB -> RateTable : 8: ghiNhanDanhGia()
+  activate RateTable
+  RateTable --> DB : 9: xacNhanLuu
+  deactivate RateTable
+  DB --> Ctrl : 10: traVeKetQua
+  deactivate DB
+end
+Ctrl --> UI : 11: traVeKetQuaDiaDiem()
+deactivate Ctrl
+UI --> User : 12: Hiển thị địa điểm trên bản đồ hoặc xác nhận đánh giá
+deactivate UI
+
+note left of User
+  AI soạn review &
+  Đăng bài cộng đồng
+end note
+User -> UI : 13: Chọn chuyến đi đã kết thúc và nhấn "AI soạn nội dung"
+activate UI
+UI -> Ctrl : 14: generateTripRecap()
+activate Ctrl
+Ctrl -> DB : 15: docChiTietChuyenDi()
+activate DB
+DB -> TripTable : 16: layLichTrinhVaChiPhi()
+activate TripTable
+TripTable --> DB : 17: traVeDuLieuChuyenDi
+deactivate TripTable
+DB --> Ctrl : 18: traVeKetQua
+deactivate DB
+Ctrl -> Ctrl : 19: sinhNoiDungReviewQua9router()
+Ctrl --> UI : 20: traVeBanNhapBaiViet()
+deactivate Ctrl
+UI --> User : 21: Điền sẵn tiêu đề và nội dung lên khung soạn thảo
+deactivate UI
+
+User -> UI : 22: Chỉnh sửa nội dung, gắn URL ảnh và nhấn "Đăng bài"
+activate UI
+UI -> Ctrl : 23: createPost()
+activate Ctrl
+Ctrl -> Ctrl : 24: kiemTraDinhDangVaTuCam()
+alt dữ liệu hợp lệ
+  Ctrl -> DB : 25: taoBanGhiBaiViet()
+  activate DB
+  DB -> BlogTable : 26: luuBaiVietMoi()
+  activate BlogTable
+  BlogTable --> DB : 27: traVeBaiVietMoi
+  deactivate BlogTable
+  DB --> Ctrl : 28: traVeKetQua
+  deactivate DB
+  Ctrl --> UI : 29: thongBaoDangThanhCong()
+  UI --> User : 30: Hiển thị bài viết lên bảng tin cộng đồng
+else URL ảnh sai hoặc thiếu nội dung
+  Ctrl --> UI : 31: thongBaoLoiDuLieu()
+  UI --> User : 32: Hiển thị cảnh báo kiểm tra lại
+end
+deactivate Ctrl
+deactivate UI
+
+note left of User
+  Bình luận, bình chọn
+  & Sao chép lịch trình
+end note
+User -> UI : 33: Gửi bình luận, bình chọn hoặc nhấn "Sao chép lịch trình"
+activate UI
+UI -> Ctrl : 34: interactOrCloneTrip()
+activate Ctrl
+alt bình luận hoặc bình chọn bài viết
+  Ctrl -> DB : 35: luuTuongTacBaiViet()
+  activate DB
+  DB -> CmtTable : 36: luuBinhLuanHoacBinhChon()
+  activate CmtTable
+  CmtTable --> DB : 37: traVeTuongTacMoi
+  deactivate CmtTable
+  DB --> Ctrl : 38: traVeKetQua
+  deactivate DB
+else sao chép lịch trình từ bài viết
+  Ctrl -> DB : 39: docBaiVietVaSaoChepChuyenDi()
+  activate DB
+  DB -> BlogTable : 40: layChuyenDiGanKetBaiViet()
+  activate BlogTable
+  BlogTable --> DB : 41: traVeMaChuyenDiGoc
+  deactivate BlogTable
+  DB -> TripTable : 42: taoBanSaoChuyenDiMoi()
+  activate TripTable
+  TripTable --> DB : 43: traVeChuyenDiMoi
+  deactivate TripTable
+  DB --> Ctrl : 44: traVeKetQua
+  deactivate DB
+end
+Ctrl --> UI : 45: traVeKetQuaThaoTac()
+deactivate Ctrl
+UI --> User : 46: Cập nhật bình luận hoặc mở chuyến đi vừa sao chép
+deactivate UI
+@enduml

@@ -15,12 +15,12 @@ import java.util.List;
 @AllArgsConstructor
 public class ApplyProposalResponse {
 
-    private Long proposalId;
+    private String proposalId;
     private int applied;
     private List<Skipped> skipped;
     private Instant undoAvailableUntil;
     private ItineraryResponse itinerary;
 
-    public record Skipped(String op, Long activityId, String title, String reason) {
+    public record Skipped(String op, String activityId, String title, String reason) {
     }
 }

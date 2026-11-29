@@ -24,8 +24,8 @@ public class SavedPlaceController {
 
     @PostMapping("/api/places/{placeId}/save")
     @Operation(summary = "Save a place to user's favorites")
-    public ResponseEntity<ApiResponse<SavedPlaceResponse>> savePlace(@PathVariable Long placeId) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<SavedPlaceResponse>> savePlace(@PathVariable String placeId) {
+        String currentUserId = SecurityUtils.getCurrentUserId();
         SavedPlaceResponse response = savedPlaceService.savePlace(currentUserId, placeId);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.created("Place saved to favorites successfully", response));
@@ -42,8 +42,8 @@ public class SavedPlaceController {
 
     @DeleteMapping("/api/places/{placeId}/save")
     @Operation(summary = "Remove a place from user's favorites")
-    public ResponseEntity<ApiResponse<Void>> unsavePlace(@PathVariable Long placeId) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<Void>> unsavePlace(@PathVariable String placeId) {
+        String currentUserId = SecurityUtils.getCurrentUserId();
         savedPlaceService.unsavePlace(currentUserId, placeId);
         return ResponseEntity.ok(ApiResponse.ok("Place removed from favorites", null));
     }
@@ -51,7 +51,7 @@ public class SavedPlaceController {
     @GetMapping("/api/me/saved-places")
     @Operation(summary = "Get all saved favorite places of current user")
     public ResponseEntity<ApiResponse<List<SavedPlaceResponse>>> getMySavedPlaces() {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+        String currentUserId = SecurityUtils.getCurrentUserId();
         List<SavedPlaceResponse> places = savedPlaceService.getSavedPlaces(currentUserId);
         return ResponseEntity.ok(ApiResponse.ok(places));
     }

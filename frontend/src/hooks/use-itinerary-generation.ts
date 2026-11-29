@@ -7,7 +7,7 @@ import { toast } from "sonner"
 const POLL_INTERVAL_MS = 2000
 
 /** Starts itinerary generation and follows it via SSE, falling back to polling if the stream drops. */
-export function useItineraryGeneration(tripId: number, onFinished: () => void) {
+export function useItineraryGeneration(tripId: string, onFinished: () => void) {
   const [job, setJob] = useState<GenerateJobStatus | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const abortRef = useRef<(() => void) | null>(null)

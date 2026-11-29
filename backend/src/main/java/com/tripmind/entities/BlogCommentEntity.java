@@ -1,5 +1,6 @@
 package com.tripmind.entities;
 
+import com.tripmind.entities.id.PrefixedId;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -17,8 +18,9 @@ import java.time.Instant;
 public class BlogCommentEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "CMT", sequence = "seq_blog_comments")
+    @Column(length = 20)
+    private String id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "post_id", nullable = false)

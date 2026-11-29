@@ -26,7 +26,7 @@ import java.time.LocalTime;
 @AllArgsConstructor
 public class CreateActivityRequest {
 
-    private Long dayId;
+    private String dayId;
 
     @Min(value = 1, message = "Day number must be at least 1")
     private Integer dayNumber;
@@ -35,7 +35,7 @@ public class CreateActivityRequest {
     @Size(max = 200, message = "Activity title cannot exceed 200 characters")
     private String title;
 
-    private Long placeId;
+    private String placeId;
 
     @Size(max = 16)
     private String placeProvider;

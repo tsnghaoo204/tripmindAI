@@ -7,19 +7,19 @@ export interface ExpenseInput {
   category: ExpenseCategory
   description?: string
   expenseDate: string
-  activityId?: number
+  activityId?: string
 }
 
 export const budgetApi = {
-  getBudgetSummary: (tripId: number) => request<BudgetSummary>(`/api/trips/${tripId}/budget`),
+  getBudgetSummary: (tripId: string) => request<BudgetSummary>(`/api/trips/${tripId}/budget`),
 
-  getExpenses: (tripId: number) => request<Expense[]>(`/api/trips/${tripId}/expenses`),
+  getExpenses: (tripId: string) => request<Expense[]>(`/api/trips/${tripId}/expenses`),
 
-  createExpense: (tripId: number, data: ExpenseInput) =>
+  createExpense: (tripId: string, data: ExpenseInput) =>
     request<Expense>(`/api/trips/${tripId}/expenses`, { method: "POST", data }),
 
-  updateExpense: (expenseId: number, data: ExpenseInput) =>
+  updateExpense: (expenseId: string, data: ExpenseInput) =>
     request<Expense>(`/api/expenses/${expenseId}`, { method: "PUT", data }),
 
-  deleteExpense: (expenseId: number) => request<void>(`/api/expenses/${expenseId}`, { method: "DELETE" }),
+  deleteExpense: (expenseId: string) => request<void>(`/api/expenses/${expenseId}`, { method: "DELETE" }),
 }

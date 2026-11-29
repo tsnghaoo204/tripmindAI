@@ -18,6 +18,6 @@ public class UpdateProfileRequest {
 
     /** Chuỗi rỗng để xoá ảnh đại diện. */
     @Size(max = ValidationLimits.URL_MAX)
-    @Pattern(regexp = "^$|" + ValidationLimits.HTTPS_URL, message = ValidationLimits.HTTPS_URL_MESSAGE)
+    @Pattern(regexp = "^$|" + ValidationLimits.IMAGE_PATH_OR_URL, message = ValidationLimits.IMAGE_PATH_OR_URL_MESSAGE)
     private String avatarUrl;
 }

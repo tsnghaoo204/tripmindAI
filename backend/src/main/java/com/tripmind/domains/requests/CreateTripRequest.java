@@ -31,7 +31,7 @@ public class CreateTripRequest {
      * Điểm đến đã có trong bảng {@code destinations} — trường hợp người dùng chọn từ danh
      * sách gợi ý. Không còn bắt buộc: hai trường dưới đây phục vụ những nơi chưa từng ai đi.
      */
-    private Long destinationId;
+    private String destinationId;
 
     /**
      * Google {@code place_id} khi người dùng chọn một thành phố mới từ kết quả Places.
@@ -90,7 +90,7 @@ public class CreateTripRequest {
     @JsonIgnore
     @AssertTrue(message = "One of destinationId, destinationPlaceId or destinationData is required")
     public boolean isDestinationProvided() {
-        return destinationId != null
+        return (destinationId != null && !destinationId.isBlank())
                 || (destinationPlaceId != null && !destinationPlaceId.isBlank())
                 || destinationData != null;
     }

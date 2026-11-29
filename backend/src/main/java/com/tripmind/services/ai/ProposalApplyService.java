@@ -60,10 +60,10 @@ public class ProposalApplyService {
     // ---------------------------------------------------------------- undo log
 
     /** Ảnh chụp đầy đủ một hoạt động, đủ để dựng lại nguyên trạng. */
-    public record FullSnapshot(long dayId, short orderIndex, String title, ActivityType activityType, Long placeId,
+    public record FullSnapshot(String dayId, short orderIndex, String title, ActivityType activityType, String placeId,
                                LocalTime startTime, LocalTime endTime, Long estimatedCost, CostSource costSource,
                                String transportationMode, String notes, ActivityStatus status, ActivityCreator createdBy,
-                               Long fromProposalId) {
+                               String fromProposalId) {
     }
 
     @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "op")
@@ -76,31 +76,31 @@ public class ProposalApplyService {
     public sealed interface UndoOp {
         int changeIndex();
 
-        record Created(int changeIndex, long activityId, String title, String fingerprint) implements UndoOp {
+        record Created(int changeIndex, String activityId, String title, String fingerprint) implements UndoOp {
         }
 
         record Removed(int changeIndex, FullSnapshot snapshot) implements UndoOp {
         }
 
-        record Updated(int changeIndex, long activityId, FullSnapshot before, String fingerprint) implements UndoOp {
+        record Updated(int changeIndex, String activityId, FullSnapshot before, String fingerprint) implements UndoOp {
         }
 
-        record Reordered(int changeIndex, long dayId, int dayNumber, List<Long> beforeOrder, List<Long> afterOrder)
+        record Reordered(int changeIndex, String dayId, int dayNumber, List<String> beforeOrder, List<String> afterOrder)
                 implements UndoOp {
         }
     }
 
-    public record UndoLog(List<UndoOp> ops, Set<Long> touchedActivityIds, List<String> adoptedPlaces) {
+    public record UndoLog(List<UndoOp> ops, Set<String> touchedActivityIds, List<String> adoptedPlaces) {
     }
 
     // ---------------------------------------------------------------- apply
 
-    public ApplyProposalResponse apply(Long userId, Long tripId, Long proposalId) {
+    public ApplyProposalResponse apply(String userId, String tripId, String proposalId) {
         return apply(userId, tripId, proposalId, PlaceAdoption.PROPOSAL, false);
     }
 
     /** {@code via} ghi vào {@code places.adopted_via} cho địa điểm mới: PROPOSAL, hoặc AI_GENERATE khi sinh lịch trình. */
-    public ApplyProposalResponse apply(Long userId, Long tripId, Long proposalId, PlaceAdoption via) {
+    public ApplyProposalResponse apply(String userId, String tripId, String proposalId, PlaceAdoption via) {
         return apply(userId, tripId, proposalId, via, false);
     }
 
@@ -108,7 +108,7 @@ public class ProposalApplyService {
      * Tra địa điểm Google (HTTP) trước, ngoài giao dịch; rồi ghi trong một giao dịch có khoá dòng
      * chuyến. {@code requireEmptyTrip}: kiểm chuyến còn trống ngay dưới khoá (sinh lịch trình).
      */
-    public ApplyProposalResponse apply(Long userId, Long tripId, Long proposalId, PlaceAdoption via,
+    public ApplyProposalResponse apply(String userId, String tripId, String proposalId, PlaceAdoption via,
                                        boolean requireEmptyTrip) {
         Map<String, GooglePlace> prefetched = proposalRepository.findById(proposalId)
                 .filter(p -> p.getTripId().equals(tripId) && p.getStatus() == ProposalStatus.PENDING)
@@ -121,7 +121,7 @@ public class ProposalApplyService {
                 applyLocked(userId, tripId, proposalId, via, requireEmptyTrip, prefetched));
     }
 
-    private ApplyProposalResponse applyLocked(Long userId, Long tripId, Long proposalId, PlaceAdoption via,
+    private ApplyProposalResponse applyLocked(String userId, String tripId, String proposalId, PlaceAdoption via,
                                               boolean requireEmptyTrip, Map<String, GooglePlace> prefetched) {
         TripEntity trip = tripRepository.findByIdAndUserIdForUpdate(tripId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.PROPOSAL_NOT_FOUND, "Proposal not found: " + proposalId));
@@ -144,7 +144,7 @@ public class ProposalApplyService {
 
         List<UndoOp> undo = new ArrayList<>();
         List<ApplyProposalResponse.Skipped> skipped = new ArrayList<>();
-        Set<Long> touchedDays = new HashSet<>();
+        Set<String> touchedDays = new HashSet<>();
         List<String> adoptedPlaces = new ArrayList<>();
         int applied = 0;
 
@@ -167,7 +167,7 @@ public class ProposalApplyService {
         activityRepository.flush();
 
         List<UndoOp> fingerprinted = undo.stream().map(this::withFingerprint).toList();
-        Set<Long> touchedActivities = new HashSet<>();
+        Set<String> touchedActivities = new HashSet<>();
         for (UndoOp op : fingerprinted) {
             touchedActivities.addAll(activityIdsOf(op));
         }
@@ -193,7 +193,7 @@ public class ProposalApplyService {
         for (ProposalChange change : changes) {
             if (change instanceof Reorder r) {
                 ItineraryDayEntity day = days.get(r.dayNumber());
-                Set<Long> current = day == null ? Set.of() : new HashSet<>(idsOfDay(day.getId()));
+                Set<String> current = day == null ? Set.of() : new HashSet<>(idsOfDay(day.getId()));
                 if (!current.equals(new HashSet<>(r.activityIds()))) {
                     throw new AppException(ErrorCode.PROPOSAL_STALE,
                             "Day " + r.dayNumber() + " changed since the proposal was created",
@@ -204,7 +204,7 @@ public class ProposalApplyService {
     }
 
     private String applyAdd(int index, Add a, AiProposalEntity proposal, Map<Integer, ItineraryDayEntity> days,
-                            List<UndoOp> undo, Set<Long> touchedDays, List<String> adoptedPlaces, PlaceAdoption via,
+                            List<UndoOp> undo, Set<String> touchedDays, List<String> adoptedPlaces, PlaceAdoption via,
                             Map<String, GooglePlace> prefetched) {
         ItineraryDayEntity day = days.get(a.dayNumber());
         if (day == null) {
@@ -244,7 +244,7 @@ public class ProposalApplyService {
         return null;
     }
 
-    private String applyRemove(int index, Remove r, TripEntity trip, List<UndoOp> undo, Set<Long> touchedDays) {
+    private String applyRemove(int index, Remove r, TripEntity trip, List<UndoOp> undo, Set<String> touchedDays) {
         Optional<ActivityEntity> found = activityInTrip(r.activityId(), trip.getId());
         if (found.isEmpty()) {
             return "ACTIVITY_ALREADY_DELETED";
@@ -264,7 +264,7 @@ public class ProposalApplyService {
     }
 
     private String applyUpdate(int index, Update u, TripEntity trip, Map<Integer, ItineraryDayEntity> days,
-                               List<UndoOp> undo, Set<Long> touchedDays) {
+                               List<UndoOp> undo, Set<String> touchedDays) {
         Optional<ActivityEntity> found = activityInTrip(u.activityId(), trip.getId());
         if (found.isEmpty()) {
             return "ACTIVITY_ALREADY_DELETED";
@@ -312,10 +312,10 @@ public class ProposalApplyService {
     }
 
     private String applyReorder(int index, Reorder r, Map<Integer, ItineraryDayEntity> days, List<UndoOp> undo,
-                                Set<Long> touchedDays) {
+                                Set<String> touchedDays) {
         ItineraryDayEntity day = days.get(r.dayNumber());
-        List<Long> before = idsOfDay(day.getId());
-        Map<Long, ActivityEntity> byId = new HashMap<>();
+        List<String> before = idsOfDay(day.getId());
+        Map<String, ActivityEntity> byId = new HashMap<>();
         activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(day.getId()).forEach(a -> byId.put(a.getId(), a));
         for (int i = 0; i < r.activityIds().size(); i++) {
             byId.get(r.activityIds().get(i)).setOrderIndex((short) i);
@@ -329,7 +329,7 @@ public class ProposalApplyService {
     // ---------------------------------------------------------------- undo
 
     @Transactional
-    public UndoProposalResponse undo(Long userId, Long tripId, Long proposalId, boolean preview) {
+    public UndoProposalResponse undo(String userId, String tripId, String proposalId, boolean preview) {
         (preview ? tripRepository.findByIdAndUserId(tripId, userId) : tripRepository.findByIdAndUserIdForUpdate(tripId, userId))
                 .orElseThrow(() -> new AppException(ErrorCode.PROPOSAL_NOT_FOUND, "Proposal not found: " + proposalId));
         AiProposalEntity proposal = (preview ? proposalRepository.findById(proposalId)
@@ -353,7 +353,7 @@ public class ProposalApplyService {
         List<String> willRestore = new ArrayList<>();
         List<String> willRevert = new ArrayList<>();
         List<UndoProposalResponse.Skipped> skipped = new ArrayList<>();
-        Set<Long> touchedDays = new HashSet<>();
+        Set<String> touchedDays = new HashSet<>();
 
         List<UndoOp> ops = new ArrayList<>(undoLog.ops());
         Collections.reverse(ops);
@@ -410,7 +410,7 @@ public class ProposalApplyService {
                     } else {
                         willRevert.add(label);
                         if (!preview) {
-                            Map<Long, ActivityEntity> byId = new HashMap<>();
+                            Map<String, ActivityEntity> byId = new HashMap<>();
                             activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(r.dayId())
                                     .forEach(a -> byId.put(a.getId(), a));
                             for (int i = 0; i < r.beforeOrder().size(); i++) {
@@ -450,7 +450,7 @@ public class ProposalApplyService {
      * vào cùng hoạt động. Hai đề xuất ở hai ngày khác nhau lùi cái nào trước cũng được.
      */
     private void checkNotBlocked(AiProposalEntity proposal, UndoLog undoLog) {
-        List<Long> blockedBy = new ArrayList<>();
+        List<String> blockedBy = new ArrayList<>();
         for (AiProposalEntity later : proposalRepository.findByTripIdAndStatusAndAppliedAtAfter(
                 proposal.getTripId(), ProposalStatus.APPLIED, proposal.getAppliedAt())) {
             if (later.getUndo() == null) {
@@ -493,7 +493,7 @@ public class ProposalApplyService {
     }
 
     private void revertFields(ActivityEntity a, FullSnapshot s) {
-        if (a.getItineraryDay().getId() != s.dayId()) {
+        if (!java.util.Objects.equals(a.getItineraryDay().getId(), s.dayId())) {
             dayRepository.findById(s.dayId()).ifPresent(day -> {
                 a.setItineraryDay(day);
                 a.setOrderIndex((short) (s.orderIndex() + 1000));
@@ -521,7 +521,7 @@ public class ProposalApplyService {
         };
     }
 
-    private Collection<Long> activityIdsOf(UndoOp op) {
+    private Collection<String> activityIdsOf(UndoOp op) {
         return switch (op) {
             case UndoOp.Created c -> List.of(c.activityId());
             case UndoOp.Updated u -> List.of(u.activityId());
@@ -561,27 +561,27 @@ public class ProposalApplyService {
         return a.getStatus() == ActivityStatus.DONE || a.getStatus() == ActivityStatus.SKIPPED;
     }
 
-    private Optional<ActivityEntity> activityInTrip(long activityId, long tripId) {
-        return activityRepository.findById(activityId).filter(a -> a.getItineraryDay().getTrip().getId() == tripId);
+    private Optional<ActivityEntity> activityInTrip(String activityId, String tripId) {
+        return activityRepository.findById(activityId).filter(a -> java.util.Objects.equals(a.getItineraryDay().getTrip().getId(), tripId));
     }
 
-    private Map<Integer, ItineraryDayEntity> daysByNumber(Long tripId) {
+    private Map<Integer, ItineraryDayEntity> daysByNumber(String tripId) {
         Map<Integer, ItineraryDayEntity> days = new HashMap<>();
         dayRepository.findByTripIdOrderByDayNumberAsc(tripId).forEach(d -> days.put((int) d.getDayNumber(), d));
         return days;
     }
 
-    private List<Long> idsOfDay(Long dayId) {
+    private List<String> idsOfDay(String dayId) {
         return activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(dayId).stream().map(ActivityEntity::getId).toList();
     }
 
-    private short nextOrder(Long dayId) {
+    private short nextOrder(String dayId) {
         Short max = activityRepository.findMaxOrderIndexByItineraryDayId(dayId);
         return (short) (max == null ? 0 : max + 1);
     }
 
     /** Đánh lại {@code order_index} liên tục từ 0 (ràng buộc UNIQUE được hoãn tới lúc commit). */
-    private void reindex(Long dayId) {
+    private void reindex(String dayId) {
         List<ActivityEntity> activities = activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(dayId);
         for (int i = 0; i < activities.size(); i++) {
             activities.get(i).setOrderIndex((short) i);

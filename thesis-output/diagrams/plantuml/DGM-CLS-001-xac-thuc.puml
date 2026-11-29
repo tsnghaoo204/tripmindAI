@@ -1,3 +1,4 @@
+@startuml
 left to right direction
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -15,34 +16,43 @@ skinparam class {
 class "XacThucUI" <<boundary>> {
   + hienThiFormDangKy()
   + hienThiFormDangNhap()
-  + hienThiFormQuenMatKhau()
+  + hienThiHoSoCaNhan()
   + thongBaoLoi(msg)
   + thongBaoThanhCong(msg)
 }
 
 class "AuthController" <<control>> {
-  + guiYeuCauDangKy(name, email, pass)
-  + guiYeuCauDangNhap(email, pass)
-  + guiYeuCauKhoiPhuc(email)
-  + datLaiMatKhau(token, newPass)
+  + register(dto)
+  + login(dto)
+  + updateProfileOrPassword(dto)
   + kiemTraSoLanDangNhapSai(email)
   + taoTokenJWT(user)
 }
 
+class "IHeCSDL" <<entity>> {
+  + docDuLieu()
+  + taoBanGhi()
+  + capNhatDuLieu()
+  + kiemTraTonTai()
+}
+
 class "USERS" <<entity>> {
-  - id : bigint
+  - id : varchar(20)
   - email : varchar(255)
   - password_hash : varchar(72)
   - name : varchar(120)
   - role : varchar(16)
   - is_active : boolean
-  - token_version : int
+  - token_version : integer
   --
   + timTheoEmail(email)
+  + timTheoId(id)
   + taoNguoiDung(user)
-  + capNhatMatKhau(id, hash)
+  + capNhatHoSo(id, data)
+  + capNhatMatKhauVaTokenVersion(id, hash)
 }
 
 XacThucUI "1" --> "1" AuthController : goiXuLy
-AuthController "1" --> "*" USERS : truyVan
+AuthController "1" --> "1" IHeCSDL : docGhi
+IHeCSDL "1" --> "*" USERS : truyVan
 @enduml

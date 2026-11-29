@@ -1,11 +1,10 @@
 import { aiApi } from "@/client/api/ai-api"
 import { getErrorMessage, skipReasonLabel } from "@/client/errors"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogDescription, DialogTitle, SheetContent } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { useQuery } from "@tanstack/react-query"
-import { Bot, Clock, RotateCcw, Send, Sparkles, User as UserIcon, Wrench, X } from "lucide-react"
+import { Bot, Clock, RotateCcw, Send, Sparkles, User as UserIcon, X } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { ProposalCard } from "./ProposalCard"
@@ -21,7 +20,7 @@ import {
 } from "./chat-state"
 
 interface AiChatDrawerProps {
-  tripId: number
+  tripId: string
   isOpen: boolean
   onClose: () => void
   onProposalApplied?: () => void
@@ -30,7 +29,7 @@ interface AiChatDrawerProps {
 const WELCOME: ChatMessageItem = {
   id: "welcome",
   role: "assistant",
-  text: "Xin chào! Mình là Trợ lý AI TripMind. Bạn muốn mình gợi ý thêm địa điểm, sắp xếp thứ tự tham quan hay phân tích ngân sách cho chuyến đi?",
+  text: "Chào bạn, mình có thể hỗ trợ sắp xếp lại thứ tự điểm dừng, gợi ý quán ăn gần lộ trình hoặc cân đối chi phí chuyến đi.",
   proposals: [],
 }
 
@@ -42,7 +41,7 @@ const QUICK_PROMPTS = [
 ]
 
 interface UndoWindow {
-  proposalId: number
+  proposalId: string
   until: number
 }
 
@@ -62,8 +61,8 @@ export function AiChatDrawer({ tripId, isOpen, onClose, onProposalApplied }: AiC
   const [input, setInput] = useState("")
   const [isStreaming, setIsStreaming] = useState(false)
   const [currentTool, setCurrentTool] = useState<string | null>(null)
-  const [conversationId, setConversationId] = useState<number | undefined>()
-  const [busyProposalId, setBusyProposalId] = useState<number | null>(null)
+  const [conversationId, setConversationId] = useState<string | undefined>()
+  const [busyProposalId, setBusyProposalId] = useState<string | null>(null)
   const [undo, setUndo] = useState<UndoWindow | null>(null)
   const abortRef = useRef<(() => void) | null>(null)
   const streamingIdRef = useRef<string | null>(null)
@@ -108,7 +107,7 @@ export function AiChatDrawer({ tripId, isOpen, onClose, onProposalApplied }: AiC
   const latestConversationId = conversationsQuery.data?.[0]?.id
   const historyQuery = useQuery({
     queryKey: ["conversation", latestConversationId, "messages"],
-    queryFn: () => aiApi.getMessages(latestConversationId as number),
+    queryFn: () => aiApi.getMessages(latestConversationId as string),
     enabled: isOpen && latestConversationId != null,
     staleTime: Number.POSITIVE_INFINITY,
   })
@@ -178,7 +177,7 @@ export function AiChatDrawer({ tripId, isOpen, onClose, onProposalApplied }: AiC
     )
   }
 
-  const handleApplyProposal = async (proposalId: number) => {
+  const handleApplyProposal = async (proposalId: string) => {
     if (busyProposalId != null) return
     setBusyProposalId(proposalId)
     try {
@@ -201,7 +200,7 @@ export function AiChatDrawer({ tripId, isOpen, onClose, onProposalApplied }: AiC
     }
   }
 
-  const handleRejectProposal = async (proposalId: number) => {
+  const handleRejectProposal = async (proposalId: string) => {
     if (busyProposalId != null) return
     setBusyProposalId(proposalId)
     try {
@@ -241,26 +240,24 @@ export function AiChatDrawer({ tripId, isOpen, onClose, onProposalApplied }: AiC
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent>
-        <div className="p-4 border-b border-border flex items-center justify-between bg-card/60">
+        <div className="p-4 border-b border-border flex items-center justify-between bg-card/70">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white shadow-md shadow-blue-500/20">
+            <div className="p-2 rounded-xl bg-primary text-primary-foreground shadow-xs">
               <Sparkles className="h-5 w-5" aria-hidden />
             </div>
             <div>
               <DialogTitle className="font-bold text-sm leading-tight flex items-center gap-1.5">
-                Trợ lý AI TripMind
-                <Badge
-                  variant="outline"
-                  className="text-[10px] px-1.5 py-0 h-4 border-emerald-500/30 text-emerald-500 bg-emerald-500/10"
-                >
-                  Gemini ReAct
-                </Badge>
+                Trợ lý hành trình
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Sẵn sàng
+                </span>
               </DialogTitle>
-              <DialogDescription>Phân tích dữ liệu & Đề xuất lịch trình</DialogDescription>
+              <DialogDescription>Tư vấn lịch trình &amp; tối ưu điểm dừng</DialogDescription>
             </div>
           </div>
           <DialogClose asChild>
-            <Button variant="ghost" size="icon" className="rounded-full" aria-label="Đóng trợ lý AI">
+            <Button variant="ghost" size="icon" className="rounded-xl" aria-label="Đóng bảng trò chuyện">
               <X className="h-4 w-4" />
             </Button>
           </DialogClose>
@@ -324,10 +321,10 @@ export function AiChatDrawer({ tripId, isOpen, onClose, onProposalApplied }: AiC
           ))}
 
           {currentTool && (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/40 p-2 rounded-lg border border-border/60 animate-pulse">
-              <Wrench className="h-3.5 w-3.5 text-primary" aria-hidden />
+            <div className="flex items-center gap-2 text-xs text-muted-foreground bg-primary/5 p-2.5 rounded-xl border border-primary/20 animate-pulse">
+              <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
               <span>
-                AI đang chạy công cụ: <strong>{currentTool}</strong>...
+                Đang tra cứu dữ liệu: <strong>{currentTool}</strong>...
               </span>
             </div>
           )}

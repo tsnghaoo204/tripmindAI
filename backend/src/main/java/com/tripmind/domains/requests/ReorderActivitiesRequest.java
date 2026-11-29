@@ -17,5 +17,5 @@ public class ReorderActivitiesRequest {
 
     @NotEmpty(message = "Activity IDs list must not be empty")
     @Size(max = 200, message = "At most 200 activities")
-    private List<Long> activityIds;
+    private List<String> activityIds;
 }

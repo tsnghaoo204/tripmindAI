@@ -150,7 +150,7 @@ export function EditUserDialog({ user, onClose }: { user: AdminUserRow | null; o
   }, [user])
 
   const updateMutation = useMutation({
-    mutationFn: (userId: number) =>
+    mutationFn: (userId: string) =>
       adminApi.updateUser(userId, { name, role, active, password: password.trim() || undefined }),
     onSuccess: () => {
       toast.success("Đã cập nhật thông tin tài khoản!")

@@ -22,13 +22,13 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
-    public UserResponse getProfile(Long userId) {
+    public UserResponse getProfile(String userId) {
         UserEntity user = findUserById(userId);
         return UserResponse.fromEntity(user);
     }
 
     @Transactional
-    public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
+    public UserResponse updateProfile(String userId, UpdateProfileRequest request) {
         UserEntity user = findUserById(userId);
 
         if (request.getName() != null && !request.getName().isBlank()) {
@@ -45,11 +45,11 @@ public class UserService {
     }
 
     @Transactional
-    public void changePassword(Long userId, ChangePasswordRequest request) {
+    public void changePassword(String userId, ChangePasswordRequest request) {
         UserEntity user = findUserById(userId);
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
-            throw new AppException(ErrorCode.VALIDATION_ERROR, "Current password does not match");
+            throw new AppException(ErrorCode.VALIDATION_ERROR, "Mật khẩu hiện tại không đúng");
         }
 
         // setPasswordHash tăng token_version: mọi JWT cũ của tài khoản này hết hiệu lực
@@ -58,8 +58,8 @@ public class UserService {
         log.info("Changed password for user ID={} (token version now {})", userId, user.getTokenVersion());
     }
 
-    private UserEntity findUserById(Long userId) {
+    private UserEntity findUserById(String userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "User not found with ID: " + userId));
+                .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy người dùng: " + userId));
     }
 }

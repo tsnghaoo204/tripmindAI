@@ -52,14 +52,14 @@ public class ActivityAlternativeService {
     private final CostEstimator costEstimator;
     private final TransactionTemplate transactionTemplate;
 
-    public List<ActivityAlternativeResponse> getOrGenerateAlternatives(Long userId, Long activityId) {
+    public List<ActivityAlternativeResponse> getOrGenerateAlternatives(String userId, String activityId) {
         activityRepository.findByIdAndUserId(activityId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Activity not found or access denied: " + activityId));
         return generateForActivity(activityId).stream().map(this::toResponse).toList();
     }
 
     /** Sinh (hoặc trả lại nếu đã có) lựa chọn thay thế; dùng được từ luồng nền, không cần giao dịch bên ngoài. */
-    public List<ActivityAlternativeEntity> generateForActivity(Long activityId) {
+    public List<ActivityAlternativeEntity> generateForActivity(String activityId) {
         List<ActivityAlternativeEntity> existing = alternativeRepository.findByActivityIdWithPlace(activityId);
         if (!existing.isEmpty()) {
             return existing;
@@ -83,7 +83,7 @@ public class ActivityAlternativeService {
     }
 
     @Transactional
-    public ActivityResponse selectAlternative(Long userId, Long activityId, Long alternativeId) {
+    public ActivityResponse selectAlternative(String userId, String activityId, String alternativeId) {
         ActivityEntity activity = activityRepository.findByIdAndUserId(activityId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Activity not found or access denied: " + activityId));
 

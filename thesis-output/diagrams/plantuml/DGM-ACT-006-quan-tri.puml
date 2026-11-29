@@ -1,0 +1,64 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 130
+
+skinparam activity {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+  FontSize 11
+}
+skinparam swimlane {
+  BorderColor #000000
+  TitleFontSize 12
+  TitleFontColor #000000
+}
+skinparam arrow {
+  Color #000000
+}
+skinparam decision {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+}
+
+|Quản trị viên|
+start
+:Truy cập khu vực Quản trị hệ thống;
+|Hệ thống|
+:Kiểm tra vai trò Quản trị viên;
+if (Có quyền hợp lệ?) then (Không)
+  :Từ chối truy cập và chuyển về trang chủ;
+  stop
+endif
+
+|Quản trị viên|
+if (Quản lý tài khoản người dùng?) then (Có)
+  :Đổi vai trò, khóa/mở khóa hoặc đặt lại mật khẩu;
+  |Hệ thống|
+  if (Tự khóa hoặc tự xóa chính mình?) then (Có)
+    :Từ chối thao tác và cảnh báo an toàn;
+  else (Không)
+    :Cập nhật tài khoản và hủy phiên cũ nếu khóa/đổi mật khẩu;
+  endif
+endif
+
+|Quản trị viên|
+if (Quản lý tri thức điểm đến?) then (Có)
+  :Chọn trích xuất từ bài viết cộng đồng hoặc nhập mới;
+  |Hệ thống|
+  :Gọi 9router tổng hợp bản nháp và lọc nội dung bất thường;
+  |Quản trị viên|
+  :Kiểm tra, gán độ ưu tiên và nhấn "Xác nhận lưu";
+  |Hệ thống|
+  :Lưu tri thức điểm đến vào CSDL;
+endif
+
+|Quản trị viên|
+:Mở thẻ Thống kê sử dụng AI;
+|Hệ thống|
+:Tổng hợp lượt hỏi, lượng token, tỷ lệ lỗi và nhật ký công cụ;
+|Quản trị viên|
+:Theo dõi số liệu vận hành AI;
+stop
+@enduml

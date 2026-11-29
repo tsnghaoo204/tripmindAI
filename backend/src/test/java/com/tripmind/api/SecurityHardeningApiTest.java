@@ -26,14 +26,14 @@ class SecurityHardeningApiTest extends IntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
-    private record Account(String email, String token, long id) {
+    private record Account(String email, String token, String id) {
     }
 
     private Account register(String password) throws Exception {
         String email = "sec-" + UUID.randomUUID() + "@tripmind.test";
         JsonNode body = call(post("/api/auth/register"), null,
                 Map.of("email", email, "password", password, "name", "Sec Tester"), 201);
-        return new Account(email, body.at("/data/accessToken").asText(), body.at("/data/user/id").asLong());
+        return new Account(email, body.at("/data/accessToken").asText(), body.at("/data/user/id").asText());
     }
 
     private String admin() throws Exception {
@@ -42,12 +42,12 @@ class SecurityHardeningApiTest extends IntegrationTest {
         return account.token();
     }
 
-    private long createPost(String token) throws Exception {
+    private String createPost(String token) throws Exception {
         return call(post("/api/blog/posts"), token, Map.of(
                 "destinationName", "Da Nang",
                 "title", "Kinh nghiem",
                 "content", "An mi Quang o cho Han",
-                "photoUrls", List.of("https://example.com/a.jpg")), 201).at("/data/id").asLong();
+                "photoUrls", List.of("https://example.com/a.jpg")), 201).at("/data/id").asText();
     }
 
     private static void assertPublicUser(JsonNode user) {
@@ -64,13 +64,13 @@ class SecurityHardeningApiTest extends IntegrationTest {
     @DisplayName("Blog công khai: GET không cần đăng nhập và không lộ email/vai trò; POST ẩn danh bị 401")
     void blogPublicResponsesHidePrivateFields() throws Exception {
         Account author = register("secret123");
-        long postId = createPost(author.token());
+        String postId = createPost(author.token());
         call(post("/api/blog/posts/" + postId + "/comments"), author.token(), Map.of("content", "Bo sung"), 201);
 
         JsonNode list = get("/api/blog/posts?size=50", null, 200).at("/data/content");
         JsonNode mine = null;
         for (JsonNode p : list) {
-            if (p.get("id").asLong() == postId) {
+            if (postId.equals(p.get("id").asText())) {
                 mine = p;
             }
         }
@@ -89,7 +89,7 @@ class SecurityHardeningApiTest extends IntegrationTest {
     void blogDeleteAndAdminExtractPermissions() throws Exception {
         Account author = register("secret123");
         Account other = register("secret123");
-        long postId = createPost(author.token());
+        String postId = createPost(author.token());
 
         call(delete("/api/blog/posts/" + postId), other.token(), null, 403);
         call(post("/api/admin/blog/posts/" + postId + "/extract-knowledge"), other.token(), null, 403);
@@ -113,13 +113,13 @@ class SecurityHardeningApiTest extends IntegrationTest {
     void blogPostValidation() throws Exception {
         Account owner = register("secret123");
         Account other = register("secret123");
-        long tripId = createTrip(owner.token(), LocalDate.now().plusDays(5).toString(),
-                LocalDate.now().plusDays(6).toString()).get("id").asLong();
+        String tripId = createTrip(owner.token(), LocalDate.now().plusDays(5).toString(),
+                LocalDate.now().plusDays(6).toString()).get("id").asText();
 
         Map<String, Object> body = new HashMap<>(Map.of("destinationName", "Da Nang", "title", "T", "content", "C",
                 "tripId", tripId));
         call(post("/api/blog/posts"), other.token(), body, 404);
-        assertThat(call(post("/api/blog/posts"), owner.token(), body, 201).at("/data/tripId").asLong()).isEqualTo(tripId);
+        assertThat(call(post("/api/blog/posts"), owner.token(), body, 201).at("/data/tripId").asText()).isEqualTo(tripId);
 
         body.remove("tripId");
         body.put("photoUrls", List.of("http://insecure.example.com/a.jpg"));
@@ -142,7 +142,7 @@ class SecurityHardeningApiTest extends IntegrationTest {
     void upvoteToggleIsConsistent() throws Exception {
         Account author = register("secret123");
         Account voter = register("secret123");
-        long postId = createPost(author.token());
+        String postId = createPost(author.token());
 
         JsonNode first = call(post("/api/blog/posts/" + postId + "/upvote"), voter.token(), null, 200).get("data");
         assertThat(first.get("upvoted").asBoolean()).isTrue();
@@ -156,13 +156,13 @@ class SecurityHardeningApiTest extends IntegrationTest {
         JsonNode both = call(post("/api/blog/posts/" + postId + "/upvote"), author.token(), null, 200).get("data");
         assertThat(both.get("upvoteCount").asInt()).isEqualTo(2);
 
-        long commentId = call(post("/api/blog/posts/" + postId + "/comments"), author.token(),
-                Map.of("content", "hay"), 201).at("/data/id").asLong();
+        String commentId = call(post("/api/blog/posts/" + postId + "/comments"), author.token(),
+                Map.of("content", "hay"), 201).at("/data/id").asText();
         JsonNode c1 = call(post("/api/blog/comments/" + commentId + "/upvote"), voter.token(), null, 200).get("data");
         JsonNode c2 = call(post("/api/blog/comments/" + commentId + "/upvote"), voter.token(), null, 200).get("data");
         assertThat(c1.get("upvoteCount").asInt()).isEqualTo(1);
         assertThat(c2.get("upvoteCount").asInt()).isZero();
-        call(post("/api/blog/posts/999999999/upvote"), voter.token(), null, 404);
+        call(post("/api/blog/posts/POST9999999/upvote"), voter.token(), null, 404);
     }
 
     @Test
@@ -263,7 +263,7 @@ class SecurityHardeningApiTest extends IntegrationTest {
                 "name", "Chuyen doc",
                 "startDate", LocalDate.now().plusDays(3).toString(),
                 "endDate", LocalDate.now().plusDays(4).toString()), 201).get("data");
-        assertThat(trip.at("/destination/id").asLong()).isEqualTo(((Number) seeded.get("id")).longValue());
+        assertThat(trip.at("/destination/id").asText()).isEqualTo(String.valueOf(seeded.get("id")));
 
         Map<String, Object> after = jdbc.queryForMap("""
                 SELECT id, provider, external_id, name, country, latitude, longitude, timezone

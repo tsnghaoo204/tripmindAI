@@ -17,7 +17,7 @@ import java.time.Instant;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class MessageResponse {
 
-    private Long id;
+    private String id;
     private MessageRole role;
     private String content;
     private JsonNode attachments;

@@ -1,5 +1,6 @@
 package com.tripmind.entities;
 
+import com.tripmind.entities.id.PrefixedId;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -18,14 +19,15 @@ import java.time.Instant;
 public class ConversationEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "CONV", sequence = "seq_conversations")
+    @Column(length = 20)
+    private String id;
 
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
+    @Column(name = "user_id", nullable = false, length = 20)
+    private String userId;
 
-    @Column(name = "trip_id", nullable = false)
-    private Long tripId;
+    @Column(name = "trip_id", nullable = false, length = 20)
+    private String tripId;
 
     @Column(length = 200)
     private String title;

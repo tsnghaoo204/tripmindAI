@@ -27,7 +27,7 @@ public class AdminBlogController {
 
     @PostMapping("/posts/{id}/extract-knowledge")
     @Operation(summary = "AI phân tích và chắt lọc bài viết + các bình luận thành bản nháp tri thức du lịch")
-    public ResponseEntity<ApiResponse<ExtractedKnowledgeResponse>> extractKnowledge(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<ExtractedKnowledgeResponse>> extractKnowledge(@PathVariable String id) {
         ExtractedKnowledgeResponse extracted = blogService.extractKnowledgeFromPost(id);
         return ResponseEntity.ok(ApiResponse.ok("Trích xuất tri thức từ bài viết thành công", extracted));
     }
@@ -35,7 +35,7 @@ public class AdminBlogController {
     @PostMapping("/posts/{id}/convert-to-knowledge")
     @Operation(summary = "Admin xác nhận lưu tri thức đã chắt lọc vào bảng destination_knowledge")
     public ResponseEntity<ApiResponse<KnowledgeResponse>> convertToKnowledge(
-            @PathVariable Long id,
+            @PathVariable String id,
             @Valid @RequestBody KnowledgeRequest request) {
         KnowledgeResponse created = blogService.convertPostToKnowledge(id, request);
         return ResponseEntity.status(HttpStatus.CREATED)

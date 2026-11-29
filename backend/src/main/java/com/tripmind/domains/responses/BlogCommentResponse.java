@@ -14,8 +14,8 @@ import java.time.Instant;
 @AllArgsConstructor
 public class BlogCommentResponse {
 
-    private Long id;
-    private Long postId;
+    private String id;
+    private String postId;
     private PublicUserResponse user;
     private String content;
     private int upvoteCount;

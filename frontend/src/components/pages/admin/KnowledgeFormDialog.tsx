@@ -53,7 +53,7 @@ export function KnowledgeFormDialog({ isOpen, item, defaultDestination, onClose 
     mutationFn: (payload: KnowledgeRequest) =>
       item ? adminApi.updateKnowledge(item.id, payload) : adminApi.createKnowledge(payload),
     onSuccess: () => {
-      toast.success(item ? "Đã cập nhật tri thức du lịch thành công!" : "Đã thêm tri thức du lịch mới vào dataset!")
+      toast.success(item ? "Đã cập nhật mục cẩm nang!" : "Đã thêm mục cẩm nang mới!")
       queryClient.invalidateQueries({ queryKey: ["admin", "knowledge"] })
       onClose()
     },
@@ -91,7 +91,7 @@ export function KnowledgeFormDialog({ isOpen, item, defaultDestination, onClose 
             <Sparkles className="h-4 w-4" aria-hidden />
           </div>
           <DialogTitle className="text-sm">
-            {item ? "Chỉnh sửa Tri Thức Du Lịch" : "Thêm Tri Thức Mới Vào Dataset"}
+            {item ? "Chỉnh sửa cẩm nang điểm đến" : "Thêm mục cẩm nang mới"}
           </DialogTitle>
         </DialogHeader>
 
@@ -243,7 +243,7 @@ export function KnowledgeFormDialog({ isOpen, item, defaultDestination, onClose 
                 className="rounded border-border text-primary h-4 w-4 cursor-pointer"
               />
               <label htmlFor="kn-active" className="font-medium cursor-pointer text-xs">
-                Kích hoạt để AI lập lịch trình và trả lời tư vấn
+                Sử dụng trong gợi ý lịch trình
               </label>
             </div>
           </DialogBody>
@@ -254,7 +254,7 @@ export function KnowledgeFormDialog({ isOpen, item, defaultDestination, onClose 
             </Button>
             <Button type="submit" size="sm" disabled={saveMutation.isPending} className="gap-1.5">
               <Sparkles className="h-3.5 w-3.5" />
-              {saveMutation.isPending ? "Đang lưu..." : item ? "Lưu cập nhật" : "Thêm vào dataset"}
+              {saveMutation.isPending ? "Đang lưu..." : item ? "Lưu cập nhật" : "Lưu cẩm nang"}
             </Button>
           </DialogFooter>
         </form>

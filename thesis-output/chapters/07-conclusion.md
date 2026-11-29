@@ -2,20 +2,22 @@
 
 ## 1. Kết quả đạt được
 
-Đề tài “XÂY DỰNG ỨNG DỤNG WEB LẬP KẾ HOẠCH DU LỊCH THÔNG MINH TRIPMIND AI” đã hoàn thành xuất sắc các mục tiêu nghiên cứu và phát triển phần mềm đề ra, xây dựng thành công ứng dụng web phân lớp hiện đại phục vụ toàn diện vòng đời du lịch:
-- Quản lý chuyến đi và lịch trình trực quan: Hỗ trợ người dùng tạo lập chuyến đi thủ công hoặc tự động bóc tách từ câu mô tả ngôn ngữ tự nhiên; sắp xếp và theo dõi dòng thời gian hoạt động theo từng ngày kết hợp định vị bản đồ số tương tác.
-- Ứng dụng tác tử AI an toàn và tin cậy: Tích hợp trợ lý AI theo cơ chế gọi công cụ nghiệp vụ, hỗ trợ tự động sinh lịch trình hoàn chỉnh từ nguồn địa điểm có thật và đề xuất điều chỉnh lịch trình có thể kiểm tra, phê duyệt hoặc hoàn tác an toàn theo nguyên tắc con người giữ quyền quyết định.
-- Quản lý tài chính, hành lý và cộng đồng: Kiểm soát chi phí thực tế với hạn mức chi tiêu hàng ngày, cảnh báo nguy cơ vượt ngân sách; tự động gợi ý danh mục chuẩn bị theo điều kiện thời tiết; mở rộng mạng xã hội chia sẻ kinh nghiệm và cung cấp bảng điều khiển quản trị tri thức du lịch chuyên sâu.
-- Đảm bảo chất lượng và bảo mật: Hệ thống áp dụng kiểm soát quyền sở hữu nghiêm ngặt, chống dò quét tài khoản, phân quyền chặt chẽ; toàn bộ 116 ca kiểm thử tích hợp phía máy chủ và 18 ca kiểm thử phía giao diện đều đạt kết quả tuyệt đối.
+Đề tài “XÂY DỰNG ỨNG DỤNG WEB LẬP KẾ HOẠCH DU LỊCH THÔNG MINH TRIPMIND AI” đã hoàn thành các mục tiêu đề ra và xây dựng thành công nền tảng hỗ trợ du lịch tự túc toàn diện:
+
+- Quản lý chuyến đi và lịch trình trực quan: hỗ trợ tạo chuyến đi thủ công hoặc bóc tách từ mô tả tự nhiên, theo dõi dòng thời gian theo ngày kèm bản đồ tương tác Leaflet và dữ liệu địa điểm Google Places.
+- Thiết kế cơ sở dữ liệu nhất quán 100%: chuẩn hóa lược đồ PostgreSQL còn đúng 18 bảng với khóa chính chuỗi định danh có tiền tố dài tối đa 20 ký tự, đồng bộ hoàn toàn giữa cơ sở dữ liệu, mã nguồn Backend, Frontend, biểu đồ thiết kế và báo cáo.
+- Tích hợp trợ lý AI an toàn qua 9router: kết nối linh hoạt các mô hình AI bên ngoài qua API key, hỗ trợ sinh lịch trình có kiểm soát trần vượt ngân sách hợp lý (1 đến 3 triệu VND với đơn vị VND), kiểm chứng địa điểm thực, phê duyệt và hoàn tác trong 10 phút.
+- Theo dõi tài chính, hành lý và cộng đồng: quản lý chi tiêu kèm cảnh báo vượt ngân sách, gợi ý danh mục chuẩn bị theo thời tiết, chia sẻ bài viết và quản trị tri thức điểm đến.
+- Bảo đảm chất lượng và an toàn: áp dụng kiểm soát quyền sở hữu, giới hạn tần suất, thu hồi phiên JWT; biên dịch thông suốt cả 35 tệp kiểm thử máy chủ (33 lớp với 117 phương thức kiểm thử định nghĩa), đạt 62/62 lượt kiểm thử đơn vị máy chủ cùng 18/18 ca kiểm thử và kiểm tra kiểu giao diện không lỗi.
 
 ## 2. Hạn chế của hệ thống
 
-- Phiên làm việc hiện tại sử dụng mã JWT đơn lẻ thời hạn 24 giờ, chưa tích hợp cơ chế cấp phát mã làm mới Refresh Token và lưu vết phiên tập trung phía máy chủ.
-- Chưa tích hợp dịch vụ gửi thư điện tử để xác thực tài khoản đăng ký và khôi phục mật khẩu tự động; tệp hình ảnh đính kèm hiện nhận qua đường dẫn URL trực tuyến thay vì lưu trữ trực tiếp trên máy chủ tệp chuyên dụng.
-- Một số tiện ích nâng cao như kéo thả hoạt động trên dòng thời gian, quy đổi tỷ giá ngoại tệ và phân chia chi phí nhóm cho nhiều thành viên chưa được triển khai hoàn chỉnh trên giao diện người dùng.
+- Cơ chế phiên sử dụng mã JWT đơn lẻ thời hạn 24 giờ, chưa có cặp Refresh Token và quản lý phiên tập trung.
+- Chưa tích hợp gửi email xác thực, khôi phục mật khẩu và máy chủ lưu trữ tệp ảnh tải lên trực tiếp.
+- Chưa triển khai tính năng kéo thả sắp xếp lịch trình, quy đổi tỷ giá tự động và chia chi phí nhóm.
 
 ## 3. Hướng phát triển trong tương lai
 
-- Nâng cấp bảo mật phiên với cặp mã Access Token và Refresh Token, bổ sung dịch vụ gửi email xác minh và cho phép người dùng tải ảnh trực tiếp lên hệ thống lưu trữ đám mây.
-- Bổ sung tính năng cộng tác thời gian thực cho phép nhóm bạn cùng tham gia chỉnh sửa một chuyến đi, tích hợp tiện ích tính toán và chia đều hóa đơn chi tiêu.
-- Nâng cấp năng lực gợi ý của tác tử AI bằng kỹ thuật tìm kiếm ngữ nghĩa trên cơ sở dữ liệu véc-tơ, đồng thời phát triển phiên bản ứng dụng di động để phục vụ người dùng tiện lợi hơn trong suốt chuyến đi.
+- Bổ sung Refresh Token, xác thực email và tích hợp lưu trữ ảnh trực tiếp trên dịch vụ đám mây.
+- Mở rộng tính năng cộng tác theo nhóm cho phép nhiều thành viên cùng chỉnh sửa chuyến đi và chia hóa đơn.
+- Nâng cấp khả năng tìm kiếm tri thức điểm đến theo ngữ nghĩa và phát triển phiên bản ứng dụng di động.

@@ -47,7 +47,7 @@ public class AdminService {
     private final JdbcTemplate jdbc;
 
     @Transactional(readOnly = true)
-    public PageResponse<ToolExecutionResponse> toolExecutions(Long userId, String tool, ToolExecutionStatus status,
+    public PageResponse<ToolExecutionResponse> toolExecutions(String userId, String tool, ToolExecutionStatus status,
                                                               LocalDate from, LocalDate to, int page, int size) {
         Specification<AiToolExecutionEntity> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -177,7 +177,7 @@ public class AdminService {
     }
 
     @Transactional
-    public Map<String, Object> updateUser(Long userId, AdminUpdateUserRequest req) {
+    public Map<String, Object> updateUser(String userId, AdminUpdateUserRequest req) {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "User not found: " + userId));
 
@@ -206,7 +206,7 @@ public class AdminService {
     }
 
     @Transactional
-    public void deleteUser(Long currentAdminId, Long targetUserId) {
+    public void deleteUser(String currentAdminId, String targetUserId) {
         if (currentAdminId != null && currentAdminId.equals(targetUserId)) {
             throw new AppException(ErrorCode.VALIDATION_ERROR, "Cannot delete your own admin account");
         }
@@ -216,14 +216,14 @@ public class AdminService {
     }
 
     @Transactional
-    public void deleteTrip(Long tripId) {
+    public void deleteTrip(String tripId) {
         TripEntity trip = tripRepository.findById(tripId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Trip not found: " + tripId));
         tripRepository.delete(trip);
     }
 
     @Transactional
-    public Map<String, Object> updateTrip(Long tripId, Map<String, Object> req) {
+    public Map<String, Object> updateTrip(String tripId, Map<String, Object> req) {
         TripEntity trip = tripRepository.findById(tripId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Trip not found: " + tripId));
         if (req.containsKey("name") && req.get("name") != null && !req.get("name").toString().isBlank()) {

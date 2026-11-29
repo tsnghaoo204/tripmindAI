@@ -1,0 +1,61 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 130
+
+skinparam activity {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+  FontSize 11
+}
+skinparam swimlane {
+  BorderColor #000000
+  TitleFontSize 12
+  TitleFontColor #000000
+}
+skinparam arrow {
+  Color #000000
+}
+skinparam decision {
+  BackgroundColor #E1F5FE
+  BorderColor #0288D1
+}
+
+|Người dùng|
+start
+:Mở thẻ Ngân sách & Chi tiêu;
+|Hệ thống|
+:Tổng hợp ngân sách, chi phí ước tính và các khoản đã chi;
+if (Tổng chi >= 90% ngân sách?) then (Có)
+  :Hiển thị cảnh báo sắp vượt hoặc vượt ngân sách;
+endif
+
+|Người dùng|
+if (Thêm khoản chi tiêu thực tế?) then (Có)
+  :Nhập số tiền, danh mục, ngày chi và xác nhận;
+  |Hệ thống|
+  if (Số tiền >= 0 và đúng tiền tệ?) then (Có)
+    :Lưu khoản chi vào CSDL và tính lại số dư;
+  else (Không)
+    :Từ chối lưu và thông báo lỗi dữ liệu;
+    stop
+  endif
+endif
+
+|Người dùng|
+:Mở thẻ Danh sách chuẩn bị;
+if (Nhận gợi ý thông minh?) then (Có)
+  |Hệ thống|
+  :Đọc thông tin đoàn đi, hoạt động và dự báo thời tiết;
+  :Sinh danh sách gợi ý đồ dùng kèm lý do;
+  |Người dùng|
+  :Chọn các mục mong muốn để thêm vào danh sách;
+endif
+:Thêm mục mới hoặc đánh dấu hoàn thành;
+|Hệ thống|
+:Cập nhật danh sách chuẩn bị vào CSDL;
+|Người dùng|
+:Theo dõi tiến độ chuẩn bị hành lý;
+stop
+@enduml

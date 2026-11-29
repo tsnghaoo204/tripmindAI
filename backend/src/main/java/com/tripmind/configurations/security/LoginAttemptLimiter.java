@@ -75,7 +75,7 @@ public class LoginAttemptLimiter {
         if (value != null && Long.parseLong(value) >= limit) {
             long retryAfter = ttl == null || ttl < 0 ? window.toSeconds() : ttl;
             throw new AppException(ErrorCode.RATE_LIMITED,
-                    "Too many failed login attempts, retry after " + retryAfter + " seconds",
+                    "Bạn đã đăng nhập sai quá nhiều lần, vui lòng thử lại sau " + retryAfter + " giây",
                     Map.of("retryAfterSeconds", retryAfter));
         }
     }

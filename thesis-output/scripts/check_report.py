@@ -22,11 +22,38 @@ RULES = [
     ("Ghi chú nội bộ / mã quản lý", r"\b(DGM-|UI-0|SHOT-0|ASSET-|VERIFIED|INFERRED|UNVERIFIED|TODO|FIXME|xem file|trong class|tại phương thức)"),
     ("Placeholder chưa thay", r"\[(HỌ VÀ TÊN|MÃ SINH VIÊN|HỌC HÀM|LỚP|LOGO|ẢNH CẦN BỔ SUNG)"),
 ]
-ALLOWED_SNAKE = {"users", "user_preferences", "destinations", "trips", "itinerary_days", "activities",
-                 "activity_alternatives", "places", "saved_places", "place_ratings", "expenses",
-                 "trip_checklist_items", "conversations", "messages", "ai_proposals", "ai_tool_executions",
-                 "destination_knowledge", "blog_posts", "blog_comments", "blog_post_upvotes",
-                 "blog_comment_upvotes"}
+ALLOWED_SNAKE = {
+    # 18 official database tables
+    "users", "destinations", "places", "trips", "user_places", "itinerary_days",
+    "activities", "activity_alternatives", "expenses", "trip_checklist_items",
+    "conversations", "messages", "ai_tool_executions", "ai_proposals",
+    "destination_knowledge", "blog_posts", "blog_comments", "blog_upvotes",
+    # Official column names across the 18 database tables
+    "password_hash", "avatar_url", "is_active", "token_version", "travel_style",
+    "budget_preference", "preferences_json", "created_at", "updated_at",
+    "external_id", "user_ratings_total", "price_level", "phone_number",
+    "website_url", "opening_hours", "photo_urls", "adopted_via", "adopted_at",
+    "fetched_at", "user_id", "destination_id", "start_date", "end_date",
+    "group_profile", "travel_plan", "phase_override", "place_id", "trip_id",
+    "is_saved", "saved_at", "day_number", "itinerary_day_id", "activity_type",
+    "created_by", "start_time", "end_time", "estimated_cost",
+    "estimated_cost_source", "transportation_mode", "order_index", "actual_start",
+    "actual_end", "skip_reason", "from_proposal_id", "activity_id", "place_name",
+    "tier_label", "photo_url", "is_selected", "expense_date", "due_date", "is_done",
+    "conversation_id", "tool_calls_json", "tool_call_id", "token_usage",
+    "attachments_json", "message_id", "tool_name", "error_message",
+    "execution_time_ms", "changes_json", "estimated_cost_delta",
+    "travel_time_delta", "evidence_json", "applied_seq", "undo_json",
+    "reverted_at", "expires_at", "applied_at", "destination_name", "source_name",
+    "source_url", "converted_to_knowledge_id", "upvote_count", "comment_count",
+    "post_id", "comment_id",
+    # Official PostgreSQL sequence names
+    "seq_users", "seq_destinations", "seq_places", "seq_trips", "seq_user_places",
+    "seq_itinerary_days", "seq_activities", "seq_activity_alternatives",
+    "seq_expenses", "seq_trip_checklist_items", "seq_conversations", "seq_messages",
+    "seq_ai_tool_executions", "seq_ai_proposals", "seq_destination_knowledge",
+    "seq_blog_posts", "seq_blog_comments", "seq_blog_upvotes",
+}
 
 
 def docx_paragraphs(path):

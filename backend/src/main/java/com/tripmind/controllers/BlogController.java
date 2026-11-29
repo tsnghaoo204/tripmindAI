@@ -39,7 +39,7 @@ public class BlogController {
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size) {
-        Long currentUserId = SecurityUtils.getOptionalUserId();
+        String currentUserId = SecurityUtils.getOptionalUserId();
         return ResponseEntity.ok(ApiResponse.ok(blogService.getPosts(destination, search, page, size, currentUserId)));
     }
 
@@ -51,8 +51,8 @@ public class BlogController {
 
     @GetMapping("/posts/{id}")
     @Operation(summary = "Xem chi tiết bài viết cộng đồng")
-    public ResponseEntity<ApiResponse<BlogPostResponse>> getPostDetail(@PathVariable Long id) {
-        Long currentUserId = SecurityUtils.getOptionalUserId();
+    public ResponseEntity<ApiResponse<BlogPostResponse>> getPostDetail(@PathVariable String id) {
+        String currentUserId = SecurityUtils.getOptionalUserId();
         return ResponseEntity.ok(ApiResponse.ok(blogService.getPostDetail(id, currentUserId)));
     }
 
@@ -60,7 +60,7 @@ public class BlogController {
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Đăng bài viết chia sẻ kinh nghiệm chuyến đi")
     public ResponseEntity<ApiResponse<BlogPostResponse>> createPost(@Valid @RequestBody BlogPostRequest request) {
-        Long userId = SecurityUtils.getCurrentUserId();
+        String userId = SecurityUtils.getCurrentUserId();
         BlogPostResponse post = blogService.createPost(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Đăng bài viết thành công", post));
     }
@@ -69,16 +69,16 @@ public class BlogController {
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "AI tự động tổng hợp dữ liệu chuyến đi và soạn bài review nháp")
     public ResponseEntity<ApiResponse<com.tripmind.domains.responses.TripRecapResponse>> generateTripRecap(
-            @PathVariable Long tripId) {
-        Long userId = SecurityUtils.getCurrentUserId();
+            @PathVariable String tripId) {
+        String userId = SecurityUtils.getCurrentUserId();
         return ResponseEntity.ok(ApiResponse.ok("Đã tổng hợp bài viết review từ AI", blogService.generateTripRecap(userId, tripId)));
     }
 
     @DeleteMapping("/posts/{id}")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Xóa bài viết (chỉ tác giả hoặc Admin)")
-    public ResponseEntity<ApiResponse<Void>> deletePost(@PathVariable Long id) {
-        Long userId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<Void>> deletePost(@PathVariable String id) {
+        String userId = SecurityUtils.getCurrentUserId();
         boolean isAdmin = SecurityUtils.isAdmin();
         blogService.deletePost(userId, id, isAdmin);
         return ResponseEntity.ok(ApiResponse.ok("Xóa bài viết thành công", null));
@@ -87,15 +87,15 @@ public class BlogController {
     @PostMapping("/posts/{id}/upvote")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Upvote hoặc bỏ upvote bài viết")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> togglePostUpvote(@PathVariable Long id) {
-        Long userId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<Map<String, Object>>> togglePostUpvote(@PathVariable String id) {
+        String userId = SecurityUtils.getCurrentUserId();
         return ResponseEntity.ok(ApiResponse.ok(blogService.togglePostUpvote(userId, id)));
     }
 
     @GetMapping("/posts/{id}/comments")
     @Operation(summary = "Lấy danh sách bình luận của bài viết")
-    public ResponseEntity<ApiResponse<List<BlogCommentResponse>>> getComments(@PathVariable Long id) {
-        Long currentUserId = SecurityUtils.getOptionalUserId();
+    public ResponseEntity<ApiResponse<List<BlogCommentResponse>>> getComments(@PathVariable String id) {
+        String currentUserId = SecurityUtils.getOptionalUserId();
         return ResponseEntity.ok(ApiResponse.ok(blogService.getComments(id, currentUserId)));
     }
 
@@ -103,9 +103,9 @@ public class BlogController {
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Thêm bình luận cho bài viết")
     public ResponseEntity<ApiResponse<BlogCommentResponse>> addComment(
-            @PathVariable Long id,
+            @PathVariable String id,
             @Valid @RequestBody BlogCommentRequest request) {
-        Long userId = SecurityUtils.getCurrentUserId();
+        String userId = SecurityUtils.getCurrentUserId();
         BlogCommentResponse comment = blogService.addComment(userId, id, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Đã gửi bình luận", comment));
     }
@@ -113,8 +113,8 @@ public class BlogController {
     @PostMapping("/comments/{commentId}/upvote")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Upvote hoặc bỏ upvote bình luận")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> toggleCommentUpvote(@PathVariable Long commentId) {
-        Long userId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<Map<String, Object>>> toggleCommentUpvote(@PathVariable String commentId) {
+        String userId = SecurityUtils.getCurrentUserId();
         return ResponseEntity.ok(ApiResponse.ok(blogService.toggleCommentUpvote(userId, commentId)));
     }
 }

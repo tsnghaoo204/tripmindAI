@@ -1,4 +1,5 @@
 import { blogApi } from "@/client/api/blog-api"
+import { fileApi } from "@/client/api/file-api"
 import { getErrorMessage } from "@/client/errors"
 import type { BlogPost } from "@/client/types"
 import { Button } from "@/components/ui/button"
@@ -15,15 +16,15 @@ import { Input } from "@/components/ui/input"
 import { useTrips } from "@/hooks/use-trips"
 import { MAX_BLOG_PHOTOS, validatePhotoUrls } from "@/lib/validation"
 import { useMutation } from "@tanstack/react-query"
-import { Compass, Image as ImageIcon, Loader2, MapPin, Plus, Send, Sparkles } from "lucide-react"
-import { useEffect, useState } from "react"
+import { Compass, Image as ImageIcon, Loader2, MapPin, Plus, Send, Sparkles, Upload } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 export interface InitialPostData {
   title?: string
   destinationName?: string
   content?: string
-  tripId?: number
+  tripId?: string
   photoUrls?: string[]
 }
 
@@ -39,7 +40,25 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
   const [title, setTitle] = useState("")
   const [content, setContent] = useState("")
   const [photos, setPhotos] = useState("")
-  const [selectedTripId, setSelectedTripId] = useState<number | undefined>(undefined)
+  const [selectedTripId, setSelectedTripId] = useState<string | undefined>(undefined)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const photoFileInputRef = useRef<HTMLInputElement>(null)
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingPhoto(true)
+    try {
+      const res = await fileApi.upload(file, "posts")
+      setPhotos((prev) => (prev ? `${prev.trim()}\n${res.path}` : res.path))
+      toast.success("Tải ảnh lên MinIO thành công")
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Không thể tải ảnh lên MinIO"))
+    } finally {
+      setUploadingPhoto(false)
+      if (photoFileInputRef.current) photoFileInputRef.current.value = ""
+    }
+  }
 
   const { data: myTrips = [] } = useTrips()
 
@@ -179,7 +198,7 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                 value={selectedTripId ?? ""}
                 onChange={(e) => {
-                  const val = e.target.value ? Number(e.target.value) : undefined
+                  const val = e.target.value || undefined
                   setSelectedTripId(val)
                   if (val) {
                     const found = myTrips.find((t) => t.id === val)
@@ -203,18 +222,44 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="post-photos" className="font-semibold text-foreground flex items-center gap-1">
-                <ImageIcon className="h-3 w-3 text-muted-foreground" aria-hidden /> Link hình ảnh https (mỗi dòng 1
-                link, tối đa {MAX_BLOG_PHOTOS}, tùy chọn)
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="post-photos" className="font-semibold text-foreground flex items-center gap-1">
+                  <ImageIcon className="h-3 w-3 text-muted-foreground" aria-hidden /> Đường dẫn ảnh MinIO hoặc URL (tối đa {MAX_BLOG_PHOTOS})
+                </label>
+                <input
+                  type="file"
+                  ref={photoFileInputRef}
+                  onChange={handlePhotoUpload}
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => photoFileInputRef.current?.click()}
+                  disabled={uploadingPhoto}
+                  className="h-6 text-[11px] gap-1 px-2 shrink-0"
+                >
+                  {uploadingPhoto ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <Upload className="h-3 w-3" />
+                  )}
+                  <span>{uploadingPhoto ? "Đang tải..." : "Tải ảnh lên MinIO"}</span>
+                </Button>
+              </div>
               <textarea
                 id="post-photos"
                 rows={2}
-                placeholder="https://images.unsplash.com/..."
+                placeholder={"posts/POST0000001/cover.jpg\nhttps://images.unsplash.com/..."}
                 value={photos}
                 onChange={(e) => setPhotos(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background p-2 text-xs outline-none focus:ring-1 focus:ring-primary resize-none font-mono"
               />
+              <p className="text-[11px] text-muted-foreground">
+                Mỗi dòng một đường dẫn MinIO (ví dụ: <code className="font-mono text-primary">posts/...jpg</code>) hoặc link https://.
+              </p>
             </div>
           </DialogBody>
 

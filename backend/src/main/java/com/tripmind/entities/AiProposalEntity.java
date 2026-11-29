@@ -1,6 +1,7 @@
 package com.tripmind.entities;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.ProposalKind;
 import com.tripmind.enums.ProposalStatus;
 import jakarta.persistence.*;
@@ -25,17 +26,18 @@ import java.time.Instant;
 public class AiProposalEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "PROP", sequence = "seq_ai_proposals")
+    @Column(length = 20)
+    private String id;
 
-    @Column(name = "trip_id", nullable = false)
-    private Long tripId;
+    @Column(name = "trip_id", nullable = false, length = 20)
+    private String tripId;
 
-    @Column(name = "conversation_id", nullable = false)
-    private Long conversationId;
+    @Column(name = "conversation_id", nullable = false, length = 20)
+    private String conversationId;
 
-    @Column(name = "message_id")
-    private Long messageId;
+    @Column(name = "message_id", length = 20)
+    private String messageId;
 
     @Column(nullable = false, columnDefinition = "text")
     private String summary;

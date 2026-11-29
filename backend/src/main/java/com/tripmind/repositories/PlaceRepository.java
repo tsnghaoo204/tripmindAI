@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface PlaceRepository extends JpaRepository<PlaceEntity, Long> {
+public interface PlaceRepository extends JpaRepository<PlaceEntity, String> {
 
     Optional<PlaceEntity> findByProviderAndExternalId(String provider, String externalId);
 

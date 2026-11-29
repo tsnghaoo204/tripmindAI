@@ -12,16 +12,16 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface TripRepository extends JpaRepository<TripEntity, Long> {
+public interface TripRepository extends JpaRepository<TripEntity, String> {
 
-    List<TripEntity> findByUserIdOrderByStartDateDesc(Long userId);
+    List<TripEntity> findByUserIdOrderByStartDateDesc(String userId);
 
-    Optional<TripEntity> findByIdAndUserId(Long id, Long userId);
+    Optional<TripEntity> findByIdAndUserId(String id, String userId);
 
     /** {@code SELECT ... FOR UPDATE} dòng chuyến: tuần tự hoá áp dụng / hoàn tác đề xuất trên cùng chuyến. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT t FROM TripEntity t WHERE t.id = :id AND t.user.id = :userId")
-    Optional<TripEntity> findByIdAndUserIdForUpdate(@Param("id") Long id, @Param("userId") Long userId);
+    Optional<TripEntity> findByIdAndUserIdForUpdate(@Param("id") String id, @Param("userId") String userId);
 
     /**
      * Số ngày "đã lên lịch" của từng chuyến: ngày có ít nhất {@code minActivities} hoạt động.
@@ -33,5 +33,5 @@ public interface TripRepository extends JpaRepository<TripEntity, Long> {
               AND (SELECT COUNT(a) FROM ActivityEntity a WHERE a.itineraryDay = d) >= :minActivities
             GROUP BY d.trip.id
             """)
-    List<Object[]> countPlannedDays(@Param("tripIds") List<Long> tripIds, @Param("minActivities") long minActivities);
+    List<Object[]> countPlannedDays(@Param("tripIds") List<String> tripIds, @Param("minActivities") long minActivities);
 }

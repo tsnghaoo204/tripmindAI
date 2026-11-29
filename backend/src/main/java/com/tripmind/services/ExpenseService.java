@@ -9,11 +9,11 @@ import java.util.List;
 
 public interface ExpenseService {
 
-    ExpenseResponse create(Long userId, Long tripId, ExpenseRequest request);
+    ExpenseResponse create(String userId, String tripId, ExpenseRequest request);
 
-    List<ExpenseResponse> list(Long userId, Long tripId, ExpenseCategory category, LocalDate from, LocalDate to);
+    List<ExpenseResponse> list(String userId, String tripId, ExpenseCategory category, LocalDate from, LocalDate to);
 
-    ExpenseResponse update(Long userId, Long expenseId, ExpenseRequest request);
+    ExpenseResponse update(String userId, String expenseId, ExpenseRequest request);
 
-    void delete(Long userId, Long expenseId);
+    void delete(String userId, String expenseId);
 }

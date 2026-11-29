@@ -56,7 +56,7 @@ public class WeatherService {
     private final ObjectMapper objectMapper;
 
     /** Không bọc giao dịch: không giữ kết nối CSDL trong lúc chờ Open-Meteo. */
-    public TripWeatherResponse getTripWeather(Long userId, Long tripId) {
+    public TripWeatherResponse getTripWeather(String userId, String tripId) {
         return forTrip(tripService.getOwnedTrip(userId, tripId));
     }
 

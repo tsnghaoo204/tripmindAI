@@ -26,7 +26,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TripResponse {
 
-    private Long id;
+    private String id;
     private String name;
     private DestinationResponse destination;
     private LocalDate startDate;
@@ -59,7 +59,7 @@ public class TripResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class DaySummary {
-        private Long id;
+        private String id;
         private Short dayNumber;
         private LocalDate date;
         private String note;

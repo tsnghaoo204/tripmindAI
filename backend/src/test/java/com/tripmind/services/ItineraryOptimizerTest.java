@@ -17,14 +17,14 @@ class ItineraryOptimizerTest {
     void shortensZigZag() {
         // Bốn điểm trên một đường thẳng, thứ tự hiện tại 0 → 3 → 1 → 2.
         List<Stop> stops = List.of(
-                new Stop(1, 16.00, 108.00, false),
-                new Stop(4, 16.03, 108.00, false),
-                new Stop(2, 16.01, 108.00, false),
-                new Stop(3, 16.02, 108.00, false));
+                new Stop("ACT0000001", 16.00, 108.00, false),
+                new Stop("ACT0000004", 16.03, 108.00, false),
+                new Stop("ACT0000002", 16.01, 108.00, false),
+                new Stop("ACT0000003", 16.02, 108.00, false));
 
         ItineraryOptimizer.Result result = optimizer.optimize(stops);
 
-        assertThat(result.order()).containsExactly(1L, 2L, 3L, 4L);
+        assertThat(result.order()).containsExactly("ACT0000001", "ACT0000002", "ACT0000003", "ACT0000004");
         assertThat(result.optimizedMeters()).isLessThan(result.currentMeters());
         assertThat(result.improvement()).isGreaterThan(0.3);
     }
@@ -33,15 +33,15 @@ class ItineraryOptimizerTest {
     @DisplayName("Hoạt động có giờ cố định và hoạt động không có toạ độ giữ nguyên vị trí")
     void anchorsStayInPlace() {
         List<Stop> stops = List.of(
-                new Stop(1, 16.00, 108.00, false),
-                new Stop(2, 16.05, 108.00, false),
-                new Stop(3, 16.01, 108.00, false),
-                new Stop(9, 16.10, 108.00, true),
-                new Stop(8, null, null, false),
-                new Stop(5, 16.20, 108.00, false));
+                new Stop("ACT0000001", 16.00, 108.00, false),
+                new Stop("ACT0000002", 16.05, 108.00, false),
+                new Stop("ACT0000003", 16.01, 108.00, false),
+                new Stop("ACT0000009", 16.10, 108.00, true),
+                new Stop("ACT0000008", null, null, false),
+                new Stop("ACT0000005", 16.20, 108.00, false));
 
-        List<Long> order = optimizer.optimize(stops).order();
+        List<String> order = optimizer.optimize(stops).order();
 
-        assertThat(order).containsExactly(1L, 3L, 2L, 9L, 8L, 5L);
+        assertThat(order).containsExactly("ACT0000001", "ACT0000003", "ACT0000002", "ACT0000009", "ACT0000008", "ACT0000005");
     }
 }

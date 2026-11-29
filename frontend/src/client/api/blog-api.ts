@@ -21,30 +21,30 @@ export const blogApi = {
     return request<PageResponse<BlogPost>>(`/api/blog/posts?${q.toString()}`)
   },
 
-  getPostDetail: (id: number) => request<BlogPost>(`/api/blog/posts/${id}`),
+  getPostDetail: (id: string) => request<BlogPost>(`/api/blog/posts/${id}`),
 
   getDestinations: () => request<string[]>("/api/blog/posts/destinations"),
 
   createPost: (data: BlogPostRequest) => request<BlogPost>("/api/blog/posts", { method: "POST", data }),
 
-  deletePost: (id: number) => request<void>(`/api/blog/posts/${id}`, { method: "DELETE" }),
+  deletePost: (id: string) => request<void>(`/api/blog/posts/${id}`, { method: "DELETE" }),
 
-  togglePostUpvote: (id: number) => request<BlogPost>(`/api/blog/posts/${id}/upvote`, { method: "POST" }),
+  togglePostUpvote: (id: string) => request<BlogPost>(`/api/blog/posts/${id}/upvote`, { method: "POST" }),
 
-  getComments: (postId: number) => request<BlogComment[]>(`/api/blog/posts/${postId}/comments`),
+  getComments: (postId: string) => request<BlogComment[]>(`/api/blog/posts/${postId}/comments`),
 
-  addComment: (postId: number, content: string) =>
+  addComment: (postId: string, content: string) =>
     request<BlogComment>(`/api/blog/posts/${postId}/comments`, { method: "POST", data: { content } }),
 
-  toggleCommentUpvote: (commentId: number) =>
+  toggleCommentUpvote: (commentId: string) =>
     request<BlogComment>(`/api/blog/comments/${commentId}/upvote`, { method: "POST" }),
 
-  extractKnowledge: (postId: number) =>
+  extractKnowledge: (postId: string) =>
     request<ExtractedKnowledge>(`/api/admin/blog/posts/${postId}/extract-knowledge`, { method: "POST" }),
 
-  convertToKnowledge: (postId: number, data: KnowledgeRequest) =>
+  convertToKnowledge: (postId: string, data: KnowledgeRequest) =>
     request<DestinationKnowledge>(`/api/admin/blog/posts/${postId}/convert-to-knowledge`, { method: "POST", data }),
 
-  generateTripRecap: (tripId: number) =>
+  generateTripRecap: (tripId: string) =>
     request<import("../types").TripRecapResponse>(`/api/blog/trips/${tripId}/recap`, { method: "POST" }),
 }

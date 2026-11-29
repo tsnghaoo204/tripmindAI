@@ -17,11 +17,11 @@ import java.time.Instant;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ToolExecutionResponse {
 
-    private Long id;
-    private Long conversationId;
-    private Long messageId;
-    private Long tripId;
-    private Long userId;
+    private String id;
+    private String conversationId;
+    private String messageId;
+    private String tripId;
+    private String userId;
     private String toolName;
     private JsonNode arguments;
     private JsonNode result;

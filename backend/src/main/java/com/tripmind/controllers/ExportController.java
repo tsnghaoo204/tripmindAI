@@ -37,8 +37,8 @@ public class ExportController {
 
     @GetMapping("/api/trips/{tripId}/export.ics")
     @Operation(summary = "Download the itinerary as an iCalendar file (Google Calendar, Apple Calendar...)")
-    public ResponseEntity<byte[]> exportIcs(@PathVariable Long tripId) {
-        Long userId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<byte[]> exportIcs(@PathVariable String tripId) {
+        String userId = SecurityUtils.getCurrentUserId();
         TripEntity trip = tripService.getOwnedTrip(userId, tripId);
         ItineraryResponse itinerary = itineraryService.getItinerary(userId, tripId);
         byte[] body = icsExporter.export(itinerary, tripClock.zoneOf(trip)).getBytes(StandardCharsets.UTF_8);

@@ -42,7 +42,7 @@ public class PlaceAdoptionService {
      * Không tự mở giao dịch: lượt tra Google (HTTP) không giữ kết nối CSDL khi gọi từ ngoài giao
      * dịch, và lỗi "không tìm thấy" không đánh dấu giao dịch của người gọi là rollback-only.
      */
-    public PlaceEntity resolve(Long placeId, String provider, String externalId, PlaceAdoption via) {
+    public PlaceEntity resolve(String placeId, String provider, String externalId, PlaceAdoption via) {
         if (placeId != null) {
             return placeRepository.findById(placeId)
                     .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Place not found with id: " + placeId));

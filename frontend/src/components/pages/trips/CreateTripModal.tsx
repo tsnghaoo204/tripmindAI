@@ -62,7 +62,7 @@ export function CreateTripModal({ isOpen, onClose, onSuccess, initialPrompt = ""
   // ① Hành trình
   const [title, setTitle] = useState("")
   const [origin, setOrigin] = useState("")
-  const [destinationId, setDestinationId] = useState<number | null>(null)
+  const [destinationId, setDestinationId] = useState<string | null>(null)
   const [isCustomDestination, setIsCustomDestination] = useState(false)
   const [customDestName, setCustomDestName] = useState("")
   const [customCountry, setCustomCountry] = useState("Việt Nam")
@@ -388,11 +388,11 @@ export function CreateTripModal({ isOpen, onClose, onSuccess, initialPrompt = ""
                   <select
                     id="trip-destination"
                     className={`w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none cursor-pointer ${ai("destination")}`}
-                    value={customMode ? -1 : (selectedDestinationId ?? -1)}
+                    value={customMode ? "__CUSTOM__" : (selectedDestinationId ?? "__CUSTOM__")}
                     onChange={(e) => {
-                      const val = Number(e.target.value)
-                      setIsCustomDestination(val === -1)
-                      if (val !== -1) setDestinationId(val)
+                      const val = e.target.value
+                      setIsCustomDestination(val === "__CUSTOM__")
+                      if (val !== "__CUSTOM__") setDestinationId(val)
                     }}
                   >
                     {destinations.map((d) => (
@@ -400,7 +400,7 @@ export function CreateTripModal({ isOpen, onClose, onSuccess, initialPrompt = ""
                         {d.name} ({d.country || "Việt Nam"})
                       </option>
                     ))}
-                    <option value={-1}>📍 Điểm đến khác (tự nhập)...</option>
+                    <option value="__CUSTOM__">📍 Điểm đến khác (tự nhập)...</option>
                   </select>
                   {customMode && (
                     <div className="grid grid-cols-2 gap-2 pt-1">

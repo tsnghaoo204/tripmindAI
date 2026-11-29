@@ -17,7 +17,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 interface ChecklistSuggestionsDialogProps {
-  tripId: number
+  tripId: string
   isOpen: boolean
   onClose: () => void
   onAdded: () => void

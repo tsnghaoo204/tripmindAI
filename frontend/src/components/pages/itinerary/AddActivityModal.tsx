@@ -22,7 +22,7 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 
 interface AddActivityModalProps {
-  tripId: number
+  tripId: string
   dayNumber: number
   isOpen: boolean
   onClose: () => void

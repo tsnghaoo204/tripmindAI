@@ -12,33 +12,33 @@ export function useTrips(status?: "upcoming" | "past") {
   })
 }
 
-export function useTrip(tripId: number) {
+export function useTrip(tripId: string) {
   return useQuery({
     queryKey: queryKeys.tripDetail(tripId),
     queryFn: () => tripApi.getTripById(tripId),
-    enabled: Number.isFinite(tripId),
+    enabled: Boolean(tripId),
   })
 }
 
-export function useItinerary(tripId: number) {
+export function useItinerary(tripId: string) {
   return useQuery({
     queryKey: queryKeys.itinerary(tripId),
     queryFn: () => itineraryApi.getItinerary(tripId),
-    enabled: Number.isFinite(tripId),
+    enabled: Boolean(tripId),
   })
 }
 
-export function useTripWeather(tripId: number) {
+export function useTripWeather(tripId: string) {
   return useQuery({
     queryKey: queryKeys.weather(tripId),
     queryFn: () => weatherApi.getTripWeather(tripId),
-    enabled: Number.isFinite(tripId),
+    enabled: Boolean(tripId),
     retry: false,
   })
 }
 
 /** Returns a callback that refetches every query belonging to the trip. */
-export function useInvalidateTrip(tripId: number) {
+export function useInvalidateTrip(tripId: string) {
   const queryClient = useQueryClient()
   return useCallback(() => {
     queryClient.invalidateQueries({ queryKey: queryKeys.trip(tripId) })

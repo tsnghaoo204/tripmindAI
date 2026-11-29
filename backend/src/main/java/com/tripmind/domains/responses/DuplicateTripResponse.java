@@ -22,6 +22,6 @@ public class DuplicateTripResponse {
     private int checklistItemsCopied;
     private List<SkippedActivity> previouslySkipped;
 
-    public record SkippedActivity(Long activityId, Integer dayNumber, String title, String skipReason) {
+    public record SkippedActivity(String activityId, Integer dayNumber, String title, String skipReason) {
     }
 }

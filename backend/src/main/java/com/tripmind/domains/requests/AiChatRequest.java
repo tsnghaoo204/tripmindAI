@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AiChatRequest {
 
-    private Long conversationId;
+    private String conversationId;
 
     @NotBlank(message = "Prompt message must not be blank")
     @Size(max = 4000, message = "Prompt message cannot exceed 4000 characters")

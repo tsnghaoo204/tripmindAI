@@ -23,7 +23,7 @@ public class WeatherController {
 
     @GetMapping("/api/trips/{tripId}/weather")
     @Operation(summary = "Weather for each day of the trip; empty days with a reason when Open-Meteo is down")
-    public ResponseEntity<ApiResponse<TripWeatherResponse>> getWeather(@PathVariable Long tripId) {
+    public ResponseEntity<ApiResponse<TripWeatherResponse>> getWeather(@PathVariable String tripId) {
         return ResponseEntity.ok(ApiResponse.ok(weatherService.getTripWeather(SecurityUtils.getCurrentUserId(), tripId)));
     }
 }

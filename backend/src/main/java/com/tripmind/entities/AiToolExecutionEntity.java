@@ -1,6 +1,7 @@
 package com.tripmind.entities;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.ToolExecutionStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -21,20 +22,21 @@ import java.time.Instant;
 public class AiToolExecutionEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "TOOL", sequence = "seq_ai_tool_executions")
+    @Column(length = 20)
+    private String id;
 
-    @Column(name = "conversation_id")
-    private Long conversationId;
+    @Column(name = "conversation_id", length = 20)
+    private String conversationId;
 
-    @Column(name = "message_id")
-    private Long messageId;
+    @Column(name = "message_id", length = 20)
+    private String messageId;
 
-    @Column(name = "trip_id")
-    private Long tripId;
+    @Column(name = "trip_id", length = 20)
+    private String tripId;
 
-    @Column(name = "user_id")
-    private Long userId;
+    @Column(name = "user_id", length = 20)
+    private String userId;
 
     @Column(name = "tool_name", nullable = false, length = 64)
     private String toolName;

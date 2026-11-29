@@ -1,0 +1,88 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0288D1
+  ArrowColor #0288D1
+  HeaderBackgroundColor #E1F5FE
+}
+
+class "DiaDiemCongDongUI" <<boundary>> {
+  + hienThiBanDoDiaDiem()
+  + hienThiBangTinCongDong()
+  + moKhungSoanBaiViet()
+  + thongBaoKetQua(msg)
+}
+
+class "PlaceCommunityController" <<control>> {
+  + handlePlaceAction(dto)
+  + generateTripRecap(tripId)
+  + createPost(dto)
+  + interactOrCloneTrip(postId)
+}
+
+class "IHeCSDL" <<entity>> {
+  + docDuLieu()
+  + taoBanGhi()
+  + capNhatDuLieu()
+}
+
+class "PLACES" <<entity>> {
+  - id : varchar(20)
+  - name : varchar(255)
+  - rating : numeric(2,1)
+  --
+  + timTheoTuKhoaVaDiemDen(q)
+}
+
+class "USER_PLACES" <<entity>> {
+  - id : varchar(20)
+  - user_id : varchar(20)
+  - place_id : varchar(20)
+  - is_saved : boolean
+  - verdict : varchar(8)
+  --
+  + ghiNhanLuuVaDanhGia(userPlace)
+}
+
+class "TRIPS" <<entity>> {
+  - id : varchar(20)
+  - name : varchar(160)
+  - start_date : date
+  --
+  + layLichTrinhVaChiPhi(id)
+  + taoBanSaoChuyenDiMoi(trip)
+}
+
+class "BLOG_POSTS" <<entity>> {
+  - id : varchar(20)
+  - user_id : varchar(20)
+  - title : varchar(255)
+  - upvote_count : int
+  --
+  + luuBaiVietMoi(post)
+  + layChuyenDiGanKetBaiViet(id)
+}
+
+class "BLOG_COMMENTS" <<entity>> {
+  - id : varchar(20)
+  - post_id : varchar(20)
+  - content : text
+  --
+  + luuBinhLuanHoacBinhChon(cmt)
+}
+
+DiaDiemCongDongUI "1" --> "1" PlaceCommunityController : goiXuLy
+PlaceCommunityController "1" --> "1" IHeCSDL : docGhi
+IHeCSDL "1" --> "*" PLACES : truyVan
+IHeCSDL "1" --> "*" USER_PLACES : truyVan
+IHeCSDL "1" --> "*" TRIPS : truyVan
+IHeCSDL "1" --> "*" BLOG_POSTS : truyVan
+IHeCSDL "1" --> "*" BLOG_COMMENTS : truyVan
+@enduml

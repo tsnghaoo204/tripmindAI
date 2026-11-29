@@ -12,15 +12,15 @@ export const placeApi = {
 
   getSavedPlaces: () => request<SavedPlace[]>("/api/me/saved-places"),
 
-  savePlace: (placeId: number) => request<SavedPlace>(`/api/places/${placeId}/save`, { method: "POST" }),
+  savePlace: (placeId: string) => request<SavedPlace>(`/api/places/${placeId}/save`, { method: "POST" }),
 
   saveByExternalId: (data: { provider: string; externalId: string }) =>
     request<SavedPlace>("/api/me/saved-places", { method: "POST", data }),
 
-  unsavePlace: (placeId: number) => request<void>(`/api/places/${placeId}/save`, { method: "DELETE" }),
+  unsavePlace: (placeId: string) => request<void>(`/api/places/${placeId}/save`, { method: "DELETE" }),
 
-  getTripReviewPlaces: (tripId: number) => request<PlaceRating[]>(`/api/trips/${tripId}/review/places`),
+  getTripReviewPlaces: (tripId: string) => request<PlaceRating[]>(`/api/trips/${tripId}/review/places`),
 
-  ratePlace: (tripId: number, placeId: number, verdict: PlaceVerdict) =>
+  ratePlace: (tripId: string, placeId: string, verdict: PlaceVerdict) =>
     request<PlaceRating>(`/api/trips/${tripId}/places/${placeId}/rating`, { method: "PUT", data: { verdict } }),
 }

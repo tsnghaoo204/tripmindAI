@@ -15,7 +15,7 @@ export interface CreateActivityInput {
   dayNumber: number
   title: string
   activityType: ActivityType
-  placeId?: number
+  placeId?: string
   placeExternalId?: string
   startTime?: string
   endTime?: string
@@ -48,20 +48,20 @@ export interface CostEstimateResponse {
 }
 
 export const itineraryApi = {
-  getItinerary: (tripId: number) => request<Itinerary>(`/api/trips/${tripId}/itinerary`),
+  getItinerary: (tripId: string) => request<Itinerary>(`/api/trips/${tripId}/itinerary`),
 
-  addActivity: (tripId: number, data: CreateActivityInput) =>
+  addActivity: (tripId: string, data: CreateActivityInput) =>
     request<Activity>(`/api/trips/${tripId}/itinerary/activities`, { method: "POST", data }),
 
-  updateActivity: (activityId: number, data: UpdateActivityInput) =>
+  updateActivity: (activityId: string, data: UpdateActivityInput) =>
     request<Activity>(`/api/activities/${activityId}`, { method: "PUT", data }),
 
-  deleteActivity: (activityId: number) => request<void>(`/api/activities/${activityId}`, { method: "DELETE" }),
+  deleteActivity: (activityId: string) => request<void>(`/api/activities/${activityId}`, { method: "DELETE" }),
 
-  reorderDay: (dayId: number, activityIds: number[]) =>
+  reorderDay: (dayId: string, activityIds: string[]) =>
     request<void>(`/api/itinerary-days/${dayId}/reorder`, { method: "PUT", data: { activityIds } }),
 
-  getCostEstimate: (tripId: number, params: { placeId?: number; priceLevel?: number; activityType?: ActivityType }) => {
+  getCostEstimate: (tripId: string, params: { placeId?: string; priceLevel?: number; activityType?: ActivityType }) => {
     const q = new URLSearchParams()
     if (params.placeId != null) q.set("placeId", String(params.placeId))
     if (params.priceLevel != null) q.set("priceLevel", String(params.priceLevel))
@@ -69,8 +69,8 @@ export const itineraryApi = {
     return request<CostEstimateResponse>(`/api/trips/${tripId}/cost-estimate?${q.toString()}`)
   },
 
-  getAlternatives: (activityId: number) => request<ActivityAlternative[]>(`/api/activities/${activityId}/alternatives`),
+  getAlternatives: (activityId: string) => request<ActivityAlternative[]>(`/api/activities/${activityId}/alternatives`),
 
-  selectAlternative: (activityId: number, altId: number) =>
+  selectAlternative: (activityId: string, altId: string) =>
     request<Activity>(`/api/activities/${activityId}/alternatives/${altId}/select`, { method: "PUT" }),
 }

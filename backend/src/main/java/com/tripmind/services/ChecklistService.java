@@ -32,7 +32,7 @@ public class ChecklistService {
     private final ChecklistSuggester suggester;
 
     @Transactional(readOnly = true)
-    public List<ChecklistItemResponse> list(Long userId, Long tripId, ChecklistKind kind) {
+    public List<ChecklistItemResponse> list(String userId, String tripId, ChecklistKind kind) {
         tripService.getOwnedTrip(userId, tripId);
         List<ChecklistItemEntity> items = kind == null
                 ? repository.findByTripIdOrderByKindAscOrderIndexAscIdAsc(tripId)
@@ -42,7 +42,7 @@ public class ChecklistService {
 
     /** Thêm một hoặc nhiều mục; mục đã có (trùng tên, không phân biệt hoa thường) thì bỏ qua. */
     @Transactional
-    public List<ChecklistItemResponse> add(Long userId, Long tripId, List<ChecklistItemRequest> requests) {
+    public List<ChecklistItemResponse> add(String userId, String tripId, List<ChecklistItemRequest> requests) {
         TripEntity trip = tripService.getOwnedTrip(userId, tripId);
         Set<String> existing = new HashSet<>();
         repository.findByTripIdOrderByKindAscOrderIndexAscIdAsc(tripId).forEach(i -> existing.add(key(i.getKind(), i.getTitle())));
@@ -73,7 +73,7 @@ public class ChecklistService {
     }
 
     @Transactional
-    public ChecklistItemResponse update(Long userId, Long itemId, UpdateChecklistItemRequest request) {
+    public ChecklistItemResponse update(String userId, String itemId, UpdateChecklistItemRequest request) {
         ChecklistItemEntity item = owned(userId, itemId);
         if (request.getTitle() != null && !request.getTitle().isBlank()) {
             item.setTitle(request.getTitle().strip());
@@ -91,7 +91,7 @@ public class ChecklistService {
     }
 
     @Transactional
-    public void delete(Long userId, Long itemId) {
+    public void delete(String userId, String itemId) {
         repository.delete(owned(userId, itemId));
     }
 
@@ -99,7 +99,7 @@ public class ChecklistService {
      * Ứng viên từ bộ luật, đã bỏ những mục chuyến đã có. Không bọc giao dịch để không giữ
      * kết nối CSDL trong lúc chờ dịch vụ thời tiết.
      */
-    public ChecklistSuggestionsResponse suggestions(Long userId, Long tripId) {
+    public ChecklistSuggestionsResponse suggestions(String userId, String tripId) {
         TripEntity trip = tripService.getOwnedTrip(userId, tripId);
         Set<String> existing = new HashSet<>();
         repository.findByTripIdOrderByKindAscOrderIndexAscIdAsc(tripId).forEach(i -> existing.add(key(i.getKind(), i.getTitle())));
@@ -111,7 +111,7 @@ public class ChecklistService {
         return response;
     }
 
-    private ChecklistItemEntity owned(Long userId, Long itemId) {
+    private ChecklistItemEntity owned(String userId, String itemId) {
         return repository.findByIdAndUserId(itemId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Checklist item not found: " + itemId));
     }

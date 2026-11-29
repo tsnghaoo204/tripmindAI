@@ -8,6 +8,14 @@ public final class ValidationLimits {
     /** Chỉ chấp nhận URL https, không khoảng trắng hay ký tự chèn HTML. */
     public static final String HTTPS_URL = "^https://[^\\s<>\"']+$";
     public static final String HTTPS_URL_MESSAGE = "URL phai bat dau bang https:// va khong chua khoang trang";
+
+    /**
+     * Chấp nhận đường dẫn đối tượng MinIO (vd: users/USER0000001/avatar.jpg, posts/POST0000001/photo1.jpg)
+     * hoặc URL HTTPS truyền thống.
+     */
+    public static final String IMAGE_PATH_OR_URL = "^(https://[^\\s<>\"']+|[a-zA-Z0-9_-]+(/[a-zA-Z0-9_.-]+)+)$";
+    public static final String IMAGE_PATH_OR_URL_MESSAGE = "Đường dẫn ảnh phải là đường dẫn MinIO hợp lệ (vd: users/USER0000001/avatar.jpg) hoặc URL https://";
+
     public static final int URL_MAX = 2048;
     public static final int NOTES_MAX = 2000;
     public static final int EXTERNAL_ID_MAX = 255;

@@ -18,9 +18,9 @@ import java.time.LocalDate;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ExpenseResponse {
 
-    private Long id;
-    private Long tripId;
-    private Long activityId;
+    private String id;
+    private String tripId;
+    private String activityId;
     private String activityTitle;
     private ExpenseCategory category;
     private Long amount;

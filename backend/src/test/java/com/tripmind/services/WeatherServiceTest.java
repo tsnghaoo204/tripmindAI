@@ -56,7 +56,7 @@ class WeatherServiceTest {
     }
 
     private TripEntity trip(LocalDate start, LocalDate end) {
-        return TripEntity.builder().id(1L).startDate(start).endDate(end)
+        return TripEntity.builder().id("TRIP0000001").startDate(start).endDate(end)
                 .destination(DestinationEntity.builder().latitude(new BigDecimal("16.05"))
                         .longitude(new BigDecimal("108.2")).timezone("Asia/Ho_Chi_Minh").build())
                 .build();

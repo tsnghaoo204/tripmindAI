@@ -9,12 +9,12 @@ Bìa ngoài · Bìa trong · Lời nói đầu · Mục lục · Danh mục vi�
 1 Lý do chọn đề tài · 2 Mục tiêu · 3 Đối tượng và phạm vi · 4 Phương pháp thực hiện · 5 Bố cục báo cáo
 
 ## CHƯƠNG 1. CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ
-1.1 Tổng quan về bài toán lập kế hoạch du lịch (định nghĩa, đặc điểm, lợi ích, thách thức, xu hướng)
-1.2 Mô hình ngôn ngữ lớn và AI Agent (LLM; tool calling; vòng lặp tác tử; human-in-the-loop; kiểm chứng chống ảo giác)
-1.3 Công nghệ phía máy chủ (Java/Spring Boot, Spring Security + JWT, Spring Data JPA, Spring AI, PostgreSQL, Redis/Redisson)
-1.4 Công nghệ phía máy khách (React + TypeScript + Vite, TanStack Router/Query, Tailwind/Radix, Leaflet)
-1.5 Dịch vụ bên thứ ba (Google Places, Google Time Zone, Open-Meteo, LLM tương thích OpenAI)
-1.6 Công cụ triển khai (Docker Compose, GitHub Actions, Testcontainers)
+1.1 Tổng quan về nền tảng TripMind (1.1.1 Định nghĩa · 1.1.2 Đặc điểm · 1.1.3 Lợi ích · 1.1.4 Thách thức · 1.1.5 Xu hướng phát triển)
+1.2 Cơ chế tích hợp AI qua 9router (1.2.1 Tổng quan về cổng kết nối 9router · 1.2.2 Điều phối công cụ và kiểm soát an toàn phía ứng dụng)
+1.3 Công nghệ phía máy chủ (Java/Spring Boot, Spring Security + JWT, PostgreSQL + Spring Data JPA, Spring AI, Redis/Redisson)
+1.4 Công nghệ phía máy khách (React + TypeScript + Vite, TanStack Router/Query, Tailwind/Radix/Leaflet)
+1.5 Dịch vụ bên thứ ba (9router, Google Places/Time Zone, Open-Meteo)
+1.6 Công cụ triển khai và kiểm thử (Docker Compose, GitHub Actions, JUnit 5/Testcontainers/Vitest)
 
 ## CHƯƠNG 2. PHÂN TÍCH VÀ ĐẶC TẢ YÊU CẦU
 2.1 Mô tả bài toán
@@ -29,12 +29,8 @@ Bìa ngoài · Bìa trong · Lời nói đầu · Mục lục · Danh mục vi�
 
 ## CHƯƠNG 3. THIẾT KẾ HỆ THỐNG
 3.1 Thiết kế kiến trúc (sơ đồ tổng thể + bảng thành phần)
-3.2 Thiết kế các chức năng (mỗi chức năng: hoạt động → tuần tự → lớp)
-  3.2.1 Xác thực người dùng (đăng nhập/đăng ký) · 3.2.2 Tạo chuyến đi (có phân tích mô tả bằng AI)
-  3.2.3 Thêm hoạt động vào lịch trình · 3.2.4 Sinh lịch trình tự động bằng AI · 3.2.5 Trợ lý AI và áp dụng đề xuất
-  3.2.6 Chia sẻ bài viết cộng đồng và review AI · 3.2.7 Quản trị tri thức điểm đến
-3.3 Thiết kế cơ sở dữ liệu (ERD nhóm chuyến đi; ERD nhóm AI–cộng đồng; bảng mô tả thực thể)
-3.4 Thiết kế giao diện (7 wireframe)
+3.2 Thiết kế Backend (3.2.1 Thiết kế cơ sở dữ liệu: ERD + bảng tổng hợp thực thể; 3.2.2 Thiết kế các chức năng: hoạt động → tuần tự → lớp cho 6 nhóm chức năng)
+3.3 Thiết kế giao diện (7 wireframe)
 
 ## CHƯƠNG 4. CÀI ĐẶT VÀ TRIỂN KHAI
 4.1 Cài đặt Backend (bảng công nghệ; mô hình kiến trúc; bảo mật; xử lý nền)

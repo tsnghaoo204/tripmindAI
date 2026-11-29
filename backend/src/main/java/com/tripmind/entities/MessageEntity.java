@@ -1,6 +1,7 @@
 package com.tripmind.entities;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.MessageRole;
 import jakarta.persistence.*;
 import lombok.*;
@@ -20,11 +21,12 @@ import java.time.Instant;
 public class MessageEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "MSG", sequence = "seq_messages")
+    @Column(length = 20)
+    private String id;
 
-    @Column(name = "conversation_id", nullable = false)
-    private Long conversationId;
+    @Column(name = "conversation_id", nullable = false, length = 20)
+    private String conversationId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 12)

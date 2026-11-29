@@ -51,16 +51,16 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     @Override
     @Transactional(readOnly = true)
-    public ItineraryResponse getItinerary(Long userId, Long tripId) {
+    public ItineraryResponse getItinerary(String userId, String tripId) {
         TripEntity trip = ownedTrip(userId, tripId);
 
         List<ItineraryDayEntity> days = itineraryDayRepository.findByTripIdOrderByDayNumberAsc(tripId);
         // Một truy vấn cho mọi hoạt động (kèm địa điểm), một truy vấn cho mọi lựa chọn thay thế.
-        Map<Long, List<ActivityEntity>> byDay = new HashMap<>();
+        Map<String, List<ActivityEntity>> byDay = new HashMap<>();
         for (ActivityEntity a : activityRepository.findWithPlacesByTripId(tripId)) {
             byDay.computeIfAbsent(a.getItineraryDay().getId(), k -> new ArrayList<>()).add(a);
         }
-        Map<Long, List<ActivityAlternativeResponse>> altMap = alternativesOf(
+        Map<String, List<ActivityAlternativeResponse>> altMap = alternativesOf(
                 byDay.values().stream().flatMap(List::stream).map(ActivityEntity::getId).toList());
 
         List<ItineraryDayResponse> dayResponses = new ArrayList<>();
@@ -102,7 +102,7 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     @Override
     @Transactional
-    public ActivityResponse addActivity(Long userId, Long tripId, CreateActivityRequest request) {
+    public ActivityResponse addActivity(String userId, String tripId, CreateActivityRequest request) {
         ownedTrip(userId, tripId);
 
         ItineraryDayEntity targetDay;
@@ -150,7 +150,7 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     @Override
     @Transactional
-    public ActivityResponse updateActivity(Long userId, Long activityId, UpdateActivityRequest request) {
+    public ActivityResponse updateActivity(String userId, String activityId, UpdateActivityRequest request) {
         ActivityEntity activity = activityRepository.findByIdAndUserId(activityId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Activity not found or access denied: " + activityId));
 
@@ -190,7 +190,7 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     @Override
     @Transactional
-    public void deleteActivity(Long userId, Long activityId) {
+    public void deleteActivity(String userId, String activityId) {
         ActivityEntity activity = activityRepository.findByIdAndUserId(activityId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Activity not found or access denied: " + activityId));
 
@@ -209,18 +209,18 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     @Override
     @Transactional
-    public ItineraryDayResponse reorderActivities(Long userId, Long dayId, List<Long> activityIds) {
+    public ItineraryDayResponse reorderActivities(String userId, String dayId, List<String> activityIds) {
         ItineraryDayEntity day = itineraryDayRepository.findByIdAndUserId(dayId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Itinerary day not found or access denied: " + dayId));
 
         List<ActivityEntity> existing = activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(dayId);
-        Map<Long, ActivityEntity> map = new HashMap<>();
+        Map<String, ActivityEntity> map = new HashMap<>();
         for (ActivityEntity act : existing) {
             map.put(act.getId(), act);
         }
 
         // BR-205: danh sách gửi lên phải là đúng tập hoạt động của ngày — không thiếu, không thừa, không trùng.
-        Set<Long> requested = new HashSet<>(activityIds);
+        Set<String> requested = new HashSet<>(activityIds);
         if (requested.size() != activityIds.size() || !requested.equals(map.keySet())) {
             throw new AppException(ErrorCode.REORDER_SET_MISMATCH,
                     "Reorder list must contain each activity of the day exactly once",
@@ -252,7 +252,7 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     @Override
     @Transactional(readOnly = true)
-    public CostEstimateResponse estimateCost(Long userId, Long tripId, Long placeId, Integer priceLevel,
+    public CostEstimateResponse estimateCost(String userId, String tripId, String placeId, Integer priceLevel,
                                              ActivityType activityType) {
         TripEntity trip = ownedTrip(userId, tripId);
         Integer level = priceLevel;
@@ -264,7 +264,7 @@ public class ItineraryServiceImpl implements ItineraryService {
         return costEstimator.estimate(level, activityType, trip.getTravelers(), trip.getCurrency());
     }
 
-    private TripEntity ownedTrip(Long userId, Long tripId) {
+    private TripEntity ownedTrip(String userId, String tripId) {
         return tripRepository.findByIdAndUserId(tripId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Trip not found or access denied"));
     }
@@ -299,7 +299,7 @@ public class ItineraryServiceImpl implements ItineraryService {
             activity.setSkipReason(null);
         }
         if (status == ActivityStatus.DOING && activity.getStatus() != ActivityStatus.DOING) {
-            Long tripId = activity.getItineraryDay().getTrip().getId();
+            String tripId = activity.getItineraryDay().getTrip().getId();
             activityRepository.findFirstByItineraryDayTripIdAndStatusAndIdNot(tripId, ActivityStatus.DOING, activity.getId())
                     .ifPresent(other -> {
                         throw new AppException(ErrorCode.CONFLICT,
@@ -316,7 +316,7 @@ public class ItineraryServiceImpl implements ItineraryService {
         activity.setActualEnd(actualEnd);
     }
 
-    private Map<Long, List<ActivityAlternativeResponse>> alternativesOf(List<Long> activityIds) {
+    private Map<String, List<ActivityAlternativeResponse>> alternativesOf(List<String> activityIds) {
         return activityIds.isEmpty() ? Map.of()
                 : alternativeRepository.findByActivityIdsWithPlace(activityIds).stream()
                 .collect(Collectors.groupingBy(a -> a.getActivity().getId(),
@@ -324,7 +324,7 @@ public class ItineraryServiceImpl implements ItineraryService {
     }
 
     private ItineraryDayResponse buildDayResponse(ItineraryDayEntity day, List<ActivityEntity> activities,
-                                                  Map<Long, List<ActivityAlternativeResponse>> altMap) {
+                                                  Map<String, List<ActivityAlternativeResponse>> altMap) {
         List<ActivityResponse> actResponses = new ArrayList<>();
         long dayDistance = 0L;
         int dayTravelMinutes = 0;

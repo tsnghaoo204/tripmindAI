@@ -20,14 +20,14 @@ class BudgetApiTest extends IntegrationTest {
     void expensesAndBudget() throws Exception {
         String token = registerUser();
         LocalDate start = LocalDate.now().plusDays(3);
-        long tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
 
-        long dinner = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of(
+        String dinner = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of(
                 "dayNumber", 1, "title", "An toi", "activityType", "FOOD", "estimatedCost", 600000), 201)
-                .at("/data/id").asLong();
-        long tour = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of(
+                .at("/data/id").asText();
+        String tour = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of(
                 "dayNumber", 1, "title", "Tour", "activityType", "SIGHTSEEING", "estimatedCost", 1000000), 201)
-                .at("/data/id").asLong();
+                .at("/data/id").asText();
         call(put("/api/activities/" + tour), token, Map.of("status", "SKIPPED", "skipReason", "RAIN"), 200);
 
         JsonNode expense = call(post("/api/trips/" + tripId + "/expenses"), token, Map.of(
@@ -48,7 +48,7 @@ class BudgetApiTest extends IntegrationTest {
         assertThat(budget.at("/daily/mode").asText()).isEqualTo("PLAN");
 
         assertThat(get("/api/trips/" + tripId + "/expenses?category=FOOD", token, 200).get("data")).hasSize(1);
-        call(delete("/api/expenses/" + expense.get("id").asLong()), token, null, 200);
+        call(delete("/api/expenses/" + expense.get("id").asText()), token, null, 200);
         get("/api/trips/" + tripId + "/expenses", registerUser(), 404);
 
         JsonNode currencyChange = call(put("/api/trips/" + tripId), token, Map.of("currency", "USD"), 422);

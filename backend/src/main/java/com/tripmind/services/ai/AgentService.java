@@ -61,7 +61,7 @@ public class AgentService {
      * Kiểm tra trước khi mở luồng (ADS-30 §9.1): chuyến thuộc người hỏi, hội thoại (nếu có)
      * thuộc chuyến, trợ lý đã cấu hình, chưa vượt giới hạn tần suất tầng AI.
      */
-    public void precheck(Long userId, Long tripId, Long conversationId) {
+    public void precheck(String userId, String tripId, String conversationId) {
         tripService.getOwnedTrip(userId, tripId);
         if (conversationId != null) {
             conversationService.requireConversation(userId, tripId, conversationId);
@@ -72,7 +72,7 @@ public class AgentService {
         rateLimiter.check("ai", userId, properties.rateLimitPerHour(), Duration.ofHours(1));
     }
 
-    public void runTurn(Long userId, Long tripId, AiChatRequest request, AgentEventSink sink) {
+    public void runTurn(String userId, String tripId, AiChatRequest request, AgentEventSink sink) {
         TripEntity trip = tripService.getOwnedTrip(userId, tripId);
         ConversationEntity conversation = conversationService.openOrCreate(userId, tripId, request.getConversationId(),
                 request.getMessage());

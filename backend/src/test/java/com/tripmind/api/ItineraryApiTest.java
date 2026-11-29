@@ -33,10 +33,10 @@ class ItineraryApiTest extends IntegrationTest {
     @DisplayName("Lịch trình của người khác trả 404; sắp lại với mã trùng trả 422 thay vì 500")
     void ownershipAndReorderValidation() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
-        long a = addActivity(token, tripId, "Cau Rong").get("id").asLong();
-        long b = addActivity(token, tripId, "Cho Han").get("id").asLong();
-        long dayId = get("/api/trips/" + tripId + "/itinerary", token, 200).at("/data/days/0/id").asLong();
+        String tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
+        String a = addActivity(token, tripId, "Cau Rong").get("id").asText();
+        String b = addActivity(token, tripId, "Cho Han").get("id").asText();
+        String dayId = get("/api/trips/" + tripId + "/itinerary", token, 200).at("/data/days/0/id").asText();
 
         get("/api/trips/" + tripId + "/itinerary", registerUser(), 404);
 
@@ -46,14 +46,14 @@ class ItineraryApiTest extends IntegrationTest {
 
         JsonNode reordered = call(put("/api/itinerary-days/" + dayId + "/reorder"), token,
                 Map.of("activityIds", List.of(b, a)), 200).get("data");
-        assertThat(reordered.at("/activities/0/id").asLong()).isEqualTo(b);
+        assertThat(reordered.at("/activities/0/id").asText()).isEqualTo(b);
     }
 
     @Test
     @DisplayName("Thêm hoạt động bằng mã Google vừa tìm: địa điểm được nạp với adopted_via = ITINERARY")
     void addActivityAdoptsSearchResult() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.toString()).get("id").asText();
         String externalId = "test-" + UUID.randomUUID();
         candidateCache.putAll("GOOGLE", List.of(new GooglePlace(externalId, "Quan Be Man", "Vo Nguyen Giap, Da Nang",
                 new BigDecimal("16.061"), new BigDecimal("108.247"), "Vietnam", "VN", "Da Nang",
@@ -69,7 +69,7 @@ class ItineraryApiTest extends IntegrationTest {
                 "SELECT adopted_via FROM places WHERE external_id = ?", String.class, externalId);
         assertThat(adoptedVia).isEqualTo("ITINERARY");
 
-        JsonNode estimate = get("/api/trips/" + tripId + "/cost-estimate?placeId=" + activity.at("/place/id").asLong()
+        JsonNode estimate = get("/api/trips/" + tripId + "/cost-estimate?placeId=" + activity.at("/place/id").asText()
                 + "&activityType=FOOD", token, 200).get("data");
         assertThat(estimate.get("suggested").asLong()).isEqualTo(400_000L);
         assertThat(estimate.get("basis").asText()).contains("$$");
@@ -79,7 +79,7 @@ class ItineraryApiTest extends IntegrationTest {
     @DisplayName("Giờ kết thúc trước giờ bắt đầu bị từ chối; chi phí bỏ trống giữ là null, không thành 0")
     void timeRangeAndNullCost() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.toString()).get("id").asText();
 
         JsonNode error = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of(
                 "dayNumber", 1, "title", "Bao tang", "activityType", "SIGHTSEEING",
@@ -99,12 +99,12 @@ class ItineraryApiTest extends IntegrationTest {
         jdbc.update("INSERT INTO places (provider, external_id, name, category, latitude, longitude, price_level, adopted_via) "
                 + "VALUES ('GOOGLE', ?, ?, 'restaurant', 16.06, 108.24, 3, 'SAVED')", "seed-" + tag + "-p", "Nhà hàng cao cấp view đẹp " + tag);
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.toString()).get("id").asText();
 
         JsonNode activity = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of(
                 "dayNumber", 1, "title", "An trua quan com", "activityType", "FOOD",
                 "estimatedCost", 150000), 201).get("data");
-        long actId = activity.get("id").asLong();
+        String actId = activity.get("id").asText();
 
         // 1. Lấy 3 lựa chọn
         JsonNode alts = get("/api/activities/" + actId + "/alternatives", token, 200).get("data");
@@ -117,7 +117,7 @@ class ItineraryApiTest extends IntegrationTest {
         assertThat(alts.get(2).get("placeId").isNull()).isFalse();
 
         // 2. Chọn phương án 1 (BUDGET)
-        long budgetAltId = alts.get(0).get("id").asLong();
+        String budgetAltId = alts.get(0).get("id").asText();
         JsonNode updated = call(put("/api/activities/" + actId + "/alternatives/" + budgetAltId + "/select"), token, null, 200).get("data");
         assertThat(updated.get("title").asText()).contains("Ẩm thực bình dân");
         assertThat(updated.get("estimatedCost").asLong()).isLessThanOrEqualTo(alts.get(1).get("estimatedCost").asLong());
@@ -127,7 +127,7 @@ class ItineraryApiTest extends IntegrationTest {
         call(put("/api/activities/" + actId + "/alternatives/" + budgetAltId + "/select"), registerUser(), null, 404);
     }
 
-    private JsonNode addActivity(String token, long tripId, String title) throws Exception {
+    private JsonNode addActivity(String token, String tripId, String title) throws Exception {
         return call(post("/api/trips/" + tripId + "/itinerary/activities"), token,
                 Map.of("dayNumber", 1, "title", title, "activityType", "SIGHTSEEING"), 201).get("data");
     }

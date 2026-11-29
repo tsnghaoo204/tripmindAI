@@ -19,7 +19,7 @@ export interface PageResponse<T> {
 export type UserRole = "USER" | "ADMIN"
 
 export interface User {
-  id: number
+  id: string
   email: string
   name: string
   avatarUrl?: string | null
@@ -30,7 +30,7 @@ export interface User {
 
 /** Public author info embedded in blog posts and comments. */
 export interface BlogUser {
-  id: number
+  id: string
   name: string
   avatarUrl?: string | null
 }
@@ -71,7 +71,7 @@ export interface TravelPlan {
 }
 
 export interface Destination {
-  id: number
+  id: string
   provider?: string
   externalId?: string | null
   name: string
@@ -84,7 +84,7 @@ export interface Destination {
 }
 
 export interface TripDaySummary {
-  id: number
+  id: string
   dayNumber: number
   date: string
   note?: string | null
@@ -92,7 +92,7 @@ export interface TripDaySummary {
 }
 
 export interface Trip {
-  id: number
+  id: string
   name: string
   destination: Destination
   startDate: string
@@ -119,7 +119,7 @@ export interface DuplicateTripResponse {
   trip: Trip
   activitiesCopied: number
   checklistItemsCopied: number
-  previouslySkipped: Array<{ activityId: number; dayNumber: number; title: string; skipReason: string }>
+  previouslySkipped: Array<{ activityId: string; dayNumber: number; title: string; skipReason: string }>
 }
 
 export type ActivityType = "SIGHTSEEING" | "FOOD" | "TRANSPORT" | "ACCOMMODATION" | "REST" | "OTHER"
@@ -129,7 +129,7 @@ export type CostSource = "USER" | "PRICE_LEVEL" | "AI"
 export type SkipReason = "RAIN" | "TIRED" | "CLOSED" | "NO_TIME" | "OTHER"
 
 export interface Place {
-  id: number
+  id: string
   provider: string
   externalId: string
   name: string
@@ -151,8 +151,8 @@ export interface Place {
 }
 
 export interface ActivityAlternative {
-  id: number
-  placeId?: number | null
+  id: string
+  placeId?: string | null
   placeName?: string | null
   title: string
   tier: "BUDGET" | "BALANCED" | "PREMIUM"
@@ -166,14 +166,14 @@ export interface ActivityAlternative {
 }
 
 export interface Activity {
-  id: number
-  dayId: number
+  id: string
+  dayId: string
   dayNumber: number
   orderIndex: number
   title: string
   activityType: ActivityType
   createdBy?: ActivityCreator
-  fromProposalId?: number | null
+  fromProposalId?: string | null
   startTime?: string | null
   endTime?: string | null
   estimatedCost?: number | null
@@ -195,8 +195,8 @@ export interface Activity {
 }
 
 export interface ItineraryDay {
-  id: number
-  tripId: number
+  id: string
+  tripId: string
   dayNumber: number
   date: string
   note?: string | null
@@ -208,7 +208,7 @@ export interface ItineraryDay {
 }
 
 export interface Itinerary {
-  tripId: number
+  tripId: string
   tripName?: string
   destinationName?: string
   startDate?: string
@@ -225,9 +225,9 @@ export interface Itinerary {
 export type ProposalStatus = "PENDING" | "APPLIED" | "REJECTED" | "EXPIRED" | "REVERTED"
 
 export interface Proposal {
-  id: number
-  tripId: number
-  conversationId?: number | null
+  id: string
+  tripId: string
+  conversationId?: string | null
   kind: "ITINERARY" | "EXPENSE"
   status: ProposalStatus
   summary: string
@@ -243,15 +243,15 @@ export interface Proposal {
 }
 
 export interface ApplyProposalResponse {
-  proposalId: number
+  proposalId: string
   applied: number
-  skipped?: Array<{ op: string; activityId?: number | null; title?: string | null; reason: string }>
+  skipped?: Array<{ op: string; activityId?: string | null; title?: string | null; reason: string }>
   undoAvailableUntil?: string | null
   itinerary?: Itinerary
 }
 
 export interface UndoProposalResponse {
-  proposalId: number
+  proposalId: string
   preview: boolean
   reverted: number
   willDelete?: string[]
@@ -279,7 +279,7 @@ export interface DailyAllowance {
 }
 
 export interface BudgetSummary {
-  tripId: number
+  tripId: string
   budget?: number | null
   currency: string
   estimatedTotal: number
@@ -293,9 +293,9 @@ export interface BudgetSummary {
 }
 
 export interface Expense {
-  id: number
-  tripId: number
-  activityId?: number | null
+  id: string
+  tripId: string
+  activityId?: string | null
   activityTitle?: string | null
   category: ExpenseCategory
   amount: number
@@ -319,7 +319,7 @@ export type ChecklistCategory =
 export type ChecklistKind = "PACK" | "TODO"
 
 export interface ChecklistItem {
-  id: number
+  id: string
   kind: ChecklistKind
   title: string
   category?: ChecklistCategory | null
@@ -342,7 +342,7 @@ export interface DayWeather {
 }
 
 export interface TripWeather {
-  tripId: number
+  tripId: string
   timezone: string
   days: DayWeather[]
   reason?: string | null
@@ -354,27 +354,27 @@ export interface PlaceRating {
   place: Place
   verdict?: PlaceVerdict | null
   note?: string | null
-  tripId: number
+  tripId: string
   dayNumbers?: number[]
   updatedAt?: string | null
 }
 
 export interface SavedPlace {
-  id: number
+  id: string
   place: Place
   createdAt: string
 }
 
 export interface Conversation {
-  id: number
-  tripId: number
+  id: string
+  tripId: string
   title: string
   createdAt: string
   updatedAt: string
 }
 
 export interface ChatMessage {
-  id: number
+  id: string
   role: "SYSTEM" | "USER" | "ASSISTANT" | "TOOL"
   content: string
   attachments?: unknown
@@ -385,11 +385,11 @@ export interface ChatMessage {
 export type ToolExecutionStatus = "OK" | "ERROR" | "TIMEOUT"
 
 export interface ToolExecution {
-  id: number
-  conversationId?: number | null
-  messageId?: number | null
-  tripId?: number | null
-  userId?: number | null
+  id: string
+  conversationId?: string | null
+  messageId?: string | null
+  tripId?: string | null
+  userId?: string | null
   toolName: string
   arguments?: unknown
   result?: unknown
@@ -400,11 +400,11 @@ export interface ToolExecution {
 }
 
 export interface ExplanationResponse {
-  activityId: number
+  activityId: string
   createdBy: ActivityCreator
   known: boolean
   unknownReason?: string | null
-  proposalId?: number | null
+  proposalId?: string | null
   proposalSummary?: string | null
   proposalReason?: string | null
   changeReason?: string | null
@@ -419,7 +419,7 @@ export interface GenerateJobStatus {
   step: string
   progress: number
   result?: {
-    proposalId: number
+    proposalId: string
     activitiesCreated: number
     rejectedCount: number
     undoAvailableUntil?: string
@@ -430,8 +430,8 @@ export interface GenerateJobStatus {
 export type KnowledgeCategory = "FOOD" | "ACCOMMODATION" | "TRANSPORT" | "SIGHTSEEING" | "TIP" | "WARNING"
 
 export interface DestinationKnowledge {
-  id: number
-  destinationId?: number | null
+  id: string
+  destinationId?: string | null
   destinationName: string
   category: KnowledgeCategory
   categoryLabel?: string
@@ -448,7 +448,7 @@ export interface DestinationKnowledge {
 }
 
 export interface KnowledgeRequest {
-  destinationId?: number | null
+  destinationId?: string | null
   destinationName: string
   category: KnowledgeCategory
   title: string
@@ -462,9 +462,9 @@ export interface KnowledgeRequest {
 }
 
 export interface BlogPost {
-  id: number
+  id: string
   user: BlogUser
-  tripId?: number | null
+  tripId?: string | null
   destinationName: string
   title: string
   content: string
@@ -473,14 +473,14 @@ export interface BlogPost {
   commentCount: number
   isUpvoted: boolean
   isConvertedToKnowledge: boolean
-  convertedKnowledgeId?: number | null
+  convertedKnowledgeId?: string | null
   createdAt: string
   updatedAt: string
 }
 
 export interface BlogComment {
-  id: number
-  postId: number
+  id: string
+  postId: string
   user: BlogUser
   content: string
   upvoteCount: number
@@ -493,7 +493,7 @@ export interface BlogPostRequest {
   destinationName: string
   title: string
   content: string
-  tripId?: number | null
+  tripId?: string | null
   photoUrls?: string[]
 }
 
@@ -529,7 +529,7 @@ export interface AiUsageMetrics {
 }
 
 export interface AdminUserRow {
-  id: number
+  id: string
   email: string
   name: string
   role: UserRole
@@ -539,9 +539,9 @@ export interface AdminUserRow {
 }
 
 export interface AdminTripRow {
-  id: number
+  id: string
   name: string
-  userId: number
+  userId: string
   destinationName: string
   country?: string | null
   startDate: string
@@ -558,7 +558,7 @@ export interface TripRecapResponse {
   title: string
   destinationName: string
   content: string
-  tripId: number
+  tripId: string
   photoUrls: string[]
   totalSpent: number
   currency: string

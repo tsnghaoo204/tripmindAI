@@ -28,13 +28,13 @@ class TripExtrasApiTest extends IntegrationTest {
 
     private final LocalDate start = LocalDate.now().plusDays(7);
     private String token;
-    private long tripId;
+    private String tripId;
 
     @BeforeEach
     void setUp() throws Exception {
         llm.reset();
         token = registerUser();
-        tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
     }
 
     @Test
@@ -53,7 +53,7 @@ class TripExtrasApiTest extends IntegrationTest {
         JsonNode again = get("/api/trips/" + tripId + "/checklist/suggestions", token, 200).get("data");
         assertThat(titles(again.get("items"))).doesNotContain("Giấy tờ tùy thân");
 
-        long itemId = created.get(0).get("id").asLong();
+        String itemId = created.get(0).get("id").asText();
         assertThat(call(patch("/api/checklist-items/" + itemId), token, Map.of("done", true), 200).at("/data/done")
                 .asBoolean()).isTrue();
         call(patch("/api/checklist-items/" + itemId), registerUser(), Map.of("done", false), 404);
@@ -79,7 +79,7 @@ class TripExtrasApiTest extends IntegrationTest {
         call(put(ratingUrl), token, Map.of("verdict", "DISLIKE", "note", "Phục vụ chậm"), 200);
         assertThat(get("/api/me/place-ratings", token, 200).at("/data/0/verdict").asText()).isEqualTo("DISLIKE");
 
-        long nextTrip = createTrip(token, start.plusDays(30).toString(), start.plusDays(30).toString()).get("id").asLong();
+        String nextTrip = createTrip(token, start.plusDays(30).toString(), start.plusDays(30).toString()).get("id").asText();
         llm.thenToolCalls(Map.of("search_places", objectMapper.writeValueAsString(Map.of("query", name))))
                 .thenText("Không còn chỗ nào phù hợp.");
         chat(token, nextTrip, Map.of("message", "Gợi ý quán ăn sáng"));
@@ -95,18 +95,18 @@ class TripExtrasApiTest extends IntegrationTest {
     @Test
     @DisplayName("Xuất .ics và nhân bản chuyến: giữ hoạt động + checklist, bỏ chi tiêu, báo hoạt động từng bị bỏ")
     void exportAndDuplicate() throws Exception {
-        long act = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of("dayNumber", 1,
-                "title", "Ngắm hoàng hôn", "activityType", "SIGHTSEEING", "startTime", "17:00"), 201).at("/data/id").asLong();
+        String act = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of("dayNumber", 1,
+                "title", "Ngắm hoàng hôn", "activityType", "SIGHTSEEING", "startTime", "17:00"), 201).at("/data/id").asText();
         call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of("dayNumber", 2,
                 "title", "Tour đảo", "activityType", "SIGHTSEEING"), 201);
-        long skipped = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of("dayNumber", 2,
-                "title", "Lặn biển", "activityType", "SIGHTSEEING"), 201).at("/data/id").asLong();
+        String skipped = call(post("/api/trips/" + tripId + "/itinerary/activities"), token, Map.of("dayNumber", 2,
+                "title", "Lặn biển", "activityType", "SIGHTSEEING"), 201).at("/data/id").asText();
         call(put("/api/activities/" + skipped), token, Map.of("status", "SKIPPED", "skipReason", "RAIN"), 200);
         call(post("/api/trips/" + tripId + "/checklist"), token, List.of(Map.of("kind", "TODO", "title", "Đặt tour",
                 "dueDate", start.minusDays(2).toString())), 201);
         call(post("/api/trips/" + tripId + "/checklist"), token, List.of(Map.of("kind", "PACK", "title", "Kính lặn")), 201);
         call(patch("/api/checklist-items/" + get("/api/trips/" + tripId + "/checklist?kind=PACK", token, 200)
-                .at("/data/0/id").asLong()), token, Map.of("done", true), 200);
+                .at("/data/0/id").asText()), token, Map.of("done", true), 200);
         call(post("/api/trips/" + tripId + "/expenses"), token, Map.of("category", "FOOD", "amount", 100000,
                 "expenseDate", start.toString()), 201);
 
@@ -120,7 +120,7 @@ class TripExtrasApiTest extends IntegrationTest {
         LocalDate newStart = start.plusDays(60);
         JsonNode copy = call(post("/api/trips/" + tripId + "/duplicate"), token,
                 Map.of("startDate", newStart.toString()), 201).get("data");
-        long newTrip = copy.at("/trip/id").asLong();
+        String newTrip = copy.at("/trip/id").asText();
         assertThat(copy.get("activitiesCopied").asInt()).isEqualTo(3);
         assertThat(copy.at("/previouslySkipped/0/title").asText()).isEqualTo("Lặn biển");
         assertThat(copy.at("/trip/endDate").asText()).isEqualTo(newStart.plusDays(1).toString());

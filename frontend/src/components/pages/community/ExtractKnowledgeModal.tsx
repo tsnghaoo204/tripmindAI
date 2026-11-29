@@ -12,7 +12,7 @@ interface ExtractKnowledgeModalProps {
   post: BlogPost
   isOpen: boolean
   onClose: () => void
-  onSuccess: (convertedKnowledgeId: number) => void
+  onSuccess: (convertedKnowledgeId: string) => void
 }
 
 const CATEGORY_MAP: Record<KnowledgeCategory, { label: string; color: string }> = {
@@ -107,7 +107,7 @@ export function ExtractKnowledgeModal({ post, isOpen, onClose, onSuccess }: Extr
       }
 
       const saved = await blogApi.convertToKnowledge(post.id, request)
-      toast.success("Đã thêm thành công vào Dataset Tri Thức AI!")
+      toast.success("Đã lưu vào cẩm nang điểm đến!")
       onSuccess(saved.id)
       onClose()
     } catch (err) {

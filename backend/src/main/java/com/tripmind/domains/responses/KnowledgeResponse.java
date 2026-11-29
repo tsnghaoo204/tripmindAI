@@ -17,8 +17,8 @@ import java.util.List;
 @AllArgsConstructor
 public class KnowledgeResponse {
 
-    private Long id;
-    private Long destinationId;
+    private String id;
+    private String destinationId;
     private String destinationName;
     private KnowledgeCategory category;
     private String categoryLabel;

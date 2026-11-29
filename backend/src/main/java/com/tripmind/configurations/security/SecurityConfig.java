@@ -68,7 +68,7 @@ public class SecurityConfig {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding("UTF-8");
-            ApiResponse<Void> apiResponse = ApiResponse.fail("UNAUTHORIZED", "Authentication required", null);
+            ApiResponse<Void> apiResponse = ApiResponse.fail("UNAUTHORIZED", "Vui lòng đăng nhập để tiếp tục", null);
             objectMapper.writeValue(response.getOutputStream(), apiResponse);
         };
     }
@@ -79,7 +79,7 @@ public class SecurityConfig {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding("UTF-8");
-            ApiResponse<Void> apiResponse = ApiResponse.fail("FORBIDDEN", "Access denied", null);
+            ApiResponse<Void> apiResponse = ApiResponse.fail("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này", null);
             objectMapper.writeValue(response.getOutputStream(), apiResponse);
         };
     }
@@ -118,6 +118,9 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         // Places/destinations gọi Google có tính phí nên phải đăng nhập; blog chỉ đọc là công khai
                         .requestMatchers(HttpMethod.GET, "/api/blog/**").permitAll()
+                        // Xem và tải tệp/ảnh MinIO công khai cho giao diện hiển thị thẻ <img>
+                        .requestMatchers(HttpMethod.GET, "/api/files/**").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/api/files/**").permitAll()
                         // Admin endpoints
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         // All other API endpoints require authentication

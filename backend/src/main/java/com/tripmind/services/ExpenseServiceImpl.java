@@ -33,7 +33,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     @Transactional
-    public ExpenseResponse create(Long userId, Long tripId, ExpenseRequest request) {
+    public ExpenseResponse create(String userId, String tripId, ExpenseRequest request) {
         TripEntity trip = tripService.getOwnedTrip(userId, tripId);
         ExpenseEntity expense = ExpenseEntity.builder()
                 .trip(trip)
@@ -47,7 +47,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ExpenseResponse> list(Long userId, Long tripId, ExpenseCategory category, LocalDate from, LocalDate to) {
+    public List<ExpenseResponse> list(String userId, String tripId, ExpenseCategory category, LocalDate from, LocalDate to) {
         tripService.getOwnedTrip(userId, tripId);
         Specification<ExpenseEntity> spec = (root, query, cb) -> cb.equal(root.get("trip").get("id"), tripId);
         if (category != null) {
@@ -66,7 +66,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     @Transactional
-    public ExpenseResponse update(Long userId, Long expenseId, ExpenseRequest request) {
+    public ExpenseResponse update(String userId, String expenseId, ExpenseRequest request) {
         ExpenseEntity expense = owned(userId, expenseId);
         apply(expense, expense.getTrip(), userId, request);
         return toResponse(expenseRepository.save(expense));
@@ -74,12 +74,12 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     @Transactional
-    public void delete(Long userId, Long expenseId) {
+    public void delete(String userId, String expenseId) {
         expenseRepository.delete(owned(userId, expenseId));
         log.info("Deleted expense ID={} for user ID={}", expenseId, userId);
     }
 
-    private void apply(ExpenseEntity expense, TripEntity trip, Long userId, ExpenseRequest request) {
+    private void apply(ExpenseEntity expense, TripEntity trip, String userId, ExpenseRequest request) {
         String currency = request.getCurrency() == null ? trip.getCurrency() : request.getCurrency();
         if (!currency.equals(trip.getCurrency())) {
             throw new AppException(ErrorCode.CURRENCY_MISMATCH,
@@ -102,7 +102,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expense.setActivity(activity);
     }
 
-    private ExpenseEntity owned(Long userId, Long expenseId) {
+    private ExpenseEntity owned(String userId, String expenseId) {
         return expenseRepository.findByIdAndUserId(expenseId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Expense not found or access denied: " + expenseId));
     }

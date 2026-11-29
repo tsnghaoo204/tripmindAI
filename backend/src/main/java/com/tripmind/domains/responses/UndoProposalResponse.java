@@ -19,7 +19,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class UndoProposalResponse {
 
-    private Long proposalId;
+    private String proposalId;
     private boolean preview;
     private int reverted;
     /** Hoạt động AI thêm vào sẽ bị xoá. */

@@ -45,7 +45,7 @@ public class ConversationService {
     private final AiProperties properties;
 
     @Transactional
-    public ConversationEntity openOrCreate(Long userId, Long tripId, Long conversationId, String firstMessage) {
+    public ConversationEntity openOrCreate(String userId, String tripId, String conversationId, String firstMessage) {
         if (conversationId != null) {
             return requireConversation(userId, tripId, conversationId);
         }
@@ -59,14 +59,14 @@ public class ConversationService {
 
     /** Hội thoại phải thuộc đúng người và đúng chuyến trong đường dẫn, ngược lại {@code 404}. */
     @Transactional(readOnly = true)
-    public ConversationEntity requireConversation(Long userId, Long tripId, Long conversationId) {
+    public ConversationEntity requireConversation(String userId, String tripId, String conversationId) {
         return conversationRepository.findByIdAndUserId(conversationId, userId)
                 .filter(c -> tripId == null || c.getTripId().equals(tripId))
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Conversation not found: " + conversationId));
     }
 
     @Transactional
-    public MessageEntity saveUserMessage(Long conversationId, String content) {
+    public MessageEntity saveUserMessage(String conversationId, String content) {
         return messageRepository.save(MessageEntity.builder()
                 .conversationId(conversationId)
                 .role(MessageRole.USER)
@@ -75,8 +75,8 @@ public class ConversationService {
     }
 
     @Transactional
-    public MessageEntity saveAssistantMessage(Long conversationId, String content, JsonNode usage, JsonNode attachments,
-                                              List<Long> executionIds) {
+    public MessageEntity saveAssistantMessage(String conversationId, String content, JsonNode usage, JsonNode attachments,
+                                              List<String> executionIds) {
         MessageEntity saved = messageRepository.save(MessageEntity.builder()
                 .conversationId(conversationId)
                 .role(MessageRole.ASSISTANT)
@@ -96,7 +96,7 @@ public class ConversationService {
 
     /** {@code historyMessages} tin gần nhất trước tin {@code beforeMessageId}, cũ trước, bắt đầu bằng câu hỏi. */
     @Transactional(readOnly = true)
-    public List<Message> history(Long conversationId, Long beforeMessageId) {
+    public List<Message> history(String conversationId, String beforeMessageId) {
         if (properties.historyMessages() == 0) {
             return List.of();
         }
@@ -116,7 +116,7 @@ public class ConversationService {
     }
 
     @Transactional(readOnly = true)
-    public List<ConversationResponse> list(Long userId, Long tripId) {
+    public List<ConversationResponse> list(String userId, String tripId) {
         tripService.getOwnedTrip(userId, tripId);
         return conversationRepository.findByTripIdAndUserIdOrderByUpdatedAtDesc(tripId, userId).stream()
                 .map(c -> ConversationResponse.builder()
@@ -130,7 +130,7 @@ public class ConversationService {
     }
 
     @Transactional(readOnly = true)
-    public List<MessageResponse> messages(Long userId, Long conversationId) {
+    public List<MessageResponse> messages(String userId, String conversationId) {
         requireConversation(userId, null, conversationId);
         return messageRepository.findByConversationIdOrderByCreatedAtAscIdAsc(conversationId).stream()
                 .filter(m -> m.getRole() == MessageRole.USER || m.getRole() == MessageRole.ASSISTANT)
@@ -147,7 +147,7 @@ public class ConversationService {
 
     /** Nhật ký chạy công cụ của một chuyến, mới trước. */
     @Transactional(readOnly = true)
-    public List<ToolExecutionResponse> activity(Long userId, Long tripId, int limit) {
+    public List<ToolExecutionResponse> activity(String userId, String tripId, int limit) {
         tripService.getOwnedTrip(userId, tripId);
         return executionRepository.findByTripIdAndUserIdOrderByIdDesc(tripId, userId, PageRequest.of(0, limit)).stream()
                 .map(e -> ToolExecutionResponse.fromEntity(e, true))

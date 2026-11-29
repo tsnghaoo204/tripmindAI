@@ -195,14 +195,14 @@ def para(doc_or_cell, text="", style=None, align=None, indent=True, size=None, b
     return p
 
 
-def cell_text(cell, text, bold=False, align=None, size=11, italic=False):
+def cell_text(cell, text, bold=False, align=None, size=14, italic=False):
     cell.text = ""
     lines = text.split("<br>")
     for k, line in enumerate(lines):
         p = cell.paragraphs[0] if k == 0 else cell.add_paragraph()
         p.paragraph_format.first_line_indent = Cm(0)
-        p.paragraph_format.space_after = Pt(0)
-        p.paragraph_format.line_spacing = 1.05
+        p.paragraph_format.space_after = Pt(1)
+        p.paragraph_format.line_spacing = 1.15
         p.alignment = align if align is not None else WD_ALIGN_PARAGRAPH.LEFT
         add_inline(p, line, size=size, bold=bold, italic=italic)
 
@@ -434,23 +434,39 @@ def find_image(fid):
     return None
 
 
+def find_images(fid):
+    parts = []
+    idx = 1
+    while True:
+        p = EXPORT / f"{fid}-p{idx}.png"
+        if not p.exists():
+            break
+        parts.append(p)
+        idx += 1
+    if parts:
+        return parts
+    single = find_image(fid)
+    return [single] if single else []
+
+
 def add_figure(doc, fid, caption):
     num = state["figs"][fid]
-    img = find_image(fid)
-    if img:
-        with Image.open(img) as im:
-            w, h = im.size
-        width = TEXT_W_CM
-        if width * h / w > MAX_IMG_H_CM:
-            width = MAX_IMG_H_CM * w / h
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.first_line_indent = Cm(0)
-        p.paragraph_format.keep_with_next = True
-        p.paragraph_format.line_spacing = 1.0
-        p.paragraph_format.space_before = Pt(2)
-        p.paragraph_format.space_after = Pt(2)
-        p.add_run().add_picture(str(img), width=Cm(width))
+    imgs = find_images(fid)
+    if imgs:
+        for idx, img in enumerate(imgs):
+            with Image.open(img) as im:
+                w, h = im.size
+            width = TEXT_W_CM
+            if width * h / w > MAX_IMG_H_CM:
+                width = MAX_IMG_H_CM * w / h
+            p = doc.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.keep_with_next = (idx == len(imgs) - 1)
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = Pt(2)
+            p.paragraph_format.space_after = Pt(2)
+            p.add_run().add_picture(str(img), width=Cm(width))
     else:
         t = doc.add_table(rows=1, cols=1)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -486,7 +502,7 @@ def add_md_table(doc, key, caption, rows, widths=None):
         for j in range(len(header)):
             txt = r[j] if j < len(r) else ""
             al = WD_ALIGN_PARAGRAPH.CENTER if i == 0 or (j == 0 and len(txt) <= 4) else None
-            cell_text(t.rows[i].cells[j], txt, bold=(i == 0), align=al, size=11)
+            cell_text(t.rows[i].cells[j], txt, bold=(i == 0), align=al, size=14)
             if i == 0:
                 set_cell_shading(t.rows[0].cells[j], "D9E1F2")
     set_repeat_header(t.rows[0])
@@ -510,39 +526,40 @@ def add_usecase(doc, key, caption, spec):
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(t)
     r0 = t.rows[0].cells
-    cell_text(r0[0], "Tên use case", bold=True, size=11)
-    cell_text(r0[1], spec.get("name", ""), size=11)
-    cell_text(r0[2], "Mã Use Case", bold=True, size=11)
-    cell_text(r0[3], spec.get("code", ""), size=11)
+    cell_text(r0[0], "Tên use case", bold=True, size=14)
+    cell_text(r0[1], spec.get("name", ""), size=14)
+    cell_text(r0[2], "Mã Use Case", bold=True, size=14)
+    cell_text(r0[3], spec.get("code", ""), size=14)
     for i, (label, k) in enumerate(order, start=1):
         row = t.rows[i]
-        cell_text(row.cells[0], label, bold=True, size=11)
+        cell_text(row.cells[0], label, bold=True, size=14)
         c = merge_row(row, 1, 3)
         if k in ("main", "alt"):
             c.text = ""
             flows = spec.get(k, [])
             nt = c.add_table(rows=1, cols=3)
             set_table_borders(nt)
-            cell_text(nt.rows[0].cells[0], "#", bold=True, size=10.5)
-            cell_text(nt.rows[0].cells[1], "Thực hiện bởi", bold=True, size=10.5)
-            cell_text(nt.rows[0].cells[2], "Hành động", bold=True, size=10.5)
+            cell_text(nt.rows[0].cells[0], "#", bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, size=14)
+            cell_text(nt.rows[0].cells[1], "Thực hiện bởi", bold=True, size=14)
+            cell_text(nt.rows[0].cells[2], "Hành động", bold=True, size=14)
             for item in flows:
                 nr = nt.add_row()
                 if isinstance(item, str):
                     m = nr.cells[0].merge(nr.cells[2])
-                    cell_text(m, item, align=WD_ALIGN_PARAGRAPH.CENTER, size=10.5)
+                    cell_text(m, item, align=WD_ALIGN_PARAGRAPH.CENTER, size=14)
                     set_cell_shading(m, "BDD7EE")
                 else:
                     for j in range(3):
-                        cell_text(nr.cells[j], item[j], size=10.5)
-            set_col_widths(nt, [1.1, 2.6, 8.8])
+                        al = WD_ALIGN_PARAGRAPH.CENTER if j == 0 else None
+                        cell_text(nr.cells[j], item[j], align=al, size=14)
+            set_col_widths(nt, [1.2, 2.8, 8.3])
             # bỏ đoạn trống đầu ô do python-docx tạo
             first = c.paragraphs[0]
             if not first.text:
                 first._p.getparent().remove(first._p)
         else:
-            cell_text(c, spec.get(k, ""), size=11)
-    set_col_widths(t, [3.0, 5.5, 3.5, 4.0])
+            cell_text(c, spec.get(k, ""), size=14)
+    set_col_widths(t, [3.2, 5.3, 3.5, 4.0])
 
 
 def add_testcase(doc, key, caption, spec):
@@ -553,14 +570,15 @@ def add_testcase(doc, key, caption, spec):
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     set_table_borders(t)
     for i, (k, v) in enumerate([("ID", spec["id"]), ("Mô tả", spec["desc"]), ("Nhánh", spec["branch"])]):
-        cell_text(t.rows[i].cells[0], k, size=11)
-        cell_text(merge_row(t.rows[i], 1, 4), v, size=11)
+        cell_text(t.rows[i].cells[0], k, bold=True, size=14)
+        cell_text(merge_row(t.rows[i], 1, 4), v, size=14)
     for j, h in enumerate(["STT", "Kịch bản", "Dữ liệu vào", "Đầu ra kỳ vọng", "Đầu ra thực tế"]):
-        cell_text(t.rows[3].cells[j], h, bold=True, size=11)
+        cell_text(t.rows[3].cells[j], h, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, size=14)
     for i, r in enumerate(rows):
         for j in range(5):
-            cell_text(t.rows[4 + i].cells[j], r[j] if j < len(r) else "", size=11)
-    set_col_widths(t, [1.7, 3.0, 3.5, 4.3, 3.5])
+            al = WD_ALIGN_PARAGRAPH.CENTER if j == 0 else None
+            cell_text(t.rows[4 + i].cells[j], r[j] if j < len(r) else "", align=al, size=14)
+    set_col_widths(t, [1.5, 3.0, 3.6, 4.4, 3.5])
 
 
 # ------------------------------------------------------------------ parser
@@ -695,7 +713,7 @@ def render(doc, text):
             i += 1
         text = " ".join(buf)
         if text.startswith("**[") and "]" in text[:8]:
-            para(doc, text, indent=False, space_after=3)
+            para(doc, text, align=WD_ALIGN_PARAGRAPH.LEFT, indent=False, space_after=3)
         else:
             para(doc, text)
 

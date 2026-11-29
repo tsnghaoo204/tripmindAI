@@ -39,7 +39,7 @@ public class TripDuplicationService {
     private final com.tripmind.repositories.UserRepository userRepository;
 
     @Transactional
-    public DuplicateTripResponse duplicate(Long userId, Long tripId, DuplicateTripRequest request) {
+    public DuplicateTripResponse duplicate(String userId, String tripId, DuplicateTripRequest request) {
         TripEntity source;
         var owned = tripRepository.findByIdAndUserId(tripId, userId);
         if (owned.isPresent()) {
@@ -135,7 +135,7 @@ public class TripDuplicationService {
         // Gán mã mới cho các hoạt động từng bị bỏ, để giao diện trỏ thẳng tới chúng.
         List<DuplicateTripResponse.SkippedActivity> skippedWithIds = new ArrayList<>();
         for (DuplicateTripResponse.SkippedActivity s : skipped) {
-            Long id = copy.getDays().stream()
+            String id = copy.getDays().stream()
                     .filter(d -> d.getDayNumber() == s.dayNumber())
                     .flatMap(d -> d.getActivities().stream())
                     .filter(a -> a.getTitle().equals(s.title()))

@@ -1,5 +1,6 @@
 package com.tripmind.entities;
 
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.ChecklistCategory;
 import com.tripmind.enums.ChecklistKind;
 import com.tripmind.enums.ChecklistSource;
@@ -21,8 +22,9 @@ import java.time.LocalDate;
 public class ChecklistItemEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "CHK", sequence = "seq_trip_checklist_items")
+    @Column(length = 20)
+    private String id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trip_id", nullable = false)

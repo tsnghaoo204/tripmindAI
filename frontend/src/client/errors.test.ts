@@ -17,6 +17,19 @@ describe("apiErrorFromBody", () => {
   it("falls back to a status message when the body is empty", () => {
     expect(apiErrorFromBody(undefined, 500).message).toBe("Lỗi máy chủ (500)")
   })
+
+  it("extracts the first field validation error when message is generic", () => {
+    const err = apiErrorFromBody(
+      {
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "Dữ liệu đầu vào không hợp lệ",
+        details: { email: "Email không đúng định dạng" },
+      },
+      400,
+    )
+    expect(err.message).toBe("Email không đúng định dạng")
+  })
 })
 
 describe("skipReasonLabel", () => {

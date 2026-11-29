@@ -1,6 +1,7 @@
 package com.tripmind.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.tripmind.entities.id.PrefixedId;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -18,8 +19,9 @@ import java.time.Instant;
 public class ActivityAlternativeEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "ALT", sequence = "seq_activity_alternatives")
+    @Column(length = 20)
+    private String id;
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)

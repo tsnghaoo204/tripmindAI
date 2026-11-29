@@ -29,7 +29,7 @@ public class UserController {
     @GetMapping("/profile")
     @Operation(summary = "Get user profile")
     public ResponseEntity<ApiResponse<UserResponse>> getProfile() {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+        String currentUserId = SecurityUtils.getCurrentUserId();
         UserResponse response = userService.getProfile(currentUserId);
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
@@ -38,7 +38,7 @@ public class UserController {
     @Operation(summary = "Update user profile")
     public ResponseEntity<ApiResponse<UserResponse>> updateProfile(
             @Valid @RequestBody UpdateProfileRequest request) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+        String currentUserId = SecurityUtils.getCurrentUserId();
         UserResponse response = userService.updateProfile(currentUserId, request);
         return ResponseEntity.ok(ApiResponse.ok("Profile updated successfully", response));
     }
@@ -47,7 +47,7 @@ public class UserController {
     @Operation(summary = "Change account password; every previously issued token is revoked and a new one is returned")
     public ResponseEntity<ApiResponse<AuthResponse>> changePassword(
             @Valid @RequestBody ChangePasswordRequest request) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+        String currentUserId = SecurityUtils.getCurrentUserId();
         userService.changePassword(currentUserId, request);
         return ResponseEntity.ok(ApiResponse.ok("Password changed successfully", authService.issueToken(currentUserId)));
     }

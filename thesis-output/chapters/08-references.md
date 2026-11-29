@@ -4,30 +4,26 @@
 
 **[2]** Fowler M. (2003), *UML Distilled: A Brief Guide to the Standard Object Modeling Language*, 3rd Edition, Addison-Wesley.
 
-**[3]** Yao S., Zhao J., Yu D., Du N., Shafran I., Narasimhan K., Cao Y. (2023), *ReAct: Synergizing Reasoning and Acting in Language Models*, International Conference on Learning Representations (ICLR).
+**[3]** Jones M., Bradley J., Sakimura N. (2015), *JSON Web Token (JWT)*, RFC 7519, Internet Engineering Task Force.
 
-**[4]** Schick T., Dwivedi-Yu J., Dessì R., Raileanu R., Lomeli M., Zettlemoyer L., Cancedda N., Scialom T. (2023), *Toolformer: Language Models Can Teach Themselves to Use Tools*, NeurIPS.
+**[4]** Desruisseaux B. (2009), *Internet Calendaring and Scheduling Core Object Specification (iCalendar)*, RFC 5545, Internet Engineering Task Force.
 
-**[5]** Jones M., Bradley J., Sakimura N. (2015), *JSON Web Token (JWT)*, RFC 7519, Internet Engineering Task Force.
+**[5]** Spring Team, *Spring Boot Reference Documentation*, https://docs.spring.io/spring-boot/.
 
-**[6]** Desruisseaux B. (2009), *Internet Calendaring and Scheduling Core Object Specification (iCalendar)*, RFC 5545, Internet Engineering Task Force.
+**[6]** Spring Team, *Spring Security Reference*, https://docs.spring.io/spring-security/reference/.
 
-**[7]** Spring Team, *Spring Boot Reference Documentation*, https://docs.spring.io/spring-boot/.
+**[7]** Spring Team, *Spring AI Reference*, https://docs.spring.io/spring-ai/reference/.
 
-**[8]** Spring Team, *Spring Security Reference*, https://docs.spring.io/spring-security/reference/.
+**[8]** PostgreSQL Global Development Group, *PostgreSQL 16 Documentation*, https://www.postgresql.org/docs/16/.
 
-**[9]** Spring Team, *Spring AI Reference*, https://docs.spring.io/spring-ai/reference/.
+**[9]** Redis Ltd., *Redis Documentation*, https://redis.io/docs/.
 
-**[10]** PostgreSQL Global Development Group, *PostgreSQL 16 Documentation*, https://www.postgresql.org/docs/16/.
+**[10]** Meta Open Source, *React Documentation*, https://react.dev.
 
-**[11]** Redis Ltd., *Redis Documentation*, https://redis.io/docs/.
+**[11]** TanStack, *TanStack Query and TanStack Router Documentation*, https://tanstack.com.
 
-**[12]** Meta Open Source, *React Documentation*, https://react.dev.
+**[12]** Google, *Places API Documentation*, https://developers.google.com/maps/documentation/places.
 
-**[13]** TanStack, *TanStack Query and TanStack Router Documentation*, https://tanstack.com.
+**[13]** Open-Meteo, *Weather Forecast API Documentation*, https://open-meteo.com.
 
-**[14]** Google, *Places API Documentation*, https://developers.google.com/maps/documentation/places.
-
-**[15]** Open-Meteo, *Weather Forecast API Documentation*, https://open-meteo.com.
-
-**[16]** Testcontainers, *Testcontainers for Java Documentation*, https://java.testcontainers.org.
+**[14]** Testcontainers, *Testcontainers for Java Documentation*, https://java.testcontainers.org.

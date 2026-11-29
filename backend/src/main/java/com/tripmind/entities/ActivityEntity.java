@@ -1,5 +1,6 @@
 package com.tripmind.entities;
 
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.ActivityCreator;
 import com.tripmind.enums.ActivityStatus;
 import com.tripmind.enums.ActivityType;
@@ -23,8 +24,9 @@ import java.time.LocalTime;
 public class ActivityEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "ACT", sequence = "seq_activities")
+    @Column(length = 20)
+    private String id;
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
@@ -85,8 +87,8 @@ public class ActivityEntity {
     @Column(name = "skip_reason", length = 12)
     private SkipReason skipReason;
 
-    @Column(name = "from_proposal_id")
-    private Long fromProposalId;
+    @Column(name = "from_proposal_id", length = 20)
+    private String fromProposalId;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

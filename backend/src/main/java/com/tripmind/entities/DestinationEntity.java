@@ -1,6 +1,7 @@
 package com.tripmind.entities;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.tripmind.entities.id.PrefixedId;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -21,8 +22,9 @@ import java.time.Instant;
 public class DestinationEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "DEST", sequence = "seq_destinations")
+    @Column(length = 20)
+    private String id;
 
     /**
      * Nguồn của bản ghi: MANUAL (gieo sẵn hoặc người dùng tự nhập), GOOGLE, MAPBOX.

@@ -11,7 +11,7 @@ import { toast } from "sonner"
 import { formatTimeAgo, updateCachedPosts } from "./blog-cache"
 
 interface PostCommentsProps {
-  postId: number
+  postId: string
   canInteract: boolean
 }
 
@@ -42,7 +42,7 @@ export function PostComments({ postId, canInteract }: PostCommentsProps) {
   })
 
   const upvoteMutation = useMutation({
-    mutationFn: (commentId: number) => blogApi.toggleCommentUpvote(commentId),
+    mutationFn: (commentId: string) => blogApi.toggleCommentUpvote(commentId),
     onSuccess: (updated) =>
       queryClient.setQueryData<BlogComment[]>(key, (prev) =>
         prev?.map((c) =>

@@ -1,5 +1,6 @@
 package com.tripmind.entities;
 
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.ExpenseCategory;
 import com.tripmind.enums.ExpenseSource;
 import jakarta.persistence.*;
@@ -10,8 +11,6 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 /** Một khoản chi thực tế. Tách rời khỏi chi phí ước tính của hoạt động (BR-402). */
 @Entity
@@ -24,8 +23,9 @@ import java.util.List;
 public class ExpenseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "EXP", sequence = "seq_expenses")
+    @Column(length = 20)
+    private String id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trip_id", nullable = false)
@@ -52,15 +52,6 @@ public class ExpenseEntity {
 
     @Column(name = "expense_date", nullable = false)
     private LocalDate expenseDate;
-
-    /** Người trả trong {@code trip_participants}; NULL khi chưa dùng tính năng chia tiền. */
-    @Column(name = "paid_by")
-    private Long paidBy;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "share_with", nullable = false, columnDefinition = "jsonb")
-    @Builder.Default
-    private List<Long> shareWith = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 8)

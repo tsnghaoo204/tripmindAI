@@ -1,0 +1,121 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 120
+
+skinparam sequence {
+  ParticipantBackgroundColor #E1F5FE
+  ParticipantBorderColor #0288D1
+  ActorBackgroundColor #E1F5FE
+  ActorBorderColor #0288D1
+  LifeLineBorderColor #0288D1
+  LifeLineBackgroundColor #E1F5FE
+  ArrowColor #000000
+}
+
+actor ":NguoiDung" as User
+boundary ":NganSachHanhLyUI" as UI
+control ":BudgetChecklistController" as Ctrl
+entity ":IHeCSDL" as DB
+entity ":TRIPS" as TripTable
+entity ":ACTIVITIES" as ActTable
+entity ":EXPENSES" as ExpTable
+entity ":TRIP_CHECKLIST_ITEMS" as CheckTable
+
+note left of User
+  Theo dõi ngân sách
+  & Ghi khoản chi
+end note
+User -> UI : 1: Mở thẻ Ngân sách & Chi tiêu
+activate UI
+UI -> Ctrl : 2: getBudgetSummary()
+activate Ctrl
+Ctrl -> DB : 3: docDuLieuNganSachChuyenDi()
+activate DB
+DB -> TripTable : 4: layNganSachChuyenDi()
+activate TripTable
+TripTable --> DB : 5: traVeNganSach
+deactivate TripTable
+DB -> ActTable : 6: tinhTongChiPhiUocTinh()
+activate ActTable
+ActTable --> DB : 7: traVeChiPhiUocTinh
+deactivate ActTable
+DB -> ExpTable : 8: layDanhSachKhoanChi()
+activate ExpTable
+ExpTable --> DB : 9: traVeKhoanChi
+deactivate ExpTable
+DB --> Ctrl : 10: traVeKetQua
+deactivate DB
+Ctrl -> Ctrl : 11: tinhCanhBao90PhanTram()
+Ctrl --> UI : 12: traVeTongHopNganSach()
+deactivate Ctrl
+UI --> User : 13: Hiển thị biểu đồ ngân sách và cảnh báo nếu vượt ngưỡng
+deactivate UI
+
+User -> UI : 14: Nhập số tiền, danh mục và nhấn "Thêm khoản chi"
+activate UI
+UI -> Ctrl : 15: addExpense()
+activate Ctrl
+Ctrl -> Ctrl : 16: kiemTraSoTienVaTienTe()
+alt dữ liệu hợp lệ
+  Ctrl -> DB : 17: taoBanGhiKhoanChi()
+  activate DB
+  DB -> ExpTable : 18: luuKhoanChi()
+  activate ExpTable
+  ExpTable --> DB : 19: traVeKhoanChiMoi
+  deactivate ExpTable
+  DB --> Ctrl : 20: traVeKetQua
+  deactivate DB
+  Ctrl --> UI : 21: thongBaoThemThanhCong()
+  UI --> User : 22: Cập nhật danh sách chi tiêu và số dư
+else số tiền âm hoặc sai tiền tệ
+  Ctrl --> UI : 23: thongBaoLoiDuLieu()
+  UI --> User : 24: Hiển thị thông báo lỗi nhập liệu
+end
+deactivate Ctrl
+deactivate UI
+
+note left of User
+  Gợi ý thông minh &
+  Cập nhật hành lý
+end note
+User -> UI : 25: Mở thẻ Danh sách chuẩn bị và nhấn "Gợi ý thông minh"
+activate UI
+UI -> Ctrl : 26: suggestChecklist()
+activate Ctrl
+Ctrl -> DB : 27: docThongTinChuyenDiVaHoatDong()
+activate DB
+DB -> TripTable : 28: layDoanDiVaThoiGian()
+activate TripTable
+TripTable --> DB : 29: traVeThongTinChuyenDi
+deactivate TripTable
+DB -> ActTable : 30: layLoaiHoatDong()
+activate ActTable
+ActTable --> DB : 31: traVeDanhSachLoaiHoatDong
+deactivate ActTable
+DB --> Ctrl : 32: traVeKetQua
+deactivate DB
+Ctrl -> Ctrl : 33: layThoiTietVaApDungBoQuyTac()
+Ctrl --> UI : 34: traVeDanhSachGoiY()
+deactivate Ctrl
+UI --> User : 35: Hiển thị hộp thoại các mục gợi ý kèm lý do
+deactivate UI
+
+User -> UI : 36: Chọn các mục mong muốn hoặc đánh dấu hoàn thành
+activate UI
+UI -> Ctrl : 37: saveOrToggleChecklist()
+activate Ctrl
+Ctrl -> DB : 38: capNhatDanhSachChuanBi()
+activate DB
+DB -> CheckTable : 39: luuHoacCapNhatMucChuanBi()
+activate CheckTable
+CheckTable --> DB : 40: traVeDanhSachMoi
+deactivate CheckTable
+DB --> Ctrl : 41: traVeKetQua
+deactivate DB
+Ctrl --> UI : 42: thongBaoCapNhatThanhCong()
+deactivate Ctrl
+UI --> User : 43: Cập nhật tiến độ chuẩn bị hành lý
+deactivate UI
+@enduml

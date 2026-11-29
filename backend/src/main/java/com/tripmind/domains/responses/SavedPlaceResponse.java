@@ -13,7 +13,7 @@ import java.time.Instant;
 @AllArgsConstructor
 public class SavedPlaceResponse {
 
-    private Long id;
+    private String id;
     private PlaceResponse place;
     private Instant createdAt;
 }

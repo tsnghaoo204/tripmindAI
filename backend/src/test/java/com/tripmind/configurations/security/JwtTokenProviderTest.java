@@ -25,7 +25,7 @@ class JwtTokenProviderTest {
     @Test
     void testGenerateAndValidateToken() {
         UserEntity user = UserEntity.builder()
-                .id(100L)
+                .id("USER0000100")
                 .email("test@tripmind.ai")
                 .name("Tester")
                 .role(UserRole.USER)
@@ -39,8 +39,8 @@ class JwtTokenProviderTest {
         assertNotNull(token);
         assertTrue(jwtTokenProvider.validateToken(token));
 
-        Long userId = jwtTokenProvider.getUserIdFromToken(token);
-        assertEquals(100L, userId);
+        String userId = jwtTokenProvider.getUserIdFromToken(token);
+        assertEquals("USER0000100", userId);
 
         Claims claims = jwtTokenProvider.getClaims(token);
         assertEquals("test@tripmind.ai", claims.get("email"));

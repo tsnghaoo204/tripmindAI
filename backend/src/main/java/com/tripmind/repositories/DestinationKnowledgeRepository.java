@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface DestinationKnowledgeRepository extends JpaRepository<DestinationKnowledgeEntity, Long> {
+public interface DestinationKnowledgeRepository extends JpaRepository<DestinationKnowledgeEntity, String> {
 
     /**
      * Tri thức đang kích hoạt của một điểm đến: theo {@code destination_id}; dòng chưa gắn điểm đến
@@ -21,7 +21,7 @@ public interface DestinationKnowledgeRepository extends JpaRepository<Destinatio
            "  AND (k.destination.id = :destinationId " +
            "       OR (k.destination IS NULL AND LOWER(k.destinationName) = LOWER(:destinationName))) " +
            "ORDER BY k.priority DESC, k.createdAt DESC")
-    List<DestinationKnowledgeEntity> findActiveForDestination(@Param("destinationId") Long destinationId,
+    List<DestinationKnowledgeEntity> findActiveForDestination(@Param("destinationId") String destinationId,
                                                               @Param("destinationName") String destinationName,
                                                               Pageable pageable);
 
@@ -41,7 +41,7 @@ public interface DestinationKnowledgeRepository extends JpaRepository<Destinatio
            "       OR LOWER(k.content) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
            "       OR (k.placeName IS NOT NULL AND LOWER(k.placeName) LIKE LOWER(CONCAT('%', :keyword, '%')))) " +
            "ORDER BY k.priority DESC, k.createdAt DESC")
-    List<DestinationKnowledgeEntity> searchActiveKnowledge(@Param("destinationId") Long destinationId,
+    List<DestinationKnowledgeEntity> searchActiveKnowledge(@Param("destinationId") String destinationId,
                                                            @Param("destinationName") String destinationName,
                                                            @Param("keyword") String keyword,
                                                            Pageable pageable);

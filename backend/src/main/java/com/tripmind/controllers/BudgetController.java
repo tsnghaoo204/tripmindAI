@@ -32,14 +32,14 @@ public class BudgetController {
 
     @GetMapping("/api/trips/{tripId}/budget")
     @Operation(summary = "Budget summary: estimated vs actual, warning level, today's allowance")
-    public ResponseEntity<ApiResponse<BudgetSummaryResponse>> getBudget(@PathVariable Long tripId) {
+    public ResponseEntity<ApiResponse<BudgetSummaryResponse>> getBudget(@PathVariable String tripId) {
         return ResponseEntity.ok(ApiResponse.ok(budgetService.getTripBudgetSummary(SecurityUtils.getCurrentUserId(), tripId)));
     }
 
     @GetMapping("/api/trips/{tripId}/expenses")
     @Operation(summary = "List actual expenses of a trip, newest first")
     public ResponseEntity<ApiResponse<List<ExpenseResponse>>> listExpenses(
-            @PathVariable Long tripId,
+            @PathVariable String tripId,
             @RequestParam(required = false) ExpenseCategory category,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
@@ -50,7 +50,7 @@ public class BudgetController {
     @PostMapping("/api/trips/{tripId}/expenses")
     @Operation(summary = "Record an actual expense (must use the trip currency)")
     public ResponseEntity<ApiResponse<ExpenseResponse>> createExpense(
-            @PathVariable Long tripId, @Valid @RequestBody ExpenseRequest request) {
+            @PathVariable String tripId, @Valid @RequestBody ExpenseRequest request) {
         ExpenseResponse response = expenseService.create(SecurityUtils.getCurrentUserId(), tripId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Expense recorded", response));
     }
@@ -58,14 +58,14 @@ public class BudgetController {
     @PutMapping("/api/expenses/{expenseId}")
     @Operation(summary = "Update an expense")
     public ResponseEntity<ApiResponse<ExpenseResponse>> updateExpense(
-            @PathVariable Long expenseId, @Valid @RequestBody ExpenseRequest request) {
+            @PathVariable String expenseId, @Valid @RequestBody ExpenseRequest request) {
         return ResponseEntity.ok(ApiResponse.ok("Expense updated",
                 expenseService.update(SecurityUtils.getCurrentUserId(), expenseId, request)));
     }
 
     @DeleteMapping("/api/expenses/{expenseId}")
     @Operation(summary = "Delete an expense")
-    public ResponseEntity<ApiResponse<Void>> deleteExpense(@PathVariable Long expenseId) {
+    public ResponseEntity<ApiResponse<Void>> deleteExpense(@PathVariable String expenseId) {
         expenseService.delete(SecurityUtils.getCurrentUserId(), expenseId);
         return ResponseEntity.ok(ApiResponse.ok("Expense deleted", null));
     }

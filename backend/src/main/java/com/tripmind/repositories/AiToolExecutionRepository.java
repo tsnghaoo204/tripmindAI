@@ -14,14 +14,14 @@ import java.util.Collection;
 import java.util.List;
 
 @Repository
-public interface AiToolExecutionRepository extends JpaRepository<AiToolExecutionEntity, Long>,
+public interface AiToolExecutionRepository extends JpaRepository<AiToolExecutionEntity, String>,
         JpaSpecificationExecutor<AiToolExecutionEntity> {
 
-    Page<AiToolExecutionEntity> findByTripIdAndUserIdOrderByIdDesc(Long tripId, Long userId, Pageable pageable);
+    Page<AiToolExecutionEntity> findByTripIdAndUserIdOrderByIdDesc(String tripId, String userId, Pageable pageable);
 
-    List<AiToolExecutionEntity> findByIdInOrderByIdAsc(Collection<Long> ids);
+    List<AiToolExecutionEntity> findByIdInOrderByIdAsc(Collection<String> ids);
 
     @Modifying
     @Query("UPDATE AiToolExecutionEntity e SET e.messageId = :messageId WHERE e.id IN :ids")
-    int linkToMessage(@Param("ids") Collection<Long> ids, @Param("messageId") Long messageId);
+    int linkToMessage(@Param("ids") Collection<String> ids, @Param("messageId") String messageId);
 }

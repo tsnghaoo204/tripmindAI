@@ -21,7 +21,7 @@ class TripApiTest extends IntegrationTest {
     void createAndShiftTrip() throws Exception {
         String token = registerUser();
         JsonNode trip = call(post("/api/trips"), token, Map.of(
-                "destinationId", 1,
+                "destinationId", "DEST0000001",
                 "name", "Da Nang gia dinh",
                 "startDate", start.toString(),
                 "endDate", start.plusDays(3).toString(),
@@ -30,7 +30,7 @@ class TripApiTest extends IntegrationTest {
                 "preferences", java.util.List.of("bien", "hai san", "bien"),
                 "groupProfile", Map.of("children", 1, "dietary", java.util.List.of("VEGETARIAN"))), 201).get("data");
 
-        long tripId = trip.get("id").asLong();
+        String tripId = trip.get("id").asText();
         assertThat(trip.get("travelStyle").asText()).isEqualTo("RELAXED");
         assertThat(trip.get("preferences")).hasSize(2);
         assertThat(trip.at("/groupProfile/children").asInt()).isEqualTo(1);
@@ -54,12 +54,12 @@ class TripApiTest extends IntegrationTest {
     void tripTooLong() throws Exception {
         String token = registerUser();
         JsonNode error = call(post("/api/trips"), token, Map.of(
-                "destinationId", 1, "name", "Qua dai",
+                "destinationId", "DEST0000001", "name", "Qua dai",
                 "startDate", start.toString(), "endDate", start.plusDays(30).toString()), 422);
         assertThat(error.get("code").asText()).isEqualTo("TRIP_TOO_LONG");
 
         call(post("/api/trips"), token, Map.of(
-                "destinationId", 1, "name", "Vua du",
+                "destinationId", "DEST0000001", "name", "Vua du",
                 "startDate", start.toString(), "endDate", start.plusDays(29).toString()), 201);
     }
 
@@ -68,7 +68,7 @@ class TripApiTest extends IntegrationTest {
     void shrinkTripNeedsConfirmation() throws Exception {
         String token = registerUser();
         JsonNode trip = createTrip(token, start.toString(), start.plusDays(3).toString());
-        long tripId = trip.get("id").asLong();
+        String tripId = trip.get("id").asText();
         call(post("/api/trips/" + tripId + "/itinerary/activities"), token,
                 Map.of("dayNumber", 4, "title", "Ra san bay", "activityType", "TRANSPORT"), 201);
 
@@ -87,7 +87,7 @@ class TripApiTest extends IntegrationTest {
     void otherUserGets404() throws Exception {
         String owner = registerUser();
         String stranger = registerUser();
-        long tripId = createTrip(owner, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        String tripId = createTrip(owner, start.toString(), start.plusDays(1).toString()).get("id").asText();
 
         get("/api/trips/" + tripId, stranger, 404);
     }
@@ -96,7 +96,7 @@ class TripApiTest extends IntegrationTest {
     @DisplayName("Đặt tay giai đoạn và lọc danh sách theo status")
     void phaseOverrideAndFilter() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
 
         JsonNode updated = call(put("/api/trips/" + tripId + "/phase"), token, Map.of("phase", "DURING"), 200).get("data");
         assertThat(updated.get("phase").asText()).isEqualTo("DURING");
@@ -110,7 +110,7 @@ class TripApiTest extends IntegrationTest {
     @DisplayName("Đổi tiền tệ bị chặn khi ngân sách hoặc chi phí ước tính đang tính theo tiền cũ")
     void currencyChangeBlockedByRecordedAmounts() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
 
         JsonNode blocked = call(put("/api/trips/" + tripId), token, Map.of("currency", "USD"), 422);
         assertThat(blocked.get("code").asText()).isEqualTo("CURRENCY_CHANGE_BLOCKED");

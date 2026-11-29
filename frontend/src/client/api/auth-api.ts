@@ -14,7 +14,7 @@ export const authApi = {
   login: (credentials: { email: string; password: string }) =>
     request<AuthResponse>("/api/auth/login", { method: "POST", data: credentials }),
 
-  register: (data: { name: string; email: string; password: string }) =>
+  register: (data: { name: string; email: string; password: string; confirmPassword?: string }) =>
     request<AuthResponse>("/api/auth/register", { method: "POST", data }),
 
   getProfile: () => request<User>("/api/users/profile"),

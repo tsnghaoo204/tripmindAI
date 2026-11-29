@@ -23,21 +23,21 @@ class IcsExporterTest {
     @DisplayName("Giờ địa phương đổi sang UTC, hoạt động không giờ gom thành một sự kiện cả ngày, UID cố định")
     void exportsEvents() {
         ItineraryResponse itinerary = ItineraryResponse.builder().tripName("Đà Nẵng, mùa thu").currency("VND").days(List.of(
-                ItineraryDayResponse.builder().id(11L).dayNumber((short) 1).date(LocalDate.of(2026, 10, 20)).activities(List.of(
-                        ActivityResponse.builder().id(101L).title("Cầu Rồng; phun lửa").startTime(LocalTime.of(21, 0))
+                ItineraryDayResponse.builder().id("DAY0000011").dayNumber((short) 1).date(LocalDate.of(2026, 10, 20)).activities(List.of(
+                        ActivityResponse.builder().id("ACT0000101").title("Cầu Rồng; phun lửa").startTime(LocalTime.of(21, 0))
                                 .estimatedCost(0L)
                                 .place(PlaceResponse.builder().name("Cầu Rồng").address("Nguyễn Văn Linh, Đà Nẵng")
                                         .latitude(new BigDecimal("16.0610")).longitude(new BigDecimal("108.2274")).build())
                                 .build(),
-                        ActivityResponse.builder().id(102L).title("Chợ Hàn").build(),
-                        ActivityResponse.builder().id(103L).title("Bảo tàng Chăm").build())).build())).build();
+                        ActivityResponse.builder().id("ACT0000102").title("Chợ Hàn").build(),
+                        ActivityResponse.builder().id("ACT0000103").title("Bảo tàng Chăm").build())).build())).build();
 
         String ics = exporter.export(itinerary, ZoneId.of("Asia/Ho_Chi_Minh"));
 
         assertThat(ics).startsWith("BEGIN:VCALENDAR\r\n").endsWith("END:VCALENDAR\r\n");
-        assertThat(ics).contains("UID:activity-101@tripmind", "DTSTART:20261020T140000Z", "DTEND:20261020T150000Z");
+        assertThat(ics).contains("UID:activity-ACT0000101@tripmind", "DTSTART:20261020T140000Z", "DTEND:20261020T150000Z");
         assertThat(ics).contains("SUMMARY:Cầu Rồng\\; phun lửa", "GEO:16.0610;108.2274");
-        assertThat(ics).contains("UID:day-11@tripmind", "DTSTART;VALUE=DATE:20261020", "SUMMARY:Ngày 1 · Chợ Hàn → Bảo tàng Chăm");
+        assertThat(ics).contains("UID:day-DAY0000011@tripmind", "DTSTART;VALUE=DATE:20261020", "SUMMARY:Ngày 1 · Chợ Hàn → Bảo tàng Chăm");
         assertThat(ics).contains("X-WR-CALNAME:Đà Nẵng\\, mùa thu");
     }
 

@@ -24,7 +24,7 @@ export function updateCachedPosts(queryClient: QueryClient, fn: (post: BlogPost)
 /** Flattens pages, skipping posts already seen on an earlier page (pages shift when new posts arrive). */
 export function flattenPosts(data: PostPages | undefined): BlogPost[] {
   if (!data) return []
-  const seen = new Set<number>()
+  const seen = new Set<string>()
   const result: BlogPost[] = []
   for (const page of data.pages) {
     for (const post of page.content) {

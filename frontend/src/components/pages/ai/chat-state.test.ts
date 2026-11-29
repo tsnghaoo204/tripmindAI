@@ -8,7 +8,7 @@ import {
   setProposalStatus,
 } from "./chat-state"
 
-const event = { proposalId: 9, summary: "Đổi quán ăn", estimatedCostDelta: -50000, travelTimeDelta: 12, changes: 3 }
+const event = { proposalId: "PROP0000009", summary: "Đổi quán ăn", estimatedCostDelta: -50000, travelTimeDelta: 12, changes: 3 }
 
 function streaming(): ChatMessageItem[] {
   return [{ id: "a", role: "assistant", text: "", proposals: [], streaming: true }]
@@ -17,7 +17,7 @@ function streaming(): ChatMessageItem[] {
 describe("chat proposal handling", () => {
   it("maps the SSE proposal payload to a pending proposal with a change count", () => {
     expect(proposalFromEvent(event)).toEqual({
-      proposalId: 9,
+      proposalId: "PROP0000009",
       summary: "Đổi quán ăn",
       estimatedCostDelta: -50000,
       travelTimeDelta: 12,
@@ -38,7 +38,7 @@ describe("chat proposal handling", () => {
   })
 
   it("updates status so an applied proposal cannot be applied again", () => {
-    const msgs = setProposalStatus(addProposal(streaming(), "a", proposalFromEvent(event)), 9, "APPLIED")
+    const msgs = setProposalStatus(addProposal(streaming(), "a", proposalFromEvent(event)), "PROP0000009", "APPLIED")
     expect(msgs[0].proposals[0].status).toBe("APPLIED")
   })
 

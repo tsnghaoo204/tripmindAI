@@ -28,17 +28,17 @@ export const adminApi = {
   createUser: (data: { email: string; password: string; name: string; role: UserRole }) =>
     request<AdminUserRow>("/api/admin/users", { method: "POST", data }),
 
-  updateUser: (userId: number, data: { name?: string; role?: UserRole; active?: boolean; password?: string }) =>
+  updateUser: (userId: string, data: { name?: string; role?: UserRole; active?: boolean; password?: string }) =>
     request<AdminUserRow>(`/api/admin/users/${userId}`, { method: "PUT", data }),
 
-  deleteUser: (userId: number) => request<void>(`/api/admin/users/${userId}`, { method: "DELETE" }),
+  deleteUser: (userId: string) => request<void>(`/api/admin/users/${userId}`, { method: "DELETE" }),
 
   getTrips: (page = 0, size = 20) => request<PageResponse<AdminTripRow>>(`/api/admin/trips?page=${page}&size=${size}`),
 
-  updateTrip: (tripId: number, data: { name?: string; phase?: TripPhase | null; budget?: number }) =>
+  updateTrip: (tripId: string, data: { name?: string; phase?: TripPhase | null; budget?: number }) =>
     request<unknown>(`/api/admin/trips/${tripId}`, { method: "PUT", data }),
 
-  deleteTrip: (tripId: number) => request<void>(`/api/admin/trips/${tripId}`, { method: "DELETE" }),
+  deleteTrip: (tripId: string) => request<void>(`/api/admin/trips/${tripId}`, { method: "DELETE" }),
 
   getKnowledgeList: (params?: {
     destination?: string
@@ -61,11 +61,11 @@ export const adminApi = {
   createKnowledge: (data: KnowledgeRequest) =>
     request<DestinationKnowledge>("/api/admin/knowledge", { method: "POST", data }),
 
-  updateKnowledge: (id: number, data: KnowledgeRequest) =>
+  updateKnowledge: (id: string, data: KnowledgeRequest) =>
     request<DestinationKnowledge>(`/api/admin/knowledge/${id}`, { method: "PUT", data }),
 
-  deleteKnowledge: (id: number) => request<void>(`/api/admin/knowledge/${id}`, { method: "DELETE" }),
+  deleteKnowledge: (id: string) => request<void>(`/api/admin/knowledge/${id}`, { method: "DELETE" }),
 
-  toggleKnowledgeActive: (id: number) =>
+  toggleKnowledgeActive: (id: string) =>
     request<DestinationKnowledge>(`/api/admin/knowledge/${id}/toggle`, { method: "PATCH" }),
 }

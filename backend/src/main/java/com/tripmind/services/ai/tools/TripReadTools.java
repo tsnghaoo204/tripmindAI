@@ -133,7 +133,7 @@ public class TripReadTools implements AgentToolSet {
         AgentTurn turn = ToolSupport.turn(context);
         TripResponse trip = tripService.getTrip(turn.getUserId(), turn.getTripId());
         String destName = trip.getDestination() != null ? trip.getDestination().getName() : "";
-        Long destId = trip.getDestination() != null ? trip.getDestination().getId() : null;
+        String destId = trip.getDestination() != null ? trip.getDestination().getId() : null;
         List<KnowledgeResponse> tips = destinationKnowledgeService.searchKnowledge(destId, destName, keyword, 5);
         if (tips.isEmpty()) {
             return "Không tìm thấy kinh nghiệm cụ thể trong kho tri thức cho từ khóa: " + keyword;
@@ -162,7 +162,7 @@ public class TripReadTools implements AgentToolSet {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record ActivityView(Long id, String title, String type, LocalTime start, LocalTime end, ActivityPlaceView place,
+    record ActivityView(String id, String title, String type, LocalTime start, LocalTime end, ActivityPlaceView place,
                         Long estimatedCost, String status, String distanceToNext) {
     }
 

@@ -27,7 +27,20 @@ export function apiErrorFromBody(body: unknown, status?: number): ApiError {
     return new ApiError("Trợ lý AI phản hồi quá lâu, vui lòng thử lại sau", opts)
   }
   const fallback = status ? `Lỗi máy chủ (${status})` : DEFAULT_ERROR_MESSAGE
-  return new ApiError(res.message || fallback, opts)
+  let message = res.message
+  if (
+    status === 400 &&
+    res.details &&
+    typeof res.details === "object" &&
+    !Array.isArray(res.details) &&
+    (!message || message === "Validation failed" || message === "Dữ liệu đầu vào không hợp lệ")
+  ) {
+    const firstFieldMsg = Object.values(res.details as Record<string, unknown>).find(
+      (v): v is string => typeof v === "string" && v.trim().length > 0,
+    )
+    if (firstFieldMsg) message = firstFieldMsg
+  }
+  return new ApiError(message || fallback, opts)
 }
 
 export function rateLimitMessage(details: unknown): string {

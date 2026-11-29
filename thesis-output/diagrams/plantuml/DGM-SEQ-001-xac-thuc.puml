@@ -1,7 +1,8 @@
+@startuml
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 11
-skinparam dpi 200
+skinparam dpi 120
 
 skinparam sequence {
   ParticipantBackgroundColor #E1F5FE
@@ -16,40 +17,124 @@ skinparam sequence {
 actor ":NguoiDung" as User
 boundary ":XacThucUI" as UI
 control ":AuthController" as Ctrl
+entity ":IHeCSDL" as DB
 entity ":USERS" as Table
 
-User -> UI : 1: Nhập thông tin và nhấn nút "Đăng ký tài khoản"
+note left of User
+  Đăng ký tài khoản
+end note
+User -> UI : 1: Nhập họ tên, email, mật khẩu và nhấn "Đăng ký"
 activate UI
 UI -> Ctrl : 2: register()
 activate Ctrl
 Ctrl -> Ctrl : 3: kiemTraDinhDang()
-Ctrl -> Table : 4: timTheoEmail()
+Ctrl -> DB : 4: kiemTraEmailTonTai()
+activate DB
+DB -> Table : 5: timTheoEmail()
 activate Table
-Table --> Ctrl : 5: traVeKetQua
+Table --> DB : 6: traVeKetQua
 deactivate Table
-Ctrl -> Ctrl : 6: bamMatKhauBCrypt()
-Ctrl -> Table : 7: taoNguoiDung()
-activate Table
-Table --> Ctrl : 8: traVeNguoiDungMoi
-deactivate Table
-Ctrl --> UI : 9: thongBaoThanhCong()
-UI --> User : 10: Chuyển sang màn hình Đăng nhập
+DB --> Ctrl : 7: traVeKetQua
+deactivate DB
+
+alt email đã tồn tại
+  Ctrl --> UI : 8: thongBaoEmailTonTai()
+  UI --> User : 9: Hiển thị thông báo email đã được sử dụng
+else email chưa tồn tại
+  Ctrl -> Ctrl : 10: bamMatKhauBCrypt()
+  Ctrl -> DB : 11: taoBanGhiNguoiDung()
+  activate DB
+  DB -> Table : 12: taoNguoiDung()
+  activate Table
+  Table --> DB : 13: traVeNguoiDungMoi
+  deactivate Table
+  DB --> Ctrl : 14: traVeKetQua
+  deactivate DB
+  Ctrl --> UI : 15: thongBaoThanhCong()
+  UI --> User : 16: Chuyển sang màn hình Đăng nhập
+end
 deactivate Ctrl
 deactivate UI
 
-User -> UI : 11: Nhập email, mật khẩu và nhấn nút "Đăng nhập"
+note left of User
+  Đăng nhập
+end note
+User -> UI : 17: Nhập email, mật khẩu và nhấn "Đăng nhập"
 activate UI
-UI -> Ctrl : 12: login()
+UI -> Ctrl : 18: login()
 activate Ctrl
-Ctrl -> Ctrl : 13: kiemTraSoLanDangNhapSai()
-Ctrl -> Table : 14: timTheoEmail()
-activate Table
-Table --> Ctrl : 15: traVeThongTinTaiKhoan
-deactivate Table
-Ctrl -> Ctrl : 16: doiChieuMatKhau()
-Ctrl -> Ctrl : 17: taoTokenJWT()
-Ctrl --> UI : 18: traVeTokenJWT()
+Ctrl -> Ctrl : 19: kiemTraSoLanDangNhapSai()
+alt tạm khóa do thử sai
+  Ctrl --> UI : 20: thongBaoTamKhoa()
+  UI --> User : 21: Yêu cầu chờ hết thời gian khóa
+else được phép đăng nhập
+  Ctrl -> DB : 22: docThongTinTaiKhoan()
+  activate DB
+  DB -> Table : 23: timTheoEmail()
+  activate Table
+  Table --> DB : 24: traVeThongTinTaiKhoan
+  deactivate Table
+  DB --> Ctrl : 25: traVeKetQua
+  deactivate DB
+  Ctrl -> Ctrl : 26: doiChieuMatKhauVaTrangThai()
+  alt sai thông tin hoặc tài khoản bị khóa
+    Ctrl --> UI : 27: thongBaoLoiDangNhap()
+    UI --> User : 28: Hiển thị lỗi xác thực
+  else hợp lệ
+    Ctrl -> Ctrl : 29: taoTokenJWT()
+    Ctrl --> UI : 30: traVeTokenJWT()
+    UI --> User : 31: Lưu phiên làm việc và chuyển tới Dashboard
+  end
+end
 deactivate Ctrl
-UI --> User : 19: Lưu phiên làm việc và chuyển tới Dashboard
+deactivate UI
+
+note left of User
+  Cập nhật hồ sơ & Đổi mật khẩu
+end note
+User -> UI : 32: Chỉnh sửa họ tên hoặc nhập mật khẩu cũ, mật khẩu mới
+activate UI
+UI -> Ctrl : 33: updateProfileOrPassword()
+activate Ctrl
+Ctrl -> DB : 34: docTaiKhoanHienTai()
+activate DB
+DB -> Table : 35: timTheoId()
+activate Table
+Table --> DB : 36: traVeThongTinTaiKhoan
+deactivate Table
+DB --> Ctrl : 37: traVeKetQua
+deactivate DB
+
+alt đổi mật khẩu
+  Ctrl -> Ctrl : 38: doiChieuMatKhauCu()
+  alt mật khẩu cũ đúng
+    Ctrl -> Ctrl : 39: bamMatKhauMoi()
+    Ctrl -> DB : 40: capNhatMatKhauVaPhienBan()
+    activate DB
+    DB -> Table : 41: capNhatMatKhauVaTokenVersion()
+    activate Table
+    Table --> DB : 42: xacNhanCapNhat
+    deactivate Table
+    DB --> Ctrl : 43: traVeKetQua
+    deactivate DB
+    Ctrl --> UI : 44: thongBaoDoiMatKhauThanhCong()
+    UI --> User : 45: Hủy phiên cũ và cập nhật phiên mới
+  else mật khẩu cũ sai
+    Ctrl --> UI : 46: thongBaoMatKhauCuSai()
+    UI --> User : 47: Hiển thị lỗi mật khẩu không khớp
+  end
+else cập nhật họ tên / ảnh đại diện
+  Ctrl -> DB : 48: capNhatThongTinHoSo()
+  activate DB
+  DB -> Table : 49: capNhatHoSo()
+  activate Table
+  Table --> DB : 50: traVeHoSoMoi
+  deactivate Table
+  DB --> Ctrl : 51: traVeKetQua
+  deactivate DB
+  Ctrl --> UI : 52: traVeHoSoDaCapNhat()
+  UI --> User : 53: Hiển thị thông tin hồ sơ mới
+end
+deactivate Ctrl
 deactivate UI
 @enduml

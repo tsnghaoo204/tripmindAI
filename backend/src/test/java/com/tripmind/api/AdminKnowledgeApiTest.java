@@ -51,7 +51,7 @@ class AdminKnowledgeApiTest extends IntegrationTest {
                 .build();
 
         JsonNode created = call(post("/api/admin/knowledge"), admin, createReq, 201).get("data");
-        long knowledgeId = created.get("id").asLong();
+        String knowledgeId = created.get("id").asText();
         assertThat(created.get("title").asText()).isEqualTo("Mì Quảng Bà Mua thơm ngon đậm đà");
         assertThat(created.get("isActive").asBoolean()).isTrue();
         assertThat(get("/api/admin/knowledge", admin, 200).at("/data/totalElements").asLong())
@@ -59,7 +59,7 @@ class AdminKnowledgeApiTest extends IntegrationTest {
 
         // 5. Kiểm tra hàm nạp tri thức cho AI prompt
         String formattedPrompt = knowledgeService.getFormattedKnowledgeForPrompt(
-                com.tripmind.entities.DestinationEntity.builder().id(999_999L).name("da nang").build());
+                com.tripmind.entities.DestinationEntity.builder().id("DEST0999999").name("da nang").build());
         assertThat(formattedPrompt).contains("Mì Quảng Bà Mua");
         // Khớp đúng tên, không còn LIKE %...%: "Nang" không kéo theo tri thức của "Da Nang".
         assertThat(knowledgeService.getFormattedKnowledgeForPrompt(

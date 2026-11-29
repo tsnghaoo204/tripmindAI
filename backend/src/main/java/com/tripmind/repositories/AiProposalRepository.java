@@ -15,17 +15,17 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface AiProposalRepository extends JpaRepository<AiProposalEntity, Long> {
+public interface AiProposalRepository extends JpaRepository<AiProposalEntity, String> {
 
     /** Khoá dòng đề xuất: hai lượt bấm "áp dụng" cùng lúc thì lượt sau chờ và thấy APPLIED (BR-508). */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM AiProposalEntity p WHERE p.id = :id")
-    Optional<AiProposalEntity> findByIdForUpdate(@Param("id") Long id);
+    Optional<AiProposalEntity> findByIdForUpdate(@Param("id") String id);
 
-    List<AiProposalEntity> findByTripIdAndStatusAndAppliedAtAfter(Long tripId, ProposalStatus status, Instant appliedAt);
+    List<AiProposalEntity> findByTripIdAndStatusAndAppliedAtAfter(String tripId, ProposalStatus status, Instant appliedAt);
 
     @Query("SELECT COALESCE(MAX(p.appliedSeq), 0) FROM AiProposalEntity p WHERE p.tripId = :tripId")
-    long maxAppliedSeq(@Param("tripId") Long tripId);
+    long maxAppliedSeq(@Param("tripId") String tripId);
 
     @Modifying
     @Query("UPDATE AiProposalEntity p SET p.status = com.tripmind.enums.ProposalStatus.EXPIRED "

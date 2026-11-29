@@ -1,7 +1,8 @@
+@startuml
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 11
-skinparam dpi 200
+skinparam dpi 130
 
 skinparam activity {
   BackgroundColor #E1F5FE
@@ -23,54 +24,50 @@ skinparam decision {
 
 |Người dùng|
 start
-:Mở màn hình xác thực;
-if (Chọn Đăng ký hay Đăng nhập?) then (Đăng ký)
+if (Chưa có tài khoản?) then (Đăng ký)
   :Nhập họ tên, email, mật khẩu;
-  :Nhấn nút "Đăng ký";
   |Hệ thống|
-  :Kiểm tra định dạng dữ liệu;
-  :Kiểm tra email tồn tại trong CSDL;
-  if (Email hợp lệ và chưa tồn tại?) then (Có)
-    :Băm mật khẩu bằng BCrypt;
-    :Lưu tài khoản mới với vai trò USER;
+  :Kiểm tra định dạng và email tồn tại;
+  if (Hợp lệ và chưa tồn tại?) then (Có)
+    :Băm mật khẩu BCrypt và lưu USERS;
     :Thông báo đăng ký thành công;
-    |Người dùng|
-    :Chuyển sang biểu mẫu Đăng nhập;
   else (Không)
     :Thông báo lỗi dữ liệu hoặc trùng email;
-    |Người dùng|
-    :Yêu cầu chỉnh sửa thông tin;
     stop
   endif
-else (Đăng nhập)
 endif
 
 |Người dùng|
-:Nhập email và mật khẩu;
-:Nhấn nút "Đăng nhập";
-
+:Nhập email, mật khẩu để đăng nhập;
 |Hệ thống|
-:Kiểm tra số lần đăng nhập sai (Redis);
-if (Bị khóa tạm thời?) then (Có)
+:Kiểm tra số lần sai trên Redis;
+if (Bị tạm khóa?) then (Có)
   :Thông báo tạm khóa và thời gian chờ;
-  |Người dùng|
-  :Hiển thị lỗi và yêu cầu chờ;
   stop
 else (Không)
-  |Hệ thống|
   :Tìm tài khoản và đối chiếu mật khẩu;
   if (Thông tin chính xác?) then (Có)
-    :Xóa bộ đếm số lần sai trong Redis;
-    :Cấp mã xác thực JWT token;
+    :Xóa bộ đếm sai và cấp mã phiên JWT;
     |Người dùng|
-    :Lưu token và chuyển hướng tới Dashboard;
-    stop
+    :Lưu phiên và vào trang chủ;
   else (Không)
-    :Tăng bộ đếm sai trong Redis;
-    :Thông báo sai email hoặc mật khẩu;
-    |Người dùng|
-    :Hiển thị lỗi xác thực;
+    :Tăng bộ đếm sai và báo lỗi xác thực;
     stop
   endif
 endif
+
+|Người dùng|
+if (Cập nhật hồ sơ hoặc đổi mật khẩu?) then (Có)
+  :Nhập họ tên mới hoặc mật khẩu cũ và mới;
+  |Hệ thống|
+  :Kiểm tra dữ liệu và mật khẩu cũ (nếu đổi);
+  if (Hợp lệ?) then (Có)
+    :Cập nhật USERS và tăng số phiên bản mã (nếu đổi mật khẩu);
+    |Người dùng|
+    :Hiển thị thông tin đã cập nhật;
+  else (Không)
+    :Thông báo lỗi và giữ nguyên dữ liệu cũ;
+  endif
+endif
+stop
 @enduml

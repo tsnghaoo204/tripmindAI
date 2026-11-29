@@ -36,26 +36,26 @@ class UserServiceTest {
     @Test
     void testGetProfileSuccess() {
         UserEntity user = UserEntity.builder()
-                .id(1L)
+                .id("USER0000001")
                 .email("user@tripmind.ai")
                 .name("Nguyen Van A")
                 .role(UserRole.USER)
                 .isActive(true)
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userRepository.findById("USER0000001")).thenReturn(Optional.of(user));
 
-        UserResponse response = userService.getProfile(1L);
+        UserResponse response = userService.getProfile("USER0000001");
 
         assertNotNull(response);
-        assertEquals(1L, response.getId());
+        assertEquals("USER0000001", response.getId());
         assertEquals("user@tripmind.ai", response.getEmail());
     }
 
     @Test
     void testUpdateProfileSuccess() {
         UserEntity user = UserEntity.builder()
-                .id(1L)
+                .id("USER0000001")
                 .email("user@tripmind.ai")
                 .name("Old Name")
                 .avatarUrl("old_url")
@@ -63,7 +63,7 @@ class UserServiceTest {
                 .isActive(true)
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userRepository.findById("USER0000001")).thenReturn(Optional.of(user));
         when(userRepository.save(any(UserEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         UpdateProfileRequest request = UpdateProfileRequest.builder()
@@ -71,7 +71,7 @@ class UserServiceTest {
                 .avatarUrl("https://example.com/avatar.png")
                 .build();
 
-        UserResponse updated = userService.updateProfile(1L, request);
+        UserResponse updated = userService.updateProfile("USER0000001", request);
 
         assertEquals("New Name", updated.getName());
         assertEquals("https://example.com/avatar.png", updated.getAvatarUrl());
@@ -80,11 +80,11 @@ class UserServiceTest {
     @Test
     void testChangePasswordSuccess() {
         UserEntity user = UserEntity.builder()
-                .id(1L)
+                .id("USER0000001")
                 .passwordHash("old_hashed")
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userRepository.findById("USER0000001")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("old_password", "old_hashed")).thenReturn(true);
         when(passwordEncoder.encode("new_password")).thenReturn("new_hashed");
 
@@ -93,7 +93,7 @@ class UserServiceTest {
                 .newPassword("new_password")
                 .build();
 
-        assertDoesNotThrow(() -> userService.changePassword(1L, request));
+        assertDoesNotThrow(() -> userService.changePassword("USER0000001", request));
         assertEquals("new_hashed", user.getPasswordHash());
         verify(userRepository).save(user);
     }
@@ -101,11 +101,11 @@ class UserServiceTest {
     @Test
     void testChangePasswordWrongCurrentPasswordThrowsValidation() {
         UserEntity user = UserEntity.builder()
-                .id(1L)
+                .id("USER0000001")
                 .passwordHash("old_hashed")
                 .build();
 
-        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(userRepository.findById("USER0000001")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("wrong_old", "old_hashed")).thenReturn(false);
 
         ChangePasswordRequest request = ChangePasswordRequest.builder()
@@ -113,7 +113,7 @@ class UserServiceTest {
                 .newPassword("new_password")
                 .build();
 
-        AppException ex = assertThrows(AppException.class, () -> userService.changePassword(1L, request));
+        AppException ex = assertThrows(AppException.class, () -> userService.changePassword("USER0000001", request));
         assertEquals(ErrorCode.VALIDATION_ERROR, ex.getErrorCode());
         verify(userRepository, never()).save(any());
     }

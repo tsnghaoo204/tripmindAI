@@ -36,7 +36,7 @@ public class AuthController {
     public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
         AuthResponse response = authService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("User registered successfully", response));
+                .body(ApiResponse.ok("Đăng ký tài khoản thành công", response));
     }
 
     @PostMapping("/login")
@@ -55,13 +55,13 @@ public class AuthController {
             throw e;
         }
         loginAttemptLimiter.reset(request.getEmail());
-        return ResponseEntity.ok(ApiResponse.ok("Login successful", response));
+        return ResponseEntity.ok(ApiResponse.ok("Đăng nhập thành công", response));
     }
 
     @GetMapping("/me")
     @Operation(summary = "Get current authenticated user info", security = @SecurityRequirement(name = "bearerAuth"))
     public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser() {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+        String currentUserId = SecurityUtils.getCurrentUserId();
         UserResponse response = userService.getProfile(currentUserId);
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
@@ -69,6 +69,6 @@ public class AuthController {
     @GetMapping("/health")
     @Operation(summary = "Check auth service health")
     public ResponseEntity<ApiResponse<String>> health() {
-        return ResponseEntity.ok(ApiResponse.ok("Auth service is operating normally"));
+        return ResponseEntity.ok(ApiResponse.ok("Dịch vụ xác thực đang hoạt động bình thường"));
     }
 }

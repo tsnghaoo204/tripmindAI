@@ -30,10 +30,14 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        if (request.getConfirmPassword() != null && !request.getPassword().equals(request.getConfirmPassword())) {
+            throw new AppException(ErrorCode.VALIDATION_ERROR, "Mật khẩu xác nhận không khớp");
+        }
+
         String normalizedEmail = request.getEmail().toLowerCase().trim();
 
         if (userRepository.existsByEmail(normalizedEmail)) {
-            throw new AppException(ErrorCode.CONFLICT, "Email is already registered");
+            throw new AppException(ErrorCode.CONFLICT, "Email này đã được đăng ký");
         }
 
         UserEntity user = UserEntity.builder()
@@ -55,14 +59,14 @@ public class AuthService {
         String normalizedEmail = request.getEmail().toLowerCase().trim();
 
         UserEntity user = userRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHORIZED, "Invalid email or password"));
+                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHORIZED, "Email hoặc mật khẩu không đúng"));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new AppException(ErrorCode.UNAUTHORIZED, "Invalid email or password");
+            throw new AppException(ErrorCode.UNAUTHORIZED, "Email hoặc mật khẩu không đúng");
         }
 
         if (!user.isActive()) {
-            throw new AppException(ErrorCode.UNAUTHORIZED, "User account is deactivated");
+            throw new AppException(ErrorCode.UNAUTHORIZED, "Tài khoản đã bị vô hiệu hóa, vui lòng liên hệ quản trị viên");
         }
 
         log.info("User successfully logged in: ID={}, email={}", user.getId(), user.getEmail());
@@ -72,9 +76,9 @@ public class AuthService {
 
     /** Cấp phiếu mới cho người dùng hiện tại, ví dụ sau khi đổi mật khẩu làm phiếu cũ hết hiệu lực. */
     @Transactional(readOnly = true)
-    public AuthResponse issueToken(Long userId) {
+    public AuthResponse issueToken(String userId) {
         UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy tài khoản người dùng"));
         return toAuthResponse(user);
     }
 

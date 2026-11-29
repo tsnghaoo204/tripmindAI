@@ -14,16 +14,18 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class RegisterRequest {
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
-    @Size(max = 254)
+    @NotBlank(message = "Vui lòng nhập email")
+    @Email(message = "Email không đúng định dạng")
+    @Size(max = 254, message = "Email không được vượt quá 254 ký tự")
     private String email;
 
-    @NotBlank(message = "Password is required")
-    @Size(min = ValidationLimits.PASSWORD_MIN, max = ValidationLimits.PASSWORD_MAX, message = "Password must be between 8 and 72 characters")
+    @NotBlank(message = "Vui lòng nhập mật khẩu")
+    @Size(min = ValidationLimits.PASSWORD_MIN, max = ValidationLimits.PASSWORD_MAX, message = "Mật khẩu phải từ 8 đến 72 ký tự")
     private String password;
 
-    @NotBlank(message = "Name is required")
-    @Size(max = 120, message = "Name must not exceed 120 characters")
+    private String confirmPassword;
+
+    @NotBlank(message = "Vui lòng nhập họ và tên")
+    @Size(max = 120, message = "Họ và tên không được vượt quá 120 ký tự")
     private String name;
 }

@@ -10,7 +10,10 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 import java.util.List;
 
-/** Một địa điểm của chuyến (hoặc đã đánh giá) kèm ý kiến hiện tại của người dùng. */
+/**
+ * Một địa điểm của chuyến (hoặc đã đánh giá) kèm ý kiến hiện tại của người
+ * dùng.
+ */
 @Data
 @Builder
 @NoArgsConstructor
@@ -22,7 +25,7 @@ public class PlaceRatingResponse {
     /** Null khi chưa đánh giá. */
     private PlaceVerdict verdict;
     private String note;
-    private Long tripId;
+    private String tripId;
     /** Các ngày của chuyến có ghé địa điểm này. */
     private List<Integer> dayNumbers;
     private Instant updatedAt;

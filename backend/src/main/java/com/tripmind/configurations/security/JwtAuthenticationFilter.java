@@ -48,7 +48,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void authenticate(String jwt, HttpServletRequest request) {
         Claims claims = tokenProvider.getClaims(jwt);
-        Long userId = Long.parseLong(claims.getSubject());
+        String userId = claims.getSubject();
         UserPrincipal user = (UserPrincipal) customUserDetailsService.loadUserById(userId);
         if (user == null || !user.isEnabled() || tokenVersion(claims) != user.getTokenVersion()) {
             return;

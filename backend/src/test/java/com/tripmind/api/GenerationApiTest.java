@@ -34,7 +34,7 @@ class GenerationApiTest extends IntegrationTest {
     void generateItinerary() throws Exception {
         String token = registerUser();
         LocalDate start = LocalDate.now().plusDays(30);
-        long tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
         String tag = UUID.randomUUID().toString().substring(0, 6);
         seedPlace("Ngu Hanh Son " + tag);
         seedPlace("Bao tang Dieu khac Cham " + tag);
@@ -62,7 +62,7 @@ class GenerationApiTest extends IntegrationTest {
 
         JsonNode itinerary = get("/api/trips/" + tripId + "/itinerary", token, 200).get("data");
         assertThat(itinerary.get("totalActivities").asInt()).isEqualTo(3);
-        long generated = itinerary.at("/days/0/activities/0/id").asLong();
+        String generated = itinerary.at("/days/0/activities/0/id").asText();
         assertThat(itinerary.at("/days/0/activities/0/createdBy").asText()).isEqualTo("AI");
         JsonNode explanation = get("/api/activities/" + generated + "/explanation", token, 200).get("data");
         assertThat(explanation.get("known").asBoolean()).isTrue();
@@ -100,7 +100,7 @@ class GenerationApiTest extends IntegrationTest {
     void lenientPlanDedupedJobAndAlternatives() throws Exception {
         String token = registerUser();
         LocalDate start = LocalDate.now().plusDays(40);
-        long tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
         String tag = UUID.randomUUID().toString().substring(0, 6);
         seedPlace("Nha hang Hai San " + tag, "restaurant");
         seedPlace("Quán ăn bình dân ngon " + tag, "restaurant");
@@ -135,7 +135,7 @@ class GenerationApiTest extends IntegrationTest {
         assertThat(food.get("alternatives")).allSatisfy(a -> assertThat(a.get("placeName").isNull()).isFalse());
     }
 
-    private JsonNode waitForJob(String token, long tripId, String jobId) throws Exception {
+    private JsonNode waitForJob(String token, String tripId, String jobId) throws Exception {
         JsonNode status = null;
         for (int i = 0; i < 200; i++) {
             status = get("/api/trips/" + tripId + "/ai/generate/" + jobId, token, 200).get("data");

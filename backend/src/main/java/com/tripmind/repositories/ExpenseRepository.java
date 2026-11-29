@@ -12,28 +12,28 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Long>, JpaSpecificationExecutor<ExpenseEntity> {
+public interface ExpenseRepository extends JpaRepository<ExpenseEntity, String>, JpaSpecificationExecutor<ExpenseEntity> {
 
-    List<ExpenseEntity> findByTripIdOrderByExpenseDateDescCreatedAtDesc(Long tripId);
+    List<ExpenseEntity> findByTripIdOrderByExpenseDateDescCreatedAtDesc(String tripId);
 
     @Query("SELECT e FROM ExpenseEntity e WHERE e.id = :id AND e.trip.user.id = :userId")
-    Optional<ExpenseEntity> findByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
+    Optional<ExpenseEntity> findByIdAndUserId(@Param("id") String id, @Param("userId") String userId);
 
-    boolean existsByTripId(Long tripId);
+    boolean existsByTripId(String tripId);
 
     /** {@code [category, sum]} cho một chuyến. */
     @Query("SELECT e.category, SUM(e.amount) FROM ExpenseEntity e WHERE e.trip.id = :tripId GROUP BY e.category")
-    List<Object[]> sumByCategory(@Param("tripId") Long tripId);
+    List<Object[]> sumByCategory(@Param("tripId") String tripId);
 
     @Query("SELECT COALESCE(SUM(e.amount), 0) FROM ExpenseEntity e WHERE e.trip.id = :tripId AND e.expenseDate < :date")
-    long sumBefore(@Param("tripId") Long tripId, @Param("date") LocalDate date);
+    long sumBefore(@Param("tripId") String tripId, @Param("date") LocalDate date);
 
     @Query("SELECT COALESCE(SUM(e.amount), 0) FROM ExpenseEntity e WHERE e.trip.id = :tripId AND e.expenseDate = :date")
-    long sumOn(@Param("tripId") Long tripId, @Param("date") LocalDate date);
+    long sumOn(@Param("tripId") String tripId, @Param("date") LocalDate date);
 
     @Query("""
             SELECT COALESCE(SUM(e.amount), 0) FROM ExpenseEntity e
             WHERE e.trip.id = :tripId AND e.expenseDate >= :from AND e.expenseDate < :to
             """)
-    long sumBetween(@Param("tripId") Long tripId, @Param("from") LocalDate from, @Param("to") LocalDate to);
+    long sumBetween(@Param("tripId") String tripId, @Param("from") LocalDate from, @Param("to") LocalDate to);
 }

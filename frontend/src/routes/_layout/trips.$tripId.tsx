@@ -16,8 +16,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useItineraryGeneration } from "@/hooks/use-itinerary-generation"
 import { useInvalidateTrip, useItinerary, useTrip, useTripWeather } from "@/hooks/use-trips"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { Calendar, DollarSign, Luggage, RotateCw, Sparkles } from "lucide-react"
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router"
+import { ArrowLeft, Calendar, DollarSign, Luggage, MessageSquareText, RotateCw } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 
@@ -30,8 +30,7 @@ function defaultDuplicateDate() {
 }
 
 function TripDetailPage() {
-  const { tripId: tripIdParam } = Route.useParams()
-  const tripId = Number(tripIdParam)
+  const { tripId } = Route.useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -54,9 +53,9 @@ function TripDetailPage() {
     onSuccess: (data) => {
       setRecapData(data)
       setIsRecapModalOpen(true)
-      toast.success("AI đã hoàn thành bản thảo review chuyến đi!")
+      toast.success("Đã tạo bản thảo bài chia sẻ")
     },
-    onError: (err) => toast.error(getErrorMessage(err, "Không thể tạo bài review tổng kết")),
+    onError: (err) => toast.error(getErrorMessage(err, "Không thể tạo bản thảo bài viết")),
   })
 
   const trip = tripQuery.data
@@ -65,7 +64,7 @@ function TripDetailPage() {
   const phaseMutation = useMutation({
     mutationFn: (phase: TripPhase | null) => tripApi.updateTripPhase(tripId, phase),
     onSuccess: (_data, phase) => {
-      toast.success(`Đã cập nhật giai đoạn chuyến đi: ${phase ? PHASE_LABEL[phase] : "Tự động"}`)
+      toast.success(`Đã cập nhật giai đoạn: ${phase ? PHASE_LABEL[phase] : "Tự động"}`)
       refreshTrip()
     },
     onError: (err) => toast.error(getErrorMessage(err, "Không thể cập nhật giai đoạn")),
@@ -75,7 +74,7 @@ function TripDetailPage() {
     mutationFn: (startDate: string) =>
       tripApi.duplicateTrip(tripId, { name: trip ? `${trip.name} (Bản sao)` : undefined, startDate }),
     onSuccess: (res) => {
-      toast.success(`Đã nhân bản chuyến đi! Sao chép ${res.activitiesCopied || 0} hoạt động.`)
+      toast.success(`Đã nhân bản ${res.activitiesCopied || 0} hoạt động sang chuyến đi mới`)
       setIsDuplicateOpen(false)
       queryClient.invalidateQueries({ queryKey: ["trips"] })
       navigate({ to: "/trips/$tripId", params: { tripId: String(res.trip.id) } })
@@ -95,16 +94,13 @@ function TripDetailPage() {
     onError: (err) => toast.error(getErrorMessage(err, "Không thể xoá chuyến đi")),
   })
 
-  const handleDuplicateTrip = () => {
-    setIsDuplicateOpen(true)
-  }
-
-  const handleDeleteTrip = () => {
-    setIsDeleteOpen(true)
-  }
-
   if (tripQuery.isPending) {
-    return <div className="py-20 text-center text-sm text-muted-foreground">Đang tải chi tiết chuyến đi...</div>
+    return (
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-6">
+        <div className="h-52 rounded-3xl bg-card border border-border animate-pulse" />
+        <div className="h-96 rounded-2xl bg-card border border-border animate-pulse" />
+      </div>
+    )
   }
 
   if (!trip) {
@@ -119,7 +115,17 @@ function TripDetailPage() {
   const job = generation.job
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 py-6 space-y-6 pb-24">
+    <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6 pb-24">
+      <div className="flex items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Danh sách chuyến đi
+        </Link>
+      </div>
+
       <TripHero
         trip={trip}
         canGenerate={itineraryQuery.isSuccess && itineraryEmpty}
@@ -127,24 +133,24 @@ function TripDetailPage() {
         onGenerate={generation.start}
         onChangePhase={(p) => phaseMutation.mutate(p)}
         onReview={() => setIsReviewOpen(true)}
-        onDuplicate={handleDuplicateTrip}
-        onDelete={handleDeleteTrip}
+        onDuplicate={() => setIsDuplicateOpen(true)}
+        onDelete={() => setIsDeleteOpen(true)}
         onRecap={() => recapMutation.mutate()}
         isGeneratingRecap={recapMutation.isPending}
       />
 
       {generation.isGenerating && job && (
-        <Card className="border-primary/40 bg-primary/5 p-4 animate-pulse" aria-live="polite">
+        <Card className="border-primary/40 bg-accent/50 p-4" aria-live="polite">
           <div className="flex items-center justify-between text-xs font-semibold text-primary mb-2">
             <span className="flex items-center gap-2">
               <RotateCw className="h-4 w-4 animate-spin" aria-hidden />
               {job.step}
             </span>
-            <span>{Math.round(job.progress * 100)}%</span>
+            <span className="tabular-nums">{Math.round(job.progress * 100)}%</span>
           </div>
           <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
             <div
-              className="bg-primary h-full transition-all duration-300"
+              className="bg-primary h-full transition-all duration-300 rounded-full"
               style={{ width: `${Math.round(job.progress * 100)}%` }}
             />
           </div>
@@ -157,7 +163,7 @@ function TripDetailPage() {
             <Calendar className="h-4 w-4" aria-hidden /> Lịch Trình Chi Tiết
           </TabsTrigger>
           <TabsTrigger value="budget">
-            <DollarSign className="h-4 w-4" aria-hidden /> Ngân Sách & Chi Tiêu
+            <DollarSign className="h-4 w-4" aria-hidden /> Ngân Sách &amp; Chi Tiêu
           </TabsTrigger>
           <TabsTrigger value="checklist">
             <Luggage className="h-4 w-4" aria-hidden /> Checklist Chuẩn Bị
@@ -191,15 +197,15 @@ function TripDetailPage() {
       <button
         type="button"
         onClick={() => setIsAiOpen(true)}
-        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2 sm:gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-semibold text-xs sm:text-sm shadow-xl shadow-blue-500/30 hover:scale-105 transition-all cursor-pointer group"
-        title="Trợ lý AI TripMind"
-        aria-label="Mở Trợ lý AI TripMind"
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs sm:text-sm shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all duration-200 cursor-pointer border border-border/20 group"
+        title="Trợ lý hành trình"
+        aria-label="Mở Trợ lý hành trình"
       >
-        <div className="p-1 rounded-full bg-white/20">
-          <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-300 animate-pulse" aria-hidden />
-        </div>
-        <span className="hidden sm:inline">Trợ lý AI TripMind</span>
-        <span className="sm:hidden font-bold">Trợ lý AI</span>
+        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/15">
+          <MessageSquareText className="h-3.5 w-3.5 text-amber-200" aria-hidden />
+        </span>
+        <span className="hidden sm:inline tracking-tight">Trợ lý hành trình</span>
+        <span className="sm:hidden">Trợ lý</span>
       </button>
 
       <AiChatDrawer
@@ -217,7 +223,7 @@ function TripDetailPage() {
         initialData={recapData}
         onCreated={() => {
           queryClient.invalidateQueries({ queryKey: ["blog"] })
-          toast.success("Đã đăng bài review tổng kết lên Cộng đồng!")
+          toast.success("Đã đăng bài chia sẻ lên Cộng đồng")
         }}
       />
 

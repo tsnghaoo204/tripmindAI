@@ -2,6 +2,7 @@ package com.tripmind.entities;
 
 import com.tripmind.domains.models.GroupProfile;
 import com.tripmind.domains.models.TravelPlan;
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.BudgetPreference;
 import com.tripmind.enums.TravelStyle;
 import com.tripmind.enums.TripPhase;
@@ -27,8 +28,9 @@ import java.util.List;
 public class TripEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "TRIP", sequence = "seq_trips")
+    @Column(length = 20)
+    private String id;
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)

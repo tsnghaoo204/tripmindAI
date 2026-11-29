@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface BlogPostRepository extends JpaRepository<BlogPostEntity, Long> {
+public interface BlogPostRepository extends JpaRepository<BlogPostEntity, String> {
 
     @Query("SELECT p FROM BlogPostEntity p " +
            "WHERE (:destination IS NULL OR :destination = '' OR LOWER(p.destinationName) = LOWER(:destination)) " +
@@ -27,13 +27,13 @@ public interface BlogPostRepository extends JpaRepository<BlogPostEntity, Long> 
 
     /** Đếm lại từ bảng upvote rồi ghi vào bài; luôn khớp dù hai lượt bấm chạy song song. */
     @Modifying
-    @Query(value = "UPDATE blog_posts SET upvote_count = (SELECT COUNT(*) FROM blog_post_upvotes WHERE post_id = :postId) "
+    @Query(value = "UPDATE blog_posts SET upvote_count = (SELECT COUNT(*) FROM blog_upvotes WHERE post_id = :postId) "
             + "WHERE id = :postId", nativeQuery = true)
-    int syncUpvoteCount(@Param("postId") Long postId);
+    int syncUpvoteCount(@Param("postId") String postId);
 
     @Modifying
     @Query("UPDATE BlogPostEntity p SET p.commentCount = GREATEST(0, p.commentCount + :delta) WHERE p.id = :postId")
-    void updateCommentCount(@Param("postId") Long postId, @Param("delta") int delta);
+    void updateCommentCount(@Param("postId") String postId, @Param("delta") int delta);
 
-    boolean existsByTripId(Long tripId);
+    boolean existsByTripId(String tripId);
 }

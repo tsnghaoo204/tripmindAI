@@ -42,9 +42,9 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    public Long getUserIdFromToken(String token) {
+    public String getUserIdFromToken(String token) {
         Claims claims = getClaims(token);
-        return Long.parseLong(claims.getSubject());
+        return claims.getSubject();
     }
 
     public Claims getClaims(String token) {

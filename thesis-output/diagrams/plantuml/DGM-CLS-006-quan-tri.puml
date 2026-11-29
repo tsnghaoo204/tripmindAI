@@ -1,0 +1,79 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam dpi 200
+hide circle
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0288D1
+  ArrowColor #0288D1
+  HeaderBackgroundColor #E1F5FE
+}
+
+class "QuanTriUI" <<boundary>> {
+  + hienThiDanhSachNguoiDung()
+  + hienThiFormTriThuc()
+  + hienThiThongKeAI()
+  + thongBaoKetQua(msg)
+}
+
+class "AdminController" <<control>> {
+  + updateUserAccount(userId, dto)
+  + extractKnowledge(postId)
+  + createKnowledge(dto)
+  + getAiStats()
+}
+
+class "IHeCSDL" <<entity>> {
+  + docDuLieu()
+  + taoBanGhi()
+  + capNhatDuLieu()
+  + thongKeDuLieu()
+}
+
+class "USERS" <<entity>> {
+  - id : varchar(20)
+  - email : varchar(255)
+  - role : varchar(16)
+  - is_active : boolean
+  - token_version : int
+  --
+  + capNhatTrangThaiVaTokenVersion(id)
+}
+
+class "BLOG_POSTS" <<entity>> {
+  - id : varchar(20)
+  - title : varchar(200)
+  - content : text
+  --
+  + layNoiDungBaiViet(id)
+}
+
+class "DESTINATION_KNOWLEDGE" <<entity>> {
+  - id : varchar(20)
+  - destination_id : varchar(20)
+  - content : text
+  - priority : int
+  --
+  + taoBanGhiTriThuc(know)
+}
+
+class "AI_TOOL_EXECUTIONS" <<entity>> {
+  - id : varchar(20)
+  - tool_name : varchar(64)
+  - status : varchar(16)
+  - duration_ms : int
+  --
+  + truyVanNhatKyThucThiCongCu()
+}
+
+QuanTriUI "1" --> "1" AdminController : goiXuLy
+AdminController "1" --> "1" IHeCSDL : docGhi
+IHeCSDL "1" --> "*" USERS : truyVan
+IHeCSDL "1" --> "*" BLOG_POSTS : truyVan
+IHeCSDL "1" --> "*" DESTINATION_KNOWLEDGE : truyVan
+IHeCSDL "1" --> "*" AI_TOOL_EXECUTIONS : truyVan
+@enduml

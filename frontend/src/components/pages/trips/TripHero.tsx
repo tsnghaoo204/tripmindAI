@@ -1,13 +1,19 @@
-import type { Trip, TripPhase } from "@/client/types"
-import { Badge } from "@/components/ui/badge"
+import type { TravelStyle, Trip, TripPhase } from "@/client/types"
 import { Button } from "@/components/ui/button"
+import { DestinationArtwork, getDestinationVisual } from "@/lib/destination-visuals"
 import { formatCurrency, formatDateRange } from "@/lib/utils"
-import { Calendar, Copy, DollarSign, Sparkles, ThumbsUp, Trash2, Users } from "lucide-react"
+import { Calendar, Copy, DollarSign, MapPin, Sparkles, ThumbsUp, Trash2, Users } from "lucide-react"
 
 export const PHASE_LABEL: Record<TripPhase, string> = {
   BEFORE: "Chưa đi",
   DURING: "Đang đi",
   AFTER: "Đã xong",
+}
+
+const STYLE_LABEL: Record<TravelStyle, string> = {
+  RELAXED: "Thư thả",
+  BALANCED: "Cân bằng",
+  FAST_PACED: "Khám phá dày",
 }
 
 interface TripHeroProps {
@@ -35,15 +41,29 @@ export function TripHero({
   onRecap,
   isGeneratingRecap,
 }: TripHeroProps) {
+  const visual = getDestinationVisual(trip.destination.name)
+
   return (
-    <div className="rounded-3xl bg-gradient-to-r from-blue-700 via-indigo-600 to-violet-700 p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-3 max-w-2xl">
+    <div
+      className={`rounded-3xl bg-gradient-to-br ${visual.gradient} p-6 sm:p-8 shadow-sm relative overflow-hidden border border-border/80 animate-fade-in`}
+    >
+      <DestinationArtwork
+        terrain={visual.terrain}
+        className={`pointer-events-none absolute inset-0 h-full w-full ${visual.artColor}`}
+      />
+      <div className={`pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full ${visual.glowColor} blur-3xl`} />
+
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-4 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="bg-white/20 text-white backdrop-blur-md border-none">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-md ${visual.badgeBg}`}
+            >
+              <MapPin className="h-3.5 w-3.5" aria-hidden />
               {trip.destination.name}, {trip.destination.country}
-            </Badge>
-            <fieldset className="flex items-center gap-1 bg-black/30 p-1 rounded-xl backdrop-blur-md">
+            </span>
+
+            <fieldset className="flex items-center gap-0.5 bg-card/80 dark:bg-black/35 p-1 rounded-xl backdrop-blur-md border border-border dark:border-white/15">
               <legend className="sr-only">Giai đoạn chuyến đi</legend>
               {(["BEFORE", "DURING", "AFTER"] as const).map((p) => (
                 <button
@@ -51,72 +71,71 @@ export function TripHero({
                   key={p}
                   aria-pressed={trip.phase === p}
                   onClick={() => onChangePhase(p)}
-                  className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
-                    trip.phase === p ? "bg-white text-slate-900 shadow-sm" : "text-white/80 hover:bg-white/10"
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                    trip.phase === p
+                      ? "bg-primary text-primary-foreground shadow-xs font-bold dark:bg-white dark:text-slate-950"
+                      : "text-foreground/75 hover:text-foreground hover:bg-black/5 dark:text-white/75 dark:hover:text-white dark:hover:bg-white/10"
                   }`}
                 >
                   {PHASE_LABEL[p]}
                 </button>
               ))}
             </fieldset>
+
             {trip.travelStyle && (
-              <Badge className="bg-white/10 text-white backdrop-blur-md border-none">
-                Phong cách: {trip.travelStyle}
-              </Badge>
+              <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border ${visual.pillBg}`}>
+                {STYLE_LABEL[trip.travelStyle] ?? trip.travelStyle}
+              </span>
             )}
+
+            <span className={`font-mono px-2 py-0.5 rounded-md text-[10px] border ${visual.pillBg}`}>
+              {trip.id}
+            </span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">{trip.name}</h1>
+          <h1 className={`font-display text-2xl sm:text-4xl font-semibold tracking-tight ${visual.titleText}`}>
+            {trip.name}
+          </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-blue-100">
-            <div className="flex items-center gap-1.5">
-              <Calendar className="h-4 w-4" aria-hidden />
+          <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-medium">
+            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl backdrop-blur-md border ${visual.pillBg}`}>
+              <Calendar className="h-4 w-4 text-primary" aria-hidden />
               <span>{formatDateRange(trip.startDate, trip.endDate)}</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <Users className="h-4 w-4" aria-hidden />
+            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl backdrop-blur-md border ${visual.pillBg}`}>
+              <Users className="h-4 w-4 text-primary" aria-hidden />
               <span>{trip.travelers} thành viên</span>
             </div>
             {trip.budget != null && (
-              <div className="flex items-center gap-1.5">
-                <DollarSign className="h-4 w-4" aria-hidden />
+              <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl backdrop-blur-md border tabular-nums ${visual.pillBg}`}>
+                <DollarSign className="h-4 w-4 text-primary" aria-hidden />
                 <span>Ngân sách: {formatCurrency(trip.budget, trip.currency)}</span>
               </div>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap md:flex-col gap-2 shrink-0">
+        <div className="flex flex-wrap lg:flex-col items-stretch gap-2.5 shrink-0">
           {canGenerate && (
             <Button
               onClick={onGenerate}
               disabled={isGenerating}
-              className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold gap-2 shadow-lg"
+              className="font-bold gap-2 shadow-sm rounded-xl cursor-pointer"
             >
               <Sparkles className="h-4 w-4" />
-              {isGenerating ? "AI đang lên lịch..." : "Sinh lịch trình tự động"}
+              {isGenerating ? "Đang lên lịch trình..." : "Tạo lịch trình gợi ý"}
             </Button>
           )}
 
           {trip.phase === "AFTER" && (
             <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                onClick={onReview}
-                className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold gap-1.5 shadow"
-              >
-                <ThumbsUp className="h-3.5 w-3.5" /> Đánh giá địa điểm
+              <Button size="sm" variant="outline" onClick={onReview} className="bg-card/85 dark:bg-white/15 font-semibold gap-1.5 rounded-xl">
+                <ThumbsUp className="h-3.5 w-3.5" /> Đánh giá điểm đến
               </Button>
               {onRecap && (
-                <Button
-                  size="sm"
-                  onClick={onRecap}
-                  disabled={isGeneratingRecap}
-                  className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 hover:from-amber-400 hover:to-orange-500 text-slate-900 font-bold gap-1.5 shadow"
-                  title="AI tự động tổng hợp chi phí, địa điểm và đánh giá để viết bài review lên Cộng đồng"
-                >
+                <Button size="sm" onClick={onRecap} disabled={isGeneratingRecap} className="font-semibold gap-1.5 shadow-sm rounded-xl">
                   <Sparkles className="h-3.5 w-3.5" />
-                  {isGeneratingRecap ? "AI đang soạn bài..." : "AI Viết Review Tổng Kết"}
+                  {isGeneratingRecap ? "Đang soạn bài..." : "Soạn bài chia sẻ"}
                 </Button>
               )}
             </div>
@@ -124,18 +143,18 @@ export function TripHero({
 
           <div className="flex gap-2">
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               onClick={onDuplicate}
-              className="bg-white/20 hover:bg-white/30 text-white border-none gap-1.5"
+              className="flex-1 bg-card/85 dark:bg-white/12 dark:text-white dark:border-white/15 gap-1.5 rounded-xl"
             >
               <Copy className="h-3.5 w-3.5" /> Nhân bản
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               onClick={onDelete}
-              className="bg-white/10 hover:bg-rose-500/80 text-white border-none gap-1.5"
+              className="bg-card/85 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40 dark:bg-white/12 dark:hover:bg-rose-600 dark:text-white dark:border-white/15 gap-1.5 rounded-xl"
             >
               <Trash2 className="h-3.5 w-3.5" /> Xoá
             </Button>

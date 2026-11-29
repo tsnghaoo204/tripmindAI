@@ -10,14 +10,12 @@ import com.tripmind.entities.DestinationEntity;
 import com.tripmind.entities.ItineraryDayEntity;
 import com.tripmind.entities.TripEntity;
 import com.tripmind.entities.UserEntity;
-import com.tripmind.entities.UserPreferencesEntity;
 import com.tripmind.enums.TripPhase;
 import com.tripmind.exceptions.AppException;
 import com.tripmind.exceptions.ErrorCode;
 import com.tripmind.repositories.ActivityRepository;
 import com.tripmind.repositories.ExpenseRepository;
 import com.tripmind.repositories.TripRepository;
-import com.tripmind.repositories.UserPreferencesRepository;
 import com.tripmind.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +39,6 @@ public class TripServiceImpl implements TripService {
 
     private final TripRepository tripRepository;
     private final UserRepository userRepository;
-    private final UserPreferencesRepository userPreferencesRepository;
     private final ExpenseRepository expenseRepository;
     private final ActivityRepository activityRepository;
     private final DestinationService destinationService;
@@ -51,7 +48,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     @Transactional
-    public TripResponse createTrip(Long userId, CreateTripRequest request) {
+    public TripResponse createTrip(String userId, CreateTripRequest request) {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "User not found with ID: " + userId));
 
@@ -66,10 +63,10 @@ public class TripServiceImpl implements TripService {
         );
 
         // Trường nào người dùng không chọn ở bước tạo chuyến thì lấy mặc định của tài khoản.
-        UserPreferencesEntity defaults = userPreferencesRepository.findByUserId(userId).orElse(null);
+        List<String> defaultPrefs = user.getPreferences() == null ? List.of() : user.getPreferences();
         List<String> preferences = request.getPreferences() != null
                 ? normalize(request.getPreferences())
-                : defaults == null ? new ArrayList<>() : new ArrayList<>(defaults.getPreferences());
+                : new ArrayList<>(defaultPrefs);
 
         TripEntity trip = TripEntity.builder()
                 .user(user)
@@ -80,10 +77,9 @@ public class TripServiceImpl implements TripService {
                 .travelers((short) request.getTravelers())
                 .budget(request.getBudget())
                 .currency(request.getCurrency() != null ? request.getCurrency() : "VND")
-                .travelStyle(request.getTravelStyle() != null ? request.getTravelStyle()
-                        : defaults == null ? null : defaults.getTravelStyle())
+                .travelStyle(request.getTravelStyle() != null ? request.getTravelStyle() : user.getTravelStyle())
                 .budgetPreference(request.getBudgetPreference() != null ? request.getBudgetPreference()
-                        : defaults == null ? null : defaults.getBudgetPreference())
+                        : user.getBudgetPreference())
                 .preferences(preferences)
                 .groupProfile(group)
                 .travelPlan(request.getTravelPlan() == null ? TravelPlan.empty() : request.getTravelPlan())
@@ -96,14 +92,13 @@ public class TripServiceImpl implements TripService {
         }
 
         // Người dùng mới chưa có sở thích mặc định: lấy luôn lựa chọn của chuyến đầu tiên.
-        if (defaults == null && (trip.getTravelStyle() != null || trip.getBudgetPreference() != null
+        boolean noUserDefaults = user.getTravelStyle() == null && user.getBudgetPreference() == null && defaultPrefs.isEmpty();
+        if (noUserDefaults && (trip.getTravelStyle() != null || trip.getBudgetPreference() != null
                 || !preferences.isEmpty())) {
-            userPreferencesRepository.save(UserPreferencesEntity.builder()
-                    .user(user)
-                    .travelStyle(trip.getTravelStyle())
-                    .budgetPreference(trip.getBudgetPreference())
-                    .preferences(new ArrayList<>(preferences))
-                    .build());
+            user.setTravelStyle(trip.getTravelStyle());
+            user.setBudgetPreference(trip.getBudgetPreference());
+            user.setPreferences(new ArrayList<>(preferences));
+            userRepository.save(user);
         }
 
         trip = tripRepository.save(trip);
@@ -113,20 +108,20 @@ public class TripServiceImpl implements TripService {
 
     @Override
     @Transactional(readOnly = true)
-    public TripEntity getOwnedTrip(Long userId, Long tripId) {
+    public TripEntity getOwnedTrip(String userId, String tripId) {
         return tripRepository.findByIdAndUserId(tripId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Trip not found or access denied"));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public TripResponse getTrip(Long userId, Long tripId) {
+    public TripResponse getTrip(String userId, String tripId) {
         return tripMapper.toDetail(getOwnedTrip(userId, tripId));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<TripResponse> getTrips(Long userId, TripPhase phase) {
+    public List<TripResponse> getTrips(String userId, TripPhase phase) {
         List<TripEntity> trips = tripRepository.findByUserIdOrderByStartDateDesc(userId).stream()
                 .filter(trip -> phase == null || tripClock.phase(trip) == phase)
                 .toList();
@@ -135,7 +130,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     @Transactional
-    public TripResponse updateTrip(Long userId, Long tripId, UpdateTripRequest request) {
+    public TripResponse updateTrip(String userId, String tripId, UpdateTripRequest request) {
         TripEntity trip = getOwnedTrip(userId, tripId);
         if (request.getName() != null && !request.getName().isBlank()) {
             trip.setName(request.getName().trim());
@@ -195,7 +190,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     @Transactional
-    public TripResponse updatePhase(Long userId, Long tripId, TripPhase phase) {
+    public TripResponse updatePhase(String userId, String tripId, TripPhase phase) {
         TripEntity trip = getOwnedTrip(userId, tripId);
         trip.setPhaseOverride(phase);
         trip = tripRepository.save(trip);
@@ -205,7 +200,7 @@ public class TripServiceImpl implements TripService {
 
     @Override
     @Transactional
-    public void deleteTrip(Long userId, Long tripId) {
+    public void deleteTrip(String userId, String tripId) {
         TripEntity trip = getOwnedTrip(userId, tripId);
         tripRepository.delete(trip);
         log.info("Deleted trip ID={} for user ID={}", tripId, userId);

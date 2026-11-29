@@ -81,19 +81,19 @@ class ItineraryServiceTest {
 
     @BeforeEach
     void setUp() {
-        user = UserEntity.builder().id(1L).email("user@tripmind.ai").name("User").build();
-        trip = TripEntity.builder().id(10L).user(user).name("Du lịch Đà Nẵng").currency("VND").build();
-        day1 = ItineraryDayEntity.builder().id(100L).trip(trip).dayNumber((short) 1).date(LocalDate.now()).build();
+        user = UserEntity.builder().id("USER0000001").email("user@tripmind.ai").name("User").build();
+        trip = TripEntity.builder().id("TRIP0000010").user(user).name("Du lịch Đà Nẵng").currency("VND").build();
+        day1 = ItineraryDayEntity.builder().id("DAY0000100").trip(trip).dayNumber((short) 1).date(LocalDate.now()).build();
 
         placeA = PlaceEntity.builder()
-                .id(501L)
+                .id("PLACE0000501")
                 .name("Cầu Rồng")
                 .latitude(new BigDecimal("16.0610"))
                 .longitude(new BigDecimal("108.2274"))
                 .build();
 
         placeB = PlaceEntity.builder()
-                .id(502L)
+                .id("PLACE0000502")
                 .name("Bãi biển Mỹ Khê")
                 .latitude(new BigDecimal("16.0592"))
                 .longitude(new BigDecimal("108.2435"))
@@ -104,7 +104,7 @@ class ItineraryServiceTest {
     @DisplayName("Should get full itinerary with calculated distance between spots")
     void shouldGetFullItineraryWithDistances() {
         ActivityEntity act1 = ActivityEntity.builder()
-                .id(1L)
+                .id("ACT0000001")
                 .itineraryDay(day1)
                 .orderIndex((short) 0)
                 .title("Check-in Cầu Rồng")
@@ -113,7 +113,7 @@ class ItineraryServiceTest {
                 .build();
 
         ActivityEntity act2 = ActivityEntity.builder()
-                .id(2L)
+                .id("ACT0000002")
                 .itineraryDay(day1)
                 .orderIndex((short) 1)
                 .title("Tắm biển Mỹ Khê")
@@ -122,11 +122,11 @@ class ItineraryServiceTest {
                 .transportationMode("MOTORBIKE")
                 .build();
 
-        when(tripRepository.findByIdAndUserId(10L, 1L)).thenReturn(Optional.of(trip));
-        when(itineraryDayRepository.findByTripIdOrderByDayNumberAsc(10L)).thenReturn(List.of(day1));
-        when(activityRepository.findWithPlacesByTripId(10L)).thenReturn(List.of(act1, act2));
+        when(tripRepository.findByIdAndUserId("TRIP0000010", "USER0000001")).thenReturn(Optional.of(trip));
+        when(itineraryDayRepository.findByTripIdOrderByDayNumberAsc("TRIP0000010")).thenReturn(List.of(day1));
+        when(activityRepository.findWithPlacesByTripId("TRIP0000010")).thenReturn(List.of(act1, act2));
 
-        ItineraryResponse response = itineraryService.getItinerary(1L, 10L);
+        ItineraryResponse response = itineraryService.getItinerary("USER0000001", "TRIP0000010");
 
         assertThat(response).isNotNull();
         assertThat(response.getDays()).hasSize(1);
@@ -146,22 +146,22 @@ class ItineraryServiceTest {
     @DisplayName("Should add activity with auto-incremented orderIndex")
     void shouldAddActivitySuccessfully() {
         CreateActivityRequest request = CreateActivityRequest.builder()
-                .dayId(100L)
+                .dayId("DAY0000100")
                 .title("Ăn bánh mì")
                 .activityType(ActivityType.FOOD)
                 .estimatedCost(30000L)
                 .build();
 
-        when(tripRepository.findByIdAndUserId(10L, 1L)).thenReturn(Optional.of(trip));
-        when(itineraryDayRepository.findById(100L)).thenReturn(Optional.of(day1));
-        when(activityRepository.findMaxOrderIndexByItineraryDayId(100L)).thenReturn((short) 2);
+        when(tripRepository.findByIdAndUserId("TRIP0000010", "USER0000001")).thenReturn(Optional.of(trip));
+        when(itineraryDayRepository.findById("DAY0000100")).thenReturn(Optional.of(day1));
+        when(activityRepository.findMaxOrderIndexByItineraryDayId("DAY0000100")).thenReturn((short) 2);
         when(activityRepository.save(any(ActivityEntity.class))).thenAnswer(i -> {
             ActivityEntity saved = i.getArgument(0);
-            saved.setId(99L);
+            saved.setId("ACT0000099");
             return saved;
         });
 
-        ActivityResponse response = itineraryService.addActivity(1L, 10L, request);
+        ActivityResponse response = itineraryService.addActivity("USER0000001", "TRIP0000010", request);
 
         assertThat(response).isNotNull();
         assertThat(response.getOrderIndex()).isEqualTo((short) 3); // 2 + 1
@@ -172,9 +172,9 @@ class ItineraryServiceTest {
     @Test
     @DisplayName("Trip of another user is reported as not found (BR-104), never forbidden")
     void shouldReturnNotFoundWhenAccessingOtherUserTrip() {
-        when(tripRepository.findByIdAndUserId(10L, 999L)).thenReturn(Optional.empty());
+        when(tripRepository.findByIdAndUserId("TRIP0000010", "USER0000999")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> itineraryService.getItinerary(999L, 10L))
+        assertThatThrownBy(() -> itineraryService.getItinerary("USER0000999", "TRIP0000010"))
                 .isInstanceOf(AppException.class)
                 .extracting("errorCode").isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
     }
@@ -182,12 +182,12 @@ class ItineraryServiceTest {
     @Test
     @DisplayName("Reorder list with a duplicated id is rejected with REORDER_SET_MISMATCH (BR-205)")
     void shouldRejectDuplicateIdsInReorder() {
-        ActivityEntity act1 = ActivityEntity.builder().id(1L).itineraryDay(day1).orderIndex((short) 0).title("Act 1").build();
-        ActivityEntity act2 = ActivityEntity.builder().id(2L).itineraryDay(day1).orderIndex((short) 1).title("Act 2").build();
-        when(itineraryDayRepository.findByIdAndUserId(100L, 1L)).thenReturn(Optional.of(day1));
-        when(activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(100L)).thenReturn(List.of(act1, act2));
+        ActivityEntity act1 = ActivityEntity.builder().id("ACT0000001").itineraryDay(day1).orderIndex((short) 0).title("Act 1").build();
+        ActivityEntity act2 = ActivityEntity.builder().id("ACT0000002").itineraryDay(day1).orderIndex((short) 1).title("Act 2").build();
+        when(itineraryDayRepository.findByIdAndUserId("DAY0000100", "USER0000001")).thenReturn(Optional.of(day1));
+        when(activityRepository.findByItineraryDayIdOrderByOrderIndexAsc("DAY0000100")).thenReturn(List.of(act1, act2));
 
-        assertThatThrownBy(() -> itineraryService.reorderActivities(1L, 100L, List.of(1L, 1L)))
+        assertThatThrownBy(() -> itineraryService.reorderActivities("USER0000001", "DAY0000100", List.of("ACT0000001", "ACT0000001")))
                 .isInstanceOf(AppException.class)
                 .extracting("errorCode").isEqualTo(ErrorCode.REORDER_SET_MISMATCH);
         verify(activityRepository, never()).saveAll(any());
@@ -197,13 +197,13 @@ class ItineraryServiceTest {
     @DisplayName("End time before start time is rejected (BR-206)")
     void shouldRejectEndBeforeStart() {
         CreateActivityRequest request = CreateActivityRequest.builder()
-                .dayId(100L).title("Bao tang").activityType(ActivityType.SIGHTSEEING)
+                .dayId("DAY0000100").title("Bao tang").activityType(ActivityType.SIGHTSEEING)
                 .startTime(java.time.LocalTime.of(10, 0)).endTime(java.time.LocalTime.of(9, 0))
                 .build();
-        when(tripRepository.findByIdAndUserId(10L, 1L)).thenReturn(Optional.of(trip));
-        when(itineraryDayRepository.findById(100L)).thenReturn(Optional.of(day1));
+        when(tripRepository.findByIdAndUserId("TRIP0000010", "USER0000001")).thenReturn(Optional.of(trip));
+        when(itineraryDayRepository.findById("DAY0000100")).thenReturn(Optional.of(day1));
 
-        assertThatThrownBy(() -> itineraryService.addActivity(1L, 10L, request))
+        assertThatThrownBy(() -> itineraryService.addActivity("USER0000001", "TRIP0000010", request))
                 .isInstanceOf(AppException.class)
                 .extracting("errorCode").isEqualTo(ErrorCode.INVALID_TIME_RANGE);
     }
@@ -211,10 +211,10 @@ class ItineraryServiceTest {
     @Test
     @DisplayName("Skipping an activity requires a reason (FR-1004)")
     void shouldRequireSkipReason() {
-        ActivityEntity act = ActivityEntity.builder().id(1L).itineraryDay(day1).orderIndex((short) 0).title("Act").build();
-        when(activityRepository.findByIdAndUserId(1L, 1L)).thenReturn(Optional.of(act));
+        ActivityEntity act = ActivityEntity.builder().id("ACT0000001").itineraryDay(day1).orderIndex((short) 0).title("Act").build();
+        when(activityRepository.findByIdAndUserId("ACT0000001", "USER0000001")).thenReturn(Optional.of(act));
 
-        assertThatThrownBy(() -> itineraryService.updateActivity(1L, 1L,
+        assertThatThrownBy(() -> itineraryService.updateActivity("USER0000001", "ACT0000001",
                 UpdateActivityRequest.builder().status(ActivityStatus.SKIPPED).build()))
                 .isInstanceOf(AppException.class)
                 .extracting("errorCode").isEqualTo(ErrorCode.VALIDATION_ERROR);
@@ -223,13 +223,13 @@ class ItineraryServiceTest {
     @Test
     @DisplayName("Should reorder activities correctly")
     void shouldReorderActivities() {
-        ActivityEntity act1 = ActivityEntity.builder().id(1L).itineraryDay(day1).orderIndex((short) 0).title("Act 1").build();
-        ActivityEntity act2 = ActivityEntity.builder().id(2L).itineraryDay(day1).orderIndex((short) 1).title("Act 2").build();
+        ActivityEntity act1 = ActivityEntity.builder().id("ACT0000001").itineraryDay(day1).orderIndex((short) 0).title("Act 1").build();
+        ActivityEntity act2 = ActivityEntity.builder().id("ACT0000002").itineraryDay(day1).orderIndex((short) 1).title("Act 2").build();
 
-        when(itineraryDayRepository.findByIdAndUserId(100L, 1L)).thenReturn(Optional.of(day1));
-        when(activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(100L)).thenReturn(new ArrayList<>(List.of(act1, act2)));
+        when(itineraryDayRepository.findByIdAndUserId("DAY0000100", "USER0000001")).thenReturn(Optional.of(day1));
+        when(activityRepository.findByItineraryDayIdOrderByOrderIndexAsc("DAY0000100")).thenReturn(new ArrayList<>(List.of(act1, act2)));
 
-        ItineraryDayResponse response = itineraryService.reorderActivities(1L, 100L, List.of(2L, 1L));
+        ItineraryDayResponse response = itineraryService.reorderActivities("USER0000001", "DAY0000100", List.of("ACT0000002", "ACT0000001"));
 
         assertThat(response).isNotNull();
         assertThat(act2.getOrderIndex()).isEqualTo((short) 0);
@@ -239,13 +239,13 @@ class ItineraryServiceTest {
     @Test
     @DisplayName("Should delete activity and reindex remaining items")
     void shouldDeleteActivityAndReindex() {
-        ActivityEntity act1 = ActivityEntity.builder().id(1L).itineraryDay(day1).orderIndex((short) 0).title("Act 1").build();
-        ActivityEntity act2 = ActivityEntity.builder().id(2L).itineraryDay(day1).orderIndex((short) 1).title("Act 2").build();
+        ActivityEntity act1 = ActivityEntity.builder().id("ACT0000001").itineraryDay(day1).orderIndex((short) 0).title("Act 1").build();
+        ActivityEntity act2 = ActivityEntity.builder().id("ACT0000002").itineraryDay(day1).orderIndex((short) 1).title("Act 2").build();
 
-        when(activityRepository.findByIdAndUserId(1L, 1L)).thenReturn(Optional.of(act1));
-        when(activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(100L)).thenReturn(List.of(act2));
+        when(activityRepository.findByIdAndUserId("ACT0000001", "USER0000001")).thenReturn(Optional.of(act1));
+        when(activityRepository.findByItineraryDayIdOrderByOrderIndexAsc("DAY0000100")).thenReturn(List.of(act2));
 
-        itineraryService.deleteActivity(1L, 1L);
+        itineraryService.deleteActivity("USER0000001", "ACT0000001");
 
         verify(activityRepository).delete(act1);
         verify(activityRepository).flush();

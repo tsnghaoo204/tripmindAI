@@ -32,7 +32,7 @@ export function EditTripDialog({ trip, onClose }: { trip: AdminTripRow | null; o
   }, [trip])
 
   const updateMutation = useMutation({
-    mutationFn: (tripId: number) =>
+    mutationFn: (tripId: string) =>
       adminApi.updateTrip(tripId, { name: name.trim(), phase, budget: budget ? Number(budget) : undefined }),
     onSuccess: () => {
       toast.success("Đã cập nhật thông tin chuyến đi!")

@@ -42,7 +42,7 @@ public class AdminKnowledgeController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Xem chi tiết một tri thức du lịch")
-    public ResponseEntity<ApiResponse<KnowledgeResponse>> getKnowledge(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<KnowledgeResponse>> getKnowledge(@PathVariable String id) {
         return ResponseEntity.ok(ApiResponse.ok(knowledgeService.findById(id)));
     }
 
@@ -63,21 +63,21 @@ public class AdminKnowledgeController {
     @PutMapping("/{id}")
     @Operation(summary = "Cập nhật tri thức du lịch")
     public ResponseEntity<ApiResponse<KnowledgeResponse>> updateKnowledge(
-            @PathVariable Long id,
+            @PathVariable String id,
             @Valid @RequestBody KnowledgeRequest request) {
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật tri thức thành công", knowledgeService.update(id, request)));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Xóa tri thức du lịch khỏi dataset")
-    public ResponseEntity<ApiResponse<Void>> deleteKnowledge(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteKnowledge(@PathVariable String id) {
         knowledgeService.delete(id);
         return ResponseEntity.ok(ApiResponse.ok("Xóa tri thức thành công", null));
     }
 
     @PatchMapping("/{id}/toggle")
     @Operation(summary = "Bật/tắt trạng thái sử dụng cho AI")
-    public ResponseEntity<ApiResponse<KnowledgeResponse>> toggleActive(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<KnowledgeResponse>> toggleActive(@PathVariable String id) {
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật trạng thái thành công", knowledgeService.toggleActive(id)));
     }
 }

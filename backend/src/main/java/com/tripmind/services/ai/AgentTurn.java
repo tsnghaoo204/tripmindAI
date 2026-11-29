@@ -23,17 +23,17 @@ public class AgentTurn {
 
     public static final String CONTEXT_KEY = "turn";
 
-    private final Long userId;
-    private final Long tripId;
-    private final Long conversationId;
+    private final String userId;
+    private final String tripId;
+    private final String conversationId;
     private final Instant deadline;
     private final AgentEventSink sink;
 
     /** Mã các dòng {@code ai_tool_executions} của lượt này, theo thứ tự chạy. */
-    private final List<Long> executionIds = new CopyOnWriteArrayList<>();
+    private final List<String> executionIds = new CopyOnWriteArrayList<>();
     /** Kết quả đã có theo (tên công cụ, tham số) để chặn gọi lặp (BR-503). */
     private final Map<String, String> resultsByCall = new ConcurrentHashMap<>();
-    private final List<Long> proposalIds = new CopyOnWriteArrayList<>();
+    private final List<String> proposalIds = new CopyOnWriteArrayList<>();
     /** Tệp đính kèm theo loại: "places", "checklist"... */
     private final Map<String, JsonNode> attachments = Collections.synchronizedMap(new LinkedHashMap<>());
     /** Mã ngoài của các địa điểm công cụ tìm kiếm đã trả trong lượt này. */
@@ -42,7 +42,7 @@ public class AgentTurn {
     private boolean cancelled;
     private int writers;
 
-    public AgentTurn(Long userId, Long tripId, Long conversationId, Instant deadline, AgentEventSink sink) {
+    public AgentTurn(String userId, String tripId, String conversationId, Instant deadline, AgentEventSink sink) {
         this.userId = userId;
         this.tripId = tripId;
         this.conversationId = conversationId;

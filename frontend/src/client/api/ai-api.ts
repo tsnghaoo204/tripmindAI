@@ -25,7 +25,7 @@ export interface ChatToolEndEvent {
   status?: string
 }
 export interface ChatProposalEvent {
-  proposalId: number
+  proposalId: string
   summary: string
   estimatedCostDelta: number
   travelTimeDelta: number
@@ -33,8 +33,8 @@ export interface ChatProposalEvent {
   changes: number
 }
 export interface ChatDoneEvent {
-  messageId: number
-  conversationId: number
+  messageId: string
+  conversationId: string
 }
 export interface StreamErrorEvent {
   code?: string
@@ -65,33 +65,33 @@ function toApiError(err: unknown): ApiError {
 }
 
 export const aiApi = {
-  getConversations: (tripId: number) => request<Conversation[]>(`/api/trips/${tripId}/ai/conversations`),
+  getConversations: (tripId: string) => request<Conversation[]>(`/api/trips/${tripId}/ai/conversations`),
 
-  getMessages: (conversationId: number) => request<ChatMessage[]>(`/api/conversations/${conversationId}/messages`),
+  getMessages: (conversationId: string) => request<ChatMessage[]>(`/api/conversations/${conversationId}/messages`),
 
-  getProposal: (proposalId: number) => request<Proposal>(`/api/proposals/${proposalId}`),
+  getProposal: (proposalId: string) => request<Proposal>(`/api/proposals/${proposalId}`),
 
-  applyProposal: (tripId: number, proposalId: number) =>
+  applyProposal: (tripId: string, proposalId: string) =>
     request<ApplyProposalResponse>(`/api/trips/${tripId}/ai/apply`, { method: "POST", data: { proposalId } }),
 
-  rejectProposal: (proposalId: number) => request<Proposal>(`/api/proposals/${proposalId}/reject`, { method: "POST" }),
+  rejectProposal: (proposalId: string) => request<Proposal>(`/api/proposals/${proposalId}/reject`, { method: "POST" }),
 
-  previewUndo: (tripId: number, proposalId: number) =>
+  previewUndo: (tripId: string, proposalId: string) =>
     request<UndoProposalResponse>(`/api/trips/${tripId}/ai/undo/${proposalId}/preview`),
 
-  undoProposal: (tripId: number, proposalId: number) =>
+  undoProposal: (tripId: string, proposalId: string) =>
     request<UndoProposalResponse>(`/api/trips/${tripId}/ai/undo`, { method: "POST", data: { proposalId } }),
 
-  getExplanation: (activityId: number) => request<ExplanationResponse>(`/api/activities/${activityId}/explanation`),
+  getExplanation: (activityId: string) => request<ExplanationResponse>(`/api/activities/${activityId}/explanation`),
 
-  startGenerateItinerary: (tripId: number) =>
+  startGenerateItinerary: (tripId: string) =>
     request<GenerateJobStatus>(`/api/trips/${tripId}/ai/generate`, { method: "POST" }),
 
-  getGenerateStatus: (tripId: number, jobId: string) =>
+  getGenerateStatus: (tripId: string, jobId: string) =>
     request<GenerateJobStatus>(`/api/trips/${tripId}/ai/generate/${jobId}`),
 
   /** Streams generation progress; returns an abort function. */
-  streamGenerateStatus: (tripId: number, jobId: string, callbacks: GenerateCallbacks): (() => void) => {
+  streamGenerateStatus: (tripId: string, jobId: string, callbacks: GenerateCallbacks): (() => void) => {
     const controller = new AbortController()
     let finished = false
 
@@ -125,7 +125,7 @@ export const aiApi = {
   },
 
   /** Streams one assistant turn; returns an abort function. */
-  streamChat: (tripId: number, data: { message: string; conversationId?: number }, callbacks: ChatCallbacks) => {
+  streamChat: (tripId: string, data: { message: string; conversationId?: string }, callbacks: ChatCallbacks) => {
     const controller = new AbortController()
     let finished = false
     const finish = (fn: () => void) => {

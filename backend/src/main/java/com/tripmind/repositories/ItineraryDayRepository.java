@@ -10,12 +10,12 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ItineraryDayRepository extends JpaRepository<ItineraryDayEntity, Long> {
+public interface ItineraryDayRepository extends JpaRepository<ItineraryDayEntity, String> {
 
-    List<ItineraryDayEntity> findByTripIdOrderByDayNumberAsc(Long tripId);
+    List<ItineraryDayEntity> findByTripIdOrderByDayNumberAsc(String tripId);
 
-    Optional<ItineraryDayEntity> findByTripIdAndDayNumber(Long tripId, short dayNumber);
+    Optional<ItineraryDayEntity> findByTripIdAndDayNumber(String tripId, short dayNumber);
 
     @Query("SELECT d FROM ItineraryDayEntity d WHERE d.id = :id AND d.trip.user.id = :userId")
-    Optional<ItineraryDayEntity> findByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
+    Optional<ItineraryDayEntity> findByIdAndUserId(@Param("id") String id, @Param("userId") String userId);
 }

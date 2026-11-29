@@ -3,7 +3,7 @@ import { PROMPT_MAX_LENGTH } from "./validation"
 
 export interface ParsedTripPlan {
   title: string
-  destinationId: number | null
+  destinationId: string | null
   destinationName: string
   isCustomDestination: boolean
   customDestinationName: string
@@ -39,7 +39,7 @@ export interface ParsedTripPlan {
  */
 export async function parseTripPromptWithAi(
   prompt: string,
-  availableDestinations: Array<{ id: number; name: string }> = [],
+  availableDestinations: Array<{ id: string; name: string }> = [],
 ): Promise<ParsedTripPlan> {
   const p = prompt.trim().slice(0, PROMPT_MAX_LENGTH)
 
@@ -115,7 +115,7 @@ export async function parseTripPromptWithAi(
  */
 export function parseTripPromptDynamic(
   prompt: string,
-  availableDestinations: Array<{ id: number; name: string }> = [],
+  availableDestinations: Array<{ id: string; name: string }> = [],
 ): ParsedTripPlan {
   const p = prompt.trim()
   const pLower = p.toLowerCase()
@@ -136,7 +136,7 @@ export function parseTripPromptDynamic(
   }
 
   // Tìm trong danh mục CSDL nhận từ backend nếu có
-  let matchedDestId: number | null = null
+  let matchedDestId: string | null = null
   let isCustom = false
 
   if (extractedDest) {

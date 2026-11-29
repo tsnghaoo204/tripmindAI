@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /** Truy một hoạt động do AI tạo về đề xuất, công cụ đã chạy và ứng viên bị loại. */
@@ -33,7 +34,7 @@ public class ExplanationService {
     private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
-    public ExplanationResponse explain(Long userId, Long activityId) {
+    public ExplanationResponse explain(String userId, String activityId) {
         ActivityEntity activity = activityRepository.findByIdAndUserId(activityId, userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Activity not found or access denied: " + activityId));
         ExplanationResponse.ExplanationResponseBuilder response = ExplanationResponse.builder()
@@ -51,9 +52,9 @@ public class ExplanationService {
         }
         AiProposalEntity proposal = found.get();
         JsonNode evidence = proposal.getEvidence();
-        List<Long> executionIds = new ArrayList<>();
+        List<String> executionIds = new ArrayList<>();
         if (evidence != null && evidence.has("toolExecutionIds")) {
-            evidence.get("toolExecutionIds").forEach(id -> executionIds.add(id.asLong()));
+            evidence.get("toolExecutionIds").forEach(id -> executionIds.add(id.asText()));
         }
         List<ToolExecutionResponse> tools = executionIds.isEmpty() ? List.of()
                 : executionRepository.findByIdInOrderByIdAsc(executionIds).stream()
@@ -79,7 +80,7 @@ public class ExplanationService {
         ProposalApplyService.UndoLog undo = objectMapper.convertValue(proposal.getUndo(), ProposalApplyService.UndoLog.class);
         List<ProposalChange> changes = proposalService.changesOf(proposal);
         for (ProposalApplyService.UndoOp op : undo.ops()) {
-            if (op instanceof ProposalApplyService.UndoOp.Created created && created.activityId() == activity.getId()
+            if (op instanceof ProposalApplyService.UndoOp.Created created && Objects.equals(created.activityId(), activity.getId())
                     && created.changeIndex() < changes.size()) {
                 return changes.get(created.changeIndex()).reason();
             }

@@ -18,8 +18,8 @@ import java.util.Map;
 public class ItineraryJobPayload {
 
     private String id;
-    private Long userId;
-    private Long tripId;
+    private String userId;
+    private String tripId;
 
     @Builder.Default
     private Instant createdAt = Instant.now();

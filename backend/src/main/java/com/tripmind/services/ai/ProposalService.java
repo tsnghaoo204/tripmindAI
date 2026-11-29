@@ -72,7 +72,7 @@ public class ProposalService {
             @ToolParam(description = "ADD, REMOVE, UPDATE or REORDER") String op,
             @ToolParam(description = "ADD: target day. UPDATE: move to this day (optional). REORDER: the day", required = false)
             Integer dayNumber,
-            @ToolParam(description = "REMOVE/UPDATE: id from get_itinerary", required = false) Long activityId,
+            @ToolParam(description = "REMOVE/UPDATE: id from get_itinerary", required = false) String activityId,
             @ToolParam(description = "ADD (required) / UPDATE: activity title in Vietnamese", required = false) String title,
             @ToolParam(description = "ADD: SIGHTSEEING, FOOD, TRANSPORT, ACCOMMODATION, REST or OTHER", required = false)
             String activityType,
@@ -84,14 +84,14 @@ public class ProposalService {
             Long estimatedCost,
             @ToolParam(required = false) String notes,
             @ToolParam(description = "REORDER: every activity id of the day in the new order", required = false)
-            List<Long> activityIds,
+            List<String> activityIds,
             @ToolParam(description = "Why this change, in Vietnamese") String reason) {
     }
 
     public record Rejection(int index, String op, String reason) {
     }
 
-    public record CreateResult(Long proposalId, int accepted, List<Rejection> rejected, Long costDelta,
+    public record CreateResult(String proposalId, int accepted, List<Rejection> rejected, Long costDelta,
                                Integer travelTimeDelta) {
     }
 
@@ -117,8 +117,8 @@ public class ProposalService {
 
     /** Hai thao tác REMOVE/UPDATE cùng nhắm một hoạt động thì kết quả phụ thuộc thứ tự: từ chối cả đề xuất. */
     private void checkDuplicateTargets(List<ChangeInput> inputs) {
-        Set<Long> seen = new HashSet<>();
-        Set<Long> duplicated = new TreeSet<>();
+        Set<String> seen = new HashSet<>();
+        Set<String> duplicated = new TreeSet<>();
         for (ChangeInput in : inputs) {
             String op = in.op() == null ? "" : in.op().trim().toUpperCase();
             if ((op.equals("REMOVE") || op.equals("UPDATE")) && in.activityId() != null && !seen.add(in.activityId())) {
@@ -138,7 +138,7 @@ public class ProposalService {
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Trip not found or access denied"));
         Map<Integer, ItineraryDayEntity> days = dayRepository.findByTripIdOrderByDayNumberAsc(trip.getId()).stream()
                 .collect(Collectors.toMap(d -> (int) d.getDayNumber(), Function.identity()));
-        Map<Long, ActivityEntity> activities = activityRepository
+        Map<String, ActivityEntity> activities = activityRepository
                 .findByItineraryDayTripIdOrderByItineraryDayDayNumberAscOrderIndexAsc(trip.getId()).stream()
                 .collect(Collectors.toMap(ActivityEntity::getId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
 
@@ -232,12 +232,12 @@ public class ProposalService {
     }
 
     @Transactional(readOnly = true)
-    public ProposalResponse get(Long userId, Long proposalId) {
+    public ProposalResponse get(String userId, String proposalId) {
         return toResponse(owned(userId, proposalId, null));
     }
 
     @Transactional
-    public ProposalResponse reject(Long userId, Long proposalId) {
+    public ProposalResponse reject(String userId, String proposalId) {
         AiProposalEntity proposal = owned(userId, proposalId, null);
         if (proposal.getStatus() != ProposalStatus.PENDING) {
             throw new AppException(ErrorCode.PROPOSAL_NOT_PENDING, "Proposal is " + proposal.getStatus());
@@ -257,7 +257,7 @@ public class ProposalService {
     }
 
     /** Đề xuất thuộc chuyến của người gọi (và đúng chuyến trong đường dẫn nếu có), ngược lại 404. */
-    AiProposalEntity owned(Long userId, Long proposalId, Long tripId) {
+    AiProposalEntity owned(String userId, String proposalId, String tripId) {
         AiProposalEntity proposal = proposalRepository.findById(proposalId)
                 .filter(p -> tripId == null || p.getTripId().equals(tripId))
                 .orElseThrow(() -> new AppException(ErrorCode.PROPOSAL_NOT_FOUND, "Proposal not found: " + proposalId));
@@ -322,12 +322,12 @@ public class ProposalService {
         return new Add(in.dayNumber(), in.title().strip(), type, place, start, end, cost, source, in.notes(), in.reason());
     }
 
-    private Remove buildRemove(ChangeInput in, Map<Long, ActivityEntity> activities) {
+    private Remove buildRemove(ChangeInput in, Map<String, ActivityEntity> activities) {
         ActivityEntity activity = requireOpenActivity(in.activityId(), activities);
         return new Remove(activity.getId(), snapshot(activity), in.reason());
     }
 
-    private Update buildUpdate(ChangeInput in, Map<Integer, ItineraryDayEntity> days, Map<Long, ActivityEntity> activities) {
+    private Update buildUpdate(ChangeInput in, Map<Integer, ItineraryDayEntity> days, Map<String, ActivityEntity> activities) {
         ActivityEntity activity = requireOpenActivity(in.activityId(), activities);
         Integer targetDay = in.dayNumber();
         if (targetDay != null && !days.containsKey(targetDay)) {
@@ -351,15 +351,15 @@ public class ProposalService {
                 snapshot(activity), in.reason());
     }
 
-    private Reorder buildReorder(ChangeInput in, Map<Integer, ItineraryDayEntity> days, Map<Long, ActivityEntity> activities) {
+    private Reorder buildReorder(ChangeInput in, Map<Integer, ItineraryDayEntity> days, Map<String, ActivityEntity> activities) {
         if (in.dayNumber() == null || !days.containsKey(in.dayNumber())) {
             throw new InvalidChange("DAY_NOT_FOUND");
         }
-        List<Long> current = activities.values().stream()
+        List<String> current = activities.values().stream()
                 .filter(a -> a.getItineraryDay().getDayNumber() == in.dayNumber())
                 .map(ActivityEntity::getId)
                 .toList();
-        List<Long> requested = in.activityIds() == null ? List.of() : in.activityIds();
+        List<String> requested = in.activityIds() == null ? List.of() : in.activityIds();
         if (requested.size() != current.size() || !new HashSet<>(requested).equals(new HashSet<>(current))) {
             throw new InvalidChange("REORDER_SET_MISMATCH");
         }
@@ -370,7 +370,7 @@ public class ProposalService {
     }
 
     /** FR-1009: không đề xuất sửa hoạt động đã xong hoặc đã bỏ. */
-    private ActivityEntity requireOpenActivity(Long id, Map<Long, ActivityEntity> activities) {
+    private ActivityEntity requireOpenActivity(String id, Map<String, ActivityEntity> activities) {
         ActivityEntity activity = id == null ? null : activities.get(id);
         if (activity == null) {
             throw new InvalidChange("ACTIVITY_NOT_FOUND");
@@ -407,7 +407,7 @@ public class ProposalService {
 
     /** Mô phỏng thứ tự các ngày bị ảnh hưởng trước và sau đề xuất, cộng chênh lệch phút di chuyển. */
     private int travelTimeDelta(List<ProposalChange> changes, Map<Integer, ItineraryDayEntity> days,
-                                Map<Long, ActivityEntity> activities) {
+                                Map<String, ActivityEntity> activities) {
         Map<Integer, List<Node>> before = new HashMap<>();
         for (ActivityEntity a : activities.values()) {
             before.computeIfAbsent((int) a.getItineraryDay().getDayNumber(), d -> new ArrayList<>()).add(Node.of(a));
@@ -415,22 +415,22 @@ public class ProposalService {
         Map<Integer, List<Node>> after = new HashMap<>();
         before.forEach((day, nodes) -> after.put(day, new ArrayList<>(nodes)));
         Set<Integer> affected = new HashSet<>();
-        int newKey = -1;
+        int newKey = 1;
         for (ProposalChange change : changes) {
             switch (change) {
                 case Add a -> {
                     affected.add(a.dayNumber());
-                    after.computeIfAbsent(a.dayNumber(), d -> new ArrayList<>()).add(new Node(newKey--,
+                    after.computeIfAbsent(a.dayNumber(), d -> new ArrayList<>()).add(new Node("NEW-" + (newKey++),
                             a.place() == null ? null : a.place().lat(), a.place() == null ? null : a.place().lng(), null));
                 }
                 case Remove r -> {
                     affected.add(r.before().dayNumber());
-                    after.getOrDefault(r.before().dayNumber(), new ArrayList<>()).removeIf(n -> n.id() == r.activityId());
+                    after.getOrDefault(r.before().dayNumber(), new ArrayList<>()).removeIf(n -> java.util.Objects.equals(n.id(), r.activityId()));
                 }
                 case Update u -> {
                     if (u.dayNumber() != null) {
                         List<Node> source = after.getOrDefault(u.before().dayNumber(), new ArrayList<>());
-                        Node moved = source.stream().filter(n -> n.id() == u.activityId()).findFirst().orElse(null);
+                        Node moved = source.stream().filter(n -> java.util.Objects.equals(n.id(), u.activityId())).findFirst().orElse(null);
                         source.remove(moved);
                         if (moved != null) {
                             after.computeIfAbsent(u.dayNumber(), d -> new ArrayList<>()).add(moved);
@@ -441,7 +441,7 @@ public class ProposalService {
                 }
                 case Reorder r -> {
                     affected.add(r.dayNumber());
-                    Map<Long, Node> byId = after.getOrDefault(r.dayNumber(), List.of()).stream()
+                    Map<String, Node> byId = after.getOrDefault(r.dayNumber(), List.of()).stream()
                             .collect(Collectors.toMap(Node::id, Function.identity()));
                     after.put(r.dayNumber(), r.activityIds().stream().map(byId::get).filter(Objects::nonNull)
                             .collect(Collectors.toCollection(ArrayList::new)));
@@ -470,7 +470,7 @@ public class ProposalService {
         return total;
     }
 
-    private record Node(long id, BigDecimal lat, BigDecimal lng, String mode) {
+    private record Node(String id, BigDecimal lat, BigDecimal lng, String mode) {
         static Node of(ActivityEntity a) {
             return new Node(a.getId(), a.getPlace() == null ? null : a.getPlace().getLatitude(),
                     a.getPlace() == null ? null : a.getPlace().getLongitude(), a.getTransportationMode());

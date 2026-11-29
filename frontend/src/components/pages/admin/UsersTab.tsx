@@ -39,7 +39,7 @@ export function UsersTab() {
   }, [users, search])
 
   const deleteMutation = useMutation({
-    mutationFn: (userId: number) => adminApi.deleteUser(userId),
+    mutationFn: (userId: string) => adminApi.deleteUser(userId),
     onSuccess: () => {
       setDeletingUser(null)
       toast.success("Đã xoá tài khoản người dùng thành công!")
@@ -60,33 +60,25 @@ export function UsersTab() {
 
   return (
     <Card className="overflow-hidden border-border/80 shadow-sm">
-      <div className="p-4 border-b bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 border-b border-border/70 bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-bold text-sm">
-              Danh sách tài khoản ({filtered.length} / {data?.totalElements ?? users.length})
-            </h3>
-            <Badge variant="secondary" className="text-[10px]">
-              Đầy đủ Thêm / Sửa / Xoá
-            </Badge>
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            Admin có thể tạo tài khoản, đổi quyền USER/ADMIN, khóa/mở và xoá tài khoản
-          </p>
+          <h3 className="font-bold text-sm text-foreground">
+            Danh sách tài khoản ({filtered.length} / {data?.totalElements ?? users.length})
+          </h3>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative w-48 sm:w-64">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             <Input
               aria-label="Tìm tài khoản"
-              placeholder="Tìm theo tên, email..."
+              placeholder="Tìm tên, email hoặc mã..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-8 text-xs bg-background"
+              className="pl-8 h-9 text-xs"
             />
           </div>
-          <Button size="sm" onClick={() => setIsCreateOpen(true)} className="h-8 text-xs gap-1.5 cursor-pointer">
-            <Plus className="h-3.5 w-3.5" /> Thêm User
+          <Button size="sm" onClick={() => setIsCreateOpen(true)} className="h-9 text-xs gap-1.5 cursor-pointer">
+            <Plus className="h-3.5 w-3.5" /> Thêm tài khoản
           </Button>
         </div>
       </div>

@@ -76,7 +76,7 @@ public class DestinationService {
     }
 
     @Transactional(readOnly = true)
-    public DestinationResponse getDestinationById(Long id) {
+    public DestinationResponse getDestinationById(String id) {
         DestinationEntity entity = destinationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Destination not found with ID: " + id));
         return toResponse(entity);
@@ -129,7 +129,7 @@ public class DestinationService {
      * </ol>
      */
     @Transactional
-    public DestinationEntity getOrCreateDestination(Long destinationId, String placeId, DestinationInput input) {
+    public DestinationEntity getOrCreateDestination(String destinationId, String placeId, DestinationInput input) {
         if (destinationId != null) {
             return destinationRepository.findById(destinationId)
                     .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND,

@@ -275,7 +275,7 @@ public class ItineraryGenerationService {
      * Mỗi chuyến chỉ một job đang chạy: gọi lại khi job trước chưa xong thì nhận đúng job đó
      * (cùng {@code jobId}) thay vì tạo job thứ hai.
      */
-    public Map<String, Object> start(Long userId, Long tripId) {
+    public Map<String, Object> start(String userId, String tripId) {
         tripService.getOwnedTrip(userId, tripId);
         if (!llm.isConfigured()) {
             throw new AppException(ErrorCode.AI_NOT_CONFIGURED, "AI assistant is not configured (LLM_API_KEY or LLM_MODEL is empty)");
@@ -319,7 +319,7 @@ public class ItineraryGenerationService {
         return job.toView();
     }
 
-    private ItineraryJobPayload activeJob(String jobId, Long userId, Long tripId) {
+    private ItineraryJobPayload activeJob(String jobId, String userId, String tripId) {
         ItineraryJobPayload job = jobId == null ? null : getJob(jobId);
         return job != null && !isTerminal(job.getState()) && userId.equals(job.getUserId()) && tripId.equals(job.getTripId())
                 ? job : null;
@@ -329,7 +329,7 @@ public class ItineraryGenerationService {
         return "DONE".equals(state) || "FAILED".equals(state);
     }
 
-    public Map<String, Object> status(Long userId, Long tripId, String jobId) {
+    public Map<String, Object> status(String userId, String tripId, String jobId) {
         ItineraryJobPayload job = getJob(jobId);
         if (job == null || !job.getUserId().equals(userId) || !job.getTripId().equals(tripId)) {
             throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Generation job not found: " + jobId);
@@ -338,7 +338,7 @@ public class ItineraryGenerationService {
     }
 
     /** Đăng ký nghe sự kiện <b>trước</b> rồi mới đọc trạng thái hiện tại, để không lỡ sự kiện ở giữa hai bước. */
-    public SseEmitter subscribe(Long userId, Long tripId, String jobId) {
+    public SseEmitter subscribe(String userId, String tripId, String jobId) {
         ItineraryJobPayload owner = getJob(jobId);
         if (owner == null || !owner.getUserId().equals(userId) || !owner.getTripId().equals(tripId)) {
             throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Generation job not found: " + jobId);
@@ -476,7 +476,7 @@ public class ItineraryGenerationService {
     private static final int PRIOR_VOTES = 30;
 
     void run(ItineraryJobPayload job) {
-        Long proposalId = null;
+        String proposalId = null;
         try {
             updateJob(job, "RUNNING", "Đang đọc thông tin chuyến đi...", 0.1);
             TripEntity trip = tripService.getOwnedTrip(job.getUserId(), job.getTripId());
@@ -487,7 +487,7 @@ public class ItineraryGenerationService {
                     - (trip.getGroupProfile() != null && trip.getGroupProfile().needsGentlePace() ? 1 : 0));
 
             updateJob(job, "RUNNING", "Đang tìm địa điểm nổi bật từ Google Places...", 0.2);
-            List<Long> executionIds = new ArrayList<>();
+            List<String> executionIds = new ArrayList<>();
             Map<String, PoolPlace> pool = buildPool(trip, conversation.getId(), executionIds);
 
             updateJob(job, "RUNNING", "Đang lên ý tưởng lịch trình...", 0.4);
@@ -499,6 +499,7 @@ public class ItineraryGenerationService {
             if (changes.isEmpty()) {
                 throw new AppException(ErrorCode.AI_PROVIDER_ERROR, "No verifiable activity in the generated plan");
             }
+            changes = capBudgetOverrun(changes, trip);
 
             updateJob(job, "RUNNING", "Đang ghi lịch trình...", 0.9);
             Map<String, Object> evidence = new LinkedHashMap<>();
@@ -546,7 +547,7 @@ public class ItineraryGenerationService {
     }
 
     /** Job lỗi sau khi đã lưu đề xuất: đề xuất không còn áp dụng được, chuyển EXPIRED thay vì để PENDING mồ côi. */
-    private void discardProposal(Long proposalId) {
+    private void discardProposal(String proposalId) {
         if (proposalId == null) {
             return;
         }
@@ -563,7 +564,7 @@ public class ItineraryGenerationService {
     }
 
     /** Lựa chọn thay thế cho ăn uống / lưu trú; đọc hoạt động kèm địa điểm một lần, an toàn ngoài giao dịch. */
-    private void generateAlternatives(Long tripId) {
+    private void generateAlternatives(String tripId) {
         for (ActivityEntity act : activityRepository.findWithPlacesByTripId(tripId)) {
             if (act.getActivityType() != ActivityType.FOOD && act.getActivityType() != ActivityType.ACCOMMODATION) {
                 continue;
@@ -580,16 +581,23 @@ public class ItineraryGenerationService {
         return trip.getDestination() == null || trip.getDestination().getName() == null ? "" : trip.getDestination().getName();
     }
 
+    private static final long VND_MAX_OVERRUN = 3_000_000L;
+    private static final long VND_MIN_OVERRUN = 1_000_000L;
+    private static final long VND_TARGET_OVERRUN = 2_000_000L;
+
     /** Lấy địa điểm thật từ Google Places theo từng nhóm, xếp hạng rồi gán mã P1, P2... */
-    private Map<String, PoolPlace> buildPool(TripEntity trip, Long conversationId, List<Long> executionIds) {
+    private Map<String, PoolPlace> buildPool(TripEntity trip, String conversationId, List<String> executionIds) {
         int days = trip.lengthInDays();
+        boolean tightBudget = isTightBudget(trip);
+        String foodBase = tightBudget ? "quán ăn bình dân đặc sản ngon" : "nhà hàng đặc sản ngon";
+        String lodgingQuery = tightBudget ? "homestay nhà nghỉ khách sạn giá rẻ" : "khách sạn tốt";
         List<PoolQuery> queries = new ArrayList<>(List.of(
                 new PoolQuery("ATTRACTION", "tham quan", "điểm tham quan nổi tiếng", Math.min(20, 3 * days + 3)),
                 new PoolQuery("ATTRACTION", "tham quan", "địa điểm du lịch đẹp", 0),
-                new PoolQuery("FOOD", "nhà hàng", PlaceTools.withDietaryKeywords("nhà hàng đặc sản ngon", trip.getGroupProfile()),
+                new PoolQuery("FOOD", "nhà hàng", PlaceTools.withDietaryKeywords(foodBase, trip.getGroupProfile()),
                         Math.min(12, 2 * days + 2)),
                 new PoolQuery("CAFE", "cà phê", "quán cà phê đẹp", Math.min(8, days + 2)),
-                new PoolQuery("LODGING", "lưu trú", "khách sạn tốt", 4)));
+                new PoolQuery("LODGING", "lưu trú", lodgingQuery, 4)));
         trip.getPreferences().stream().limit(3)
                 .forEach(pref -> queries.add(new PoolQuery("ATTRACTION", "tham quan", "địa điểm " + pref, 0)));
         Set<String> disliked = placeRatingLookup.dislikedExternalIds(trip.getUser().getId());
@@ -667,12 +675,12 @@ public class ItineraryGenerationService {
             PoolQuery q = limits.get(entry.getKey());
             entry.getValue().values().stream()
                     .filter(p -> !taken.contains(p.getExternalId()))
-                    .sorted(Comparator.comparingDouble(ItineraryGenerationService::popularity).reversed())
+                    .sorted(Comparator.comparingDouble((PlaceResponse p) -> poolScore(p, tightBudget)).reversed())
                     .limit(q.limit())
                     .forEach(p -> {
                         taken.add(p.getExternalId());
                         String code = "P" + (pool.size() + 1);
-                        pool.put(code, new PoolPlace(code, q.label(), p, popularity(p)));
+                        pool.put(code, new PoolPlace(code, q.label(), p, poolScore(p, tightBudget)));
                     });
         }
         log.info("Kho dia diem cho trip ID={}: {} dia diem (trong do {} tu dataset cong dong)",
@@ -684,6 +692,33 @@ public class ItineraryGenerationService {
         double rating = p.getRating() == null ? 0 : p.getRating().doubleValue();
         int votes = p.getUserRatingsTotal() == null ? 0 : p.getUserRatingsTotal();
         return (votes * rating + PRIOR_VOTES * PRIOR_RATING) / (votes + PRIOR_VOTES);
+    }
+
+    private static double poolScore(PlaceResponse p, boolean tightBudget) {
+        double score = popularity(p);
+        if (!tightBudget || p.getPriceLevel() == null) {
+            return score;
+        }
+        return switch (p.getPriceLevel()) {
+            case 0, 1 -> score + 1.0;
+            case 3, 4 -> score - 1.5;
+            default -> score;
+        };
+    }
+
+    private static boolean isTightBudget(TripEntity trip) {
+        if (trip.getBudgetPreference() == BudgetPreference.BUDGET) {
+            return true;
+        }
+        Long budget = trip.getBudget();
+        if (budget == null || budget <= 0) {
+            return false;
+        }
+        int days = Math.max(1, trip.lengthInDays());
+        int travelers = Math.max(1, trip.getTravelers());
+        String currency = trip.getCurrency() == null ? "VND" : trip.getCurrency().toUpperCase(Locale.ROOT);
+        long baselinePerPersonDay = "USD".equals(currency) ? 35L : 600_000L;
+        return budget < (long) days * travelers * baselinePerPersonDay;
     }
 
     private static boolean fitsCategory(PlaceResponse p, String category) {
@@ -721,6 +756,7 @@ public class ItineraryGenerationService {
                 .collect(Collectors.joining("\n"));
         List<String> disliked = placeRatingLookup.dislikedNames(trip.getUser().getId());
         String destKnowledge = destinationKnowledgeService.getFormattedKnowledgeForPrompt(trip.getDestination());
+        String currency = trip.getCurrency() != null ? trip.getCurrency() : "VND";
         String system = template
                 .replace("{tripSummary}", promptBuilder.tripSummary(trip))
                 .replace("{groupSummary}", promptBuilder.groupSummary(trip))
@@ -731,7 +767,8 @@ public class ItineraryGenerationService {
                 .replace("{maxPerDay}", String.valueOf(maxPerDay))
                 .replace("{days}", String.valueOf(trip.lengthInDays()))
                 .replace("{travelers}", String.valueOf(trip.getTravelers()))
-                .replace("{currency}", trip.getCurrency() != null ? trip.getCurrency() : "VND");
+                .replace("{currency}", currency)
+                .replace("{budgetGuidance}", budgetGuidance(trip, currency));
         String text = LlmGateway.text(llm.call(new Prompt(List.of(new SystemMessage(system), new UserMessage("Lập lịch trình.")),
                 OpenAiChatOptions.builder().build()), Instant.now().plus(LLM_BUDGET)));
         if (text == null || text.isBlank()) {
@@ -801,8 +838,8 @@ public class ItineraryGenerationService {
         return Long.parseLong(digits);
     }
 
-    private List<ProposalChange> verify(TripEntity trip, Plan plan, Map<String, PoolPlace> pool, int maxPerDay, Long conversationId,
-                                        List<Long> executionIds, List<Rejected> rejected) {
+    private List<ProposalChange> verify(TripEntity trip, Plan plan, Map<String, PoolPlace> pool, int maxPerDay, String conversationId,
+                                        List<String> executionIds, List<Rejected> rejected) {
         Set<String> disliked = placeRatingLookup.dislikedExternalIds(trip.getUser().getId());
         Set<String> used = new HashSet<>();
         List<ProposalChange> changes = new ArrayList<>();
@@ -840,6 +877,8 @@ public class ItineraryGenerationService {
                         used.add(p.getExternalId());
                         place = new PlaceRef(p.getProvider(), p.getExternalId(), p.getName(), p.getLatitude(), p.getLongitude(),
                                 p.getPriceLevel());
+                    } else if (type == ActivityType.SIGHTSEEING || pool.isEmpty()) {
+                        place = null;
                     } else {
                         rejected.add(new Rejected(day.dayNumber(), item.title(), item.placeName(), "PLACE_NOT_FOUND"));
                         continue;
@@ -915,6 +954,122 @@ public class ItineraryGenerationService {
             }
         }
         return changes;
+    }
+
+    private static String budgetGuidance(TripEntity trip, String currency) {
+        Long budget = trip.getBudget();
+        if (budget == null || budget <= 0) {
+            return "* Ước lượng chi phí theo mặt bằng giá phổ thông tại địa phương.";
+        }
+        if ("VND".equalsIgnoreCase(currency)) {
+            return "* RÀNG BUỘC NGÂN SÁCH: Ngân sách chuyến đi là " + budget + " VND. "
+                    + "Ưu tiên chọn quán ăn bình dân, cà phê giá phải chăng, điểm tham quan miễn phí/vé rẻ và nơi ở tiết kiệm. "
+                    + "Cố gắng giữ tổng `estimatedCost` của toàn lịch trình bám sát ngân sách; nếu ngân sách quá eo hẹp so với số ngày và số người, "
+                    + "chỉ được vượt ngân sách tối đa khoảng 1.000.000 - 3.000.000 VND.";
+        }
+        return "* RÀNG BUỘC NGÂN SÁCH: Ngân sách chuyến đi là " + budget + " " + currency + ". "
+                + "Ưu tiên chọn địa điểm phù hợp túi tiền để tổng `estimatedCost` bám sát ngân sách (chỉ vượt nhẹ tối đa 20–30% nếu bất khả kháng).";
+    }
+
+    /**
+     * Kẹp phần vượt ngân sách của lịch trình sinh tự động để tổng dự toán không vọt quá xa
+     * ngân sách (tối đa vượt khoảng 1–3 triệu VND với VND, hoặc 15–30% với ngoại tệ).
+     */
+    static List<ProposalChange> capBudgetOverrun(List<ProposalChange> changes, TripEntity trip) {
+        Long budget = trip == null ? null : trip.getBudget();
+        if (budget == null || budget <= 0 || changes == null || changes.isEmpty()) {
+            return changes;
+        }
+        long total = 0;
+        List<Integer> pricedIndices = new ArrayList<>();
+        for (int i = 0; i < changes.size(); i++) {
+            if (changes.get(i) instanceof ProposalChange.Add add && add.estimatedCost() != null && add.estimatedCost() > 0) {
+                total += add.estimatedCost();
+                pricedIndices.add(i);
+            }
+        }
+        if (pricedIndices.isEmpty()) {
+            return changes;
+        }
+
+        String currency = trip.getCurrency() == null ? "VND" : trip.getCurrency().toUpperCase(Locale.ROOT);
+        boolean isVnd = "VND".equals(currency);
+        long minOverrun = isVnd ? VND_MIN_OVERRUN : Math.max(10L, Math.round(budget * 0.15));
+        long maxOverrun = isVnd ? VND_MAX_OVERRUN : Math.max(20L, Math.round(budget * 0.30));
+        long targetOverrun = isVnd ? VND_TARGET_OVERRUN : Math.round((minOverrun + maxOverrun) / 2.0);
+
+        long maxAllowed = budget + maxOverrun;
+        if (total <= maxAllowed) {
+            return changes;
+        }
+
+        long minAllowed = budget + minOverrun;
+        long targetTotal = budget + targetOverrun;
+        long step = isVnd ? (targetTotal >= 1_000_000L ? 10_000L : 1_000L) : 1L;
+        double ratio = (double) targetTotal / total;
+
+        long[] orig = new long[pricedIndices.size()];
+        long[] scaled = new long[pricedIndices.size()];
+        long adjustedTotal = 0;
+        for (int k = 0; k < pricedIndices.size(); k++) {
+            ProposalChange.Add add = (ProposalChange.Add) changes.get(pricedIndices.get(k));
+            orig[k] = add.estimatedCost();
+            long value = Math.round((orig[k] * ratio) / step) * step;
+            if (orig[k] >= step && value == 0) {
+                value = step;
+            }
+            scaled[k] = value;
+            adjustedTotal += value;
+        }
+
+        // Bảo đảm tổng nằm gọn trong [minAllowed, maxAllowed] sau làm tròn.
+        while (adjustedTotal > maxAllowed) {
+            int best = -1;
+            for (int k = 0; k < scaled.length; k++) {
+                if (scaled[k] > 0 && (best < 0 || scaled[k] > scaled[best])) {
+                    best = k;
+                }
+            }
+            if (best < 0) {
+                break;
+            }
+            long excess = adjustedTotal - maxAllowed;
+            long dec = scaled[best] > step ? Math.min(scaled[best] - step, Math.min(step, excess)) : Math.min(scaled[best], excess);
+            if (dec <= 0) {
+                dec = Math.min(scaled[best], excess);
+            }
+            scaled[best] -= dec;
+            adjustedTotal -= dec;
+        }
+        while (adjustedTotal < minAllowed) {
+            int best = -1;
+            for (int k = 0; k < scaled.length; k++) {
+                if (scaled[k] < orig[k] && (best < 0 || (orig[k] - scaled[k]) > (orig[best] - scaled[best]))) {
+                    best = k;
+                }
+            }
+            if (best < 0) {
+                break;
+            }
+            long need = minAllowed - adjustedTotal;
+            long inc = Math.min(orig[best] - scaled[best], Math.min(step, need));
+            if (inc <= 0) {
+                break;
+            }
+            scaled[best] += inc;
+            adjustedTotal += inc;
+        }
+
+        List<ProposalChange> result = new ArrayList<>(changes);
+        for (int k = 0; k < pricedIndices.size(); k++) {
+            int idx = pricedIndices.get(k);
+            ProposalChange.Add add = (ProposalChange.Add) changes.get(idx);
+            result.set(idx, new ProposalChange.Add(add.dayNumber(), add.title(), add.activityType(), add.place(),
+                    add.startTime(), add.endTime(), scaled[k], CostSource.AI, add.notes(), add.reason()));
+        }
+        log.info("Dieu chinh du toan chuyen ID={} tu {} xuong {} {} (ngan sach {} {})",
+                trip.getId(), total, adjustedTotal, currency, budget, currency);
+        return result;
     }
 
     private static final Set<String> CAFE_TAGS = Set.of(
@@ -1085,7 +1240,7 @@ public class ItineraryGenerationService {
     private Optional<PlaceResponse> findReal(TripEntity trip, String query, String placeName,
                                              ActivityType activityType, String title, String notes,
                                              Set<String> disliked, Set<String> used,
-                                             Long conversationId, List<Long> executionIds) {
+                                             String conversationId, List<String> executionIds) {
         boolean isDrink = isDrinkActivity(title, notes);
         boolean isMeal = isMainMealActivity(title, notes, activityType);
         boolean isLodging = isLodgingActivity(title, notes, activityType);

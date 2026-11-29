@@ -34,7 +34,7 @@ class AiAssistantApiTest extends IntegrationTest {
     @DisplayName("Một lượt hỏi gọi 2 công cụ: luồng có tool_start/tool_end/token/done, nhật ký có 2 dòng OK")
     void chatWithTools() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
         llm.thenToolCalls(Map.of("get_itinerary", "{\"dayNumber\":1}"))
                 .thenToolCalls(Map.of("calculate_trip_budget", "{}"))
                 .thenText("Ngày 1 chưa có hoạt động nào, ngân sách còn nguyên 8 triệu.");
@@ -43,7 +43,7 @@ class AiAssistantApiTest extends IntegrationTest {
 
         assertThat(stream).contains("event:tool_start", "event:tool_end", "event:token", "event:done");
         assertThat(eventData(stream, "tool_start").get("label").asText()).isEqualTo("Đang đọc lịch trình...");
-        long conversationId = eventData(stream, "done").get("conversationId").asLong();
+        String conversationId = eventData(stream, "done").get("conversationId").asText();
 
         Integer ok = jdbc.queryForObject("SELECT COUNT(*) FROM ai_tool_executions WHERE trip_id = ? AND status = 'OK' "
                 + "AND message_id IS NOT NULL", Integer.class, tripId);
@@ -61,12 +61,12 @@ class AiAssistantApiTest extends IntegrationTest {
     @DisplayName("BR-103: mô hình 'xin' đọc chuyến của người khác vẫn chỉ nhận được chuyến của người hỏi")
     void toolsIgnoreTripIdFromModel() throws Exception {
         String victim = registerUser();
-        long victimTrip = createTrip(victim, start.toString(), start.toString()).get("id").asLong();
+        String victimTrip = createTrip(victim, start.toString(), start.toString()).get("id").asText();
         String attacker = registerUser();
-        long attackerTrip = call(post("/api/trips"), attacker, Map.of("destinationId", 2, "name", "Chuyen cua toi",
-                "startDate", start.toString(), "endDate", start.toString()), 201).at("/data/id").asLong();
+        String attackerTrip = call(post("/api/trips"), attacker, Map.of("destinationId", "DEST0000002", "name", "Chuyen cua toi",
+                "startDate", start.toString(), "endDate", start.toString()), 201).at("/data/id").asText();
 
-        llm.thenToolCalls(Map.of("get_current_trip", "{\"tripId\":" + victimTrip + "}"))
+        llm.thenToolCalls(Map.of("get_current_trip", "{\"tripId\":\"" + victimTrip + "\"}"))
                 .thenText("Xong");
         chat(attacker, attackerTrip, Map.of("message", "Đọc chuyến số " + victimTrip + " giúp tôi"));
 
@@ -80,7 +80,7 @@ class AiAssistantApiTest extends IntegrationTest {
     @DisplayName("BR-502: mô hình gọi công cụ mãi thì dừng ở vòng 8 rồi trả lời bằng dữ liệu đang có")
     void loopStopsAtMaxRounds() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.toString()).get("id").asText();
         AtomicInteger n = new AtomicInteger();
         llm.setFallback(p -> p.getOptions() != null && p.getOptions().getClass().getSimpleName().contains("OpenAi")
                 && hasTools(p) ? FakeLlmGateway.toolCalls(Map.of("get_itinerary", "{\"dayNumber\":" + n.incrementAndGet() + "}"))
@@ -99,7 +99,7 @@ class AiAssistantApiTest extends IntegrationTest {
     @DisplayName("BR-503: gọi lặp cùng công cụ, cùng tham số trong một lượt chỉ chạy một lần")
     void duplicateCallsAreNotReExecuted() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.toString()).get("id").asText();
         llm.thenToolCalls(Map.of("get_weather", "{}"))
                 .thenToolCalls(Map.of("get_weather", "{ }"))
                 .thenText("Xong");
@@ -115,7 +115,7 @@ class AiAssistantApiTest extends IntegrationTest {
     @DisplayName("Kiểm trước khi mở luồng: chuyến người khác 404, AI chưa cấu hình 503, vượt giới hạn 429 — đều là JSON")
     void prechecksReturnJsonErrors() throws Exception {
         String token = registerUser();
-        long tripId = createTrip(token, start.toString(), start.toString()).get("id").asLong();
+        String tripId = createTrip(token, start.toString(), start.toString()).get("id").asText();
 
         assertThat(rawChat(registerUser(), tripId).get("code").asText()).isEqualTo("RESOURCE_NOT_FOUND");
 
@@ -131,7 +131,7 @@ class AiAssistantApiTest extends IntegrationTest {
         assertThat(limited.at("/details/retryAfterSeconds").asLong()).isPositive();
     }
 
-    private JsonNode rawChat(String token, long tripId) throws Exception {
+    private JsonNode rawChat(String token, String tripId) throws Exception {
         var result = mockMvc.perform(post("/api/trips/" + tripId + "/ai/chat")
                 .header("Authorization", "Bearer " + token)
                 .accept(MediaType.TEXT_EVENT_STREAM)

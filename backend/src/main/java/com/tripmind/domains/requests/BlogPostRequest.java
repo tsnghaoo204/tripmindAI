@@ -29,11 +29,11 @@ public class BlogPostRequest {
     @Size(max = 20000, message = "Nội dung tối đa 20000 ký tự")
     private String content;
 
-    private Long tripId;
+    private String tripId;
 
     @Builder.Default
     @Size(max = 10, message = "Tối đa 10 ảnh")
     private List<@NotBlank @Size(max = ValidationLimits.URL_MAX)
-            @Pattern(regexp = ValidationLimits.HTTPS_URL, message = ValidationLimits.HTTPS_URL_MESSAGE) String> photoUrls
+            @Pattern(regexp = ValidationLimits.IMAGE_PATH_OR_URL, message = ValidationLimits.IMAGE_PATH_OR_URL_MESSAGE) String> photoUrls
             = new ArrayList<>();
 }

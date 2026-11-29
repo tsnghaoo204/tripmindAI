@@ -1,6 +1,7 @@
 import type { BlogPost } from "@/client/types"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { resolveImageUrl } from "@/lib/utils"
 import {
   Calendar,
   ChevronDown,
@@ -60,7 +61,7 @@ export function PostCard({
           <div className="flex items-center gap-3">
             {post.user.avatarUrl ? (
               <img
-                src={post.user.avatarUrl}
+                src={resolveImageUrl(post.user.avatarUrl)}
                 alt=""
                 className="w-10 h-10 rounded-full object-cover border border-border"
               />
@@ -88,9 +89,9 @@ export function PostCard({
 
           <div className="flex items-center gap-2">
             {post.isConvertedToKnowledge && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
                 <Sparkles className="h-3 w-3 text-amber-500" aria-hidden />
-                <span>Đã lưu vào Tri Thức AI</span>
+                <span>Đã lưu cẩm nang</span>
               </div>
             )}
             {canDelete && (
@@ -115,24 +116,27 @@ export function PostCard({
 
         {post.photoUrls && post.photoUrls.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-            {post.photoUrls.map((url) => (
-              <a
-                key={url}
-                href={url}
-                target="_blank"
-                rel="noreferrer"
-                className="relative aspect-video rounded-xl overflow-hidden bg-muted border border-border group block"
-              >
-                <img
-                  src={url}
-                  alt={`Ảnh bài viết ${post.title}`}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none"
-                  }}
-                />
-              </a>
-            ))}
+            {post.photoUrls.map((url) => {
+              const fullUrl = resolveImageUrl(url)
+              return (
+                <a
+                  key={url}
+                  href={fullUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="relative aspect-video rounded-xl overflow-hidden bg-muted border border-border group block"
+                >
+                  <img
+                    src={fullUrl}
+                    alt={`Ảnh bài viết ${post.title}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none"
+                    }}
+                  />
+                </a>
+              )
+            })}
           </div>
         )}
 
@@ -162,12 +166,12 @@ export function PostCard({
                 className={`h-8 gap-1.5 text-xs font-semibold transition-all ${
                   post.isConvertedToKnowledge
                     ? "border-amber-500/40 text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20"
-                    : "border-amber-500/60 bg-gradient-to-r from-amber-500/15 to-orange-500/15 text-amber-700 dark:text-amber-300 hover:from-amber-500/25 hover:to-orange-500/25 shadow-xs"
+                    : "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20"
                 }`}
-                title="Trích xuất bài viết và thảo luận thành tri thức Dataset cho AI"
+                title="Chuyển thành mục cẩm nang điểm đến"
               >
-                <Sparkles className="h-3.5 w-3.5 text-amber-500 animate-pulse" />
-                <span>{post.isConvertedToKnowledge ? "Cập nhật Dataset AI" : "⚡ Trích xuất Dataset AI"}</span>
+                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                <span>{post.isConvertedToKnowledge ? "Cập nhật cẩm nang" : "Lưu cẩm nang"}</span>
               </Button>
             )}
 

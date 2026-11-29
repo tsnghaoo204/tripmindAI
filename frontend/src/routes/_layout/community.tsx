@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { queryKeys } from "@/hooks/query-keys"
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { Compass, Loader2, MapPin, Plus, Search, ShieldCheck, Sparkles } from "lucide-react"
+import { BookOpen, Compass, Loader2, MapPin, Plus, Search } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 
@@ -40,20 +40,20 @@ function CommunityPage() {
   const [cloningPost, setCloningPost] = useState<BlogPost | null>(null)
 
   const cloneMutation = useMutation({
-    mutationFn: ({ tripId, startDate, name }: { tripId: number; startDate: string; name?: string }) =>
+    mutationFn: ({ tripId, startDate, name }: { tripId: string; startDate: string; name?: string }) =>
       tripApi.duplicateTrip(tripId, { startDate, name }),
     onSuccess: (res) => {
-      toast.success(`Đã sao chép lịch trình! Sao chép ${res.activitiesCopied || 0} hoạt động.`)
+      toast.success(`Đã sao chép ${res.activitiesCopied || 0} hoạt động sang chuyến đi mới`)
       setCloningPost(null)
       queryClient.invalidateQueries({ queryKey: ["trips"] })
       navigate({ to: "/trips/$tripId", params: { tripId: String(res.trip.id) } })
     },
-    onError: (err) => toast.error(getErrorMessage(err, "Không thể sao chép chuyến đi")),
+    onError: (err) => toast.error(getErrorMessage(err, "Không thể sao chép lịch trình")),
   })
 
   const handleCloneTrip = (post: BlogPost) => {
     if (!user) {
-      toast.error("Vui lòng đăng nhập để sao chép lịch trình về tài khoản!")
+      toast.error("Vui lòng đăng nhập để sao chép lịch trình")
       return
     }
     setCloningPost(post)
@@ -89,14 +89,14 @@ function CommunityPage() {
       setDeletingPost(null)
       updateCachedPosts(queryClient, (p) => (p.id === post.id ? null : p))
       queryClient.invalidateQueries({ queryKey: queryKeys.blogDestinations })
-      toast.success("Đã xóa bài viết")
+      toast.success("Đã xoá bài viết")
     },
-    onError: (err) => toast.error(getErrorMessage(err, "Lỗi khi xóa bài viết")),
+    onError: (err) => toast.error(getErrorMessage(err, "Lỗi khi xoá bài viết")),
   })
 
   const openCreate = () => {
     if (!user) {
-      toast.error("Vui lòng đăng nhập để viết bài!")
+      toast.error("Vui lòng đăng nhập để viết bài")
       return
     }
     setIsCreateOpen(true)
@@ -108,138 +108,159 @@ function CommunityPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 py-8 max-w-5xl">
-      <div className="relative rounded-3xl p-6 sm:p-10 mb-8 overflow-hidden bg-gradient-to-br from-primary/10 via-amber-500/10 to-background border border-border/70 shadow-sm">
-        <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 mb-3">
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" aria-hidden />
-            <span>Cộng Đồng Tri Thức Du Lịch TripMind</span>
+    <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
+      {/* Matte Warm Journal Community Banner */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#e0e8e3] via-[#efece4] to-[#e9e1d4] dark:from-[#1d2833] dark:via-[#133b42] dark:to-[#0d2c30] p-6 sm:p-10 shadow-xs border border-border">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c9b492]/20 dark:bg-amber-400/15 blur-3xl" />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden />
+              Nhật ký cộng đồng
+            </span>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+              Kinh nghiệm &amp; Lịch trình thực tế
+            </h1>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Tham khảo hành trình đã trải nghiệm thực tế và sao chép nhanh sang chuyến đi mới.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
-            Kinh Nghiệm &amp; Review Thực Tế
-          </h1>
-          <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Chia sẻ đánh giá, quán ăn chuẩn vị và kinh nghiệm độc đáo của bạn. Các bài viết và bình luận chất lượng cao
-            sẽ được{" "}
-            <span className="font-semibold text-amber-600 dark:text-amber-400">
-              Admin &amp; AI đúc kết thành Dataset
-            </span>{" "}
-            để gợi ý trực tiếp vào lịch trình tự động của TripMind!
-          </p>
 
-          <div className="flex flex-wrap items-center gap-3 mt-6">
-            <Button onClick={openCreate} className="gap-2 font-semibold shadow-md shadow-primary/20">
-              <Plus className="h-4 w-4" /> Viết bài chia sẻ
+          <Button size="lg" onClick={openCreate} className="gap-2 font-bold shrink-0 self-start md:self-auto shadow-sm">
+            <Plus className="h-4 w-4" /> Viết bài chia sẻ
+          </Button>
+        </div>
+      </section>
+
+      {/* Main Content + Destination Sidebar */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Feed Column */}
+        <div className="lg:col-span-8 space-y-6">
+          <form onSubmit={handleSearch} className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                aria-label="Tìm kiếm bài viết"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Tìm bài viết, quán ăn, điểm đến..."
+                className="pl-10"
+              />
+            </div>
+            <Button type="submit" variant="secondary" className="gap-1.5">
+              Tìm
             </Button>
-            {isAdmin && (
-              <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 font-medium">
-                <ShieldCheck className="h-4 w-4 text-amber-500" aria-hidden />
-                <span>
-                  Bạn có quyền Admin: Có thể bấm nút <b>⚡ Trích xuất Dataset AI</b> bên cạnh Upvote
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="absolute right-0 top-0 w-96 h-96 bg-gradient-to-bl from-amber-500/20 to-primary/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-      </div>
+          </form>
 
-      <div className="space-y-4 mb-8">
-        <form onSubmit={handleSearch} className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden />
-            <Input
-              aria-label="Tìm kiếm bài viết"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Tìm kiếm bài viết theo từ khóa, quán ăn, mẹo di chuyển..."
-              className="pl-10 h-10 bg-background/80"
-            />
-          </div>
-          <Button type="submit" variant="secondary" className="gap-1.5">
-            <Search className="h-4 w-4" /> Tìm
-          </Button>
-        </form>
-
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs">
-          {["ALL", ...destinations].map((dest) => (
-            <button
-              type="button"
-              key={dest}
-              aria-pressed={selectedDest === dest}
-              onClick={() => setSelectedDest(dest)}
-              className={`px-3.5 py-1.5 rounded-full font-medium transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer ${
-                selectedDest === dest
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "bg-muted/70 hover:bg-muted text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {dest === "ALL" ? (
-                "Tất cả điểm đến"
-              ) : (
-                <>
-                  <MapPin className="h-3 w-3" aria-hidden />
-                  {dest}
-                </>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {postsQuery.isPending ? (
-        <div className="py-20 flex flex-col items-center justify-center text-muted-foreground space-y-3">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
-          <p className="text-sm">Đang tải các bài chia sẻ cộng đồng...</p>
-        </div>
-      ) : postsQuery.isError ? (
-        <Card className="p-12 text-center text-sm text-muted-foreground">
-          {getErrorMessage(postsQuery.error, "Không thể tải danh sách bài viết")}
-        </Card>
-      ) : posts.length === 0 ? (
-        <Card className="p-12 text-center space-y-3 border-dashed">
-          <Compass className="h-10 w-10 text-muted-foreground mx-auto" aria-hidden />
-          <h3 className="font-bold text-base">Chưa có bài viết nào</h3>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            Hãy là người đầu tiên chia sẻ kinh nghiệm du lịch tại điểm đến này cho cộng đồng TripMind!
-          </p>
-          <Button size="sm" onClick={openCreate} className="gap-1.5 mt-2">
-            <Plus className="h-3.5 w-3.5" /> Viết bài ngay
-          </Button>
-        </Card>
-      ) : (
-        <div className="space-y-6">
-          {posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              canInteract={!!user}
-              canDelete={user?.id === post.user.id || isAdmin}
-              isAdmin={isAdmin}
-              upvoting={upvoteMutation.isPending && upvoteMutation.variables?.id === post.id}
-              onUpvote={(p) => upvoteMutation.mutate(p)}
-              onDelete={(p) => setDeletingPost(p)}
-              onExtract={setExtractingPost}
-              onCloneTrip={handleCloneTrip}
-            />
-          ))}
-
-          {postsQuery.hasNextPage && (
-            <div className="text-center pt-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => postsQuery.fetchNextPage()}
-                disabled={postsQuery.isFetchingNextPage}
-                className="gap-2 text-xs"
+          {/* Mobile Destination Filter */}
+          <div className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs">
+            {["ALL", ...destinations].map((dest) => (
+              <button
+                type="button"
+                key={dest}
+                aria-pressed={selectedDest === dest}
+                onClick={() => setSelectedDest(dest)}
+                className={`px-3.5 py-1.5 rounded-full font-semibold transition-all whitespace-nowrap flex items-center gap-1 cursor-pointer ${
+                  selectedDest === dest
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "bg-muted text-muted-foreground hover:text-foreground"
+                }`}
               >
-                {postsQuery.isFetchingNextPage && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
-                Xem thêm bài viết
+                {dest === "ALL" ? "Tất cả" : dest}
+              </button>
+            ))}
+          </div>
+
+          {postsQuery.isPending ? (
+            <div className="py-20 flex flex-col items-center justify-center text-muted-foreground space-y-3">
+              <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden />
+              <p className="text-sm">Đang tải bài viết...</p>
+            </div>
+          ) : postsQuery.isError ? (
+            <Card className="p-12 text-center text-sm text-muted-foreground">
+              {getErrorMessage(postsQuery.error, "Không thể tải danh sách bài viết")}
+            </Card>
+          ) : posts.length === 0 ? (
+            <Card className="p-12 text-center space-y-3 border-dashed">
+              <Compass className="h-9 w-9 text-muted-foreground mx-auto opacity-60" aria-hidden />
+              <h3 className="font-bold text-base">Chưa có bài viết nào</h3>
+              <Button size="sm" onClick={openCreate} className="gap-1.5 mt-2">
+                <Plus className="h-3.5 w-3.5" /> Viết bài đầu tiên
               </Button>
+            </Card>
+          ) : (
+            <div className="space-y-5">
+              {posts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  canInteract={!!user}
+                  canDelete={user?.id === post.user.id || isAdmin}
+                  isAdmin={isAdmin}
+                  upvoting={upvoteMutation.isPending && upvoteMutation.variables?.id === post.id}
+                  onUpvote={(p) => upvoteMutation.mutate(p)}
+                  onDelete={(p) => setDeletingPost(p)}
+                  onExtract={setExtractingPost}
+                  onCloneTrip={handleCloneTrip}
+                />
+              ))}
+
+              {postsQuery.hasNextPage && (
+                <div className="text-center pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => postsQuery.fetchNextPage()}
+                    disabled={postsQuery.isFetchingNextPage}
+                    className="gap-2 text-xs"
+                  >
+                    {postsQuery.isFetchingNextPage && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                    Xem thêm bài viết
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </div>
-      )}
+
+        {/* Sticky Sidebar on Desktop */}
+        <aside className="hidden lg:block lg:col-span-4 space-y-5 sticky top-20">
+          <Card className="p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-border/70 pb-3">
+              <h2 className="font-bold text-sm text-foreground flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-primary" /> Lọc theo điểm đến
+              </h2>
+              <span className="text-xs text-muted-foreground tabular-nums">{destinations.length} điểm</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {["ALL", ...destinations].map((dest) => (
+                <button
+                  type="button"
+                  key={dest}
+                  aria-pressed={selectedDest === dest}
+                  onClick={() => setSelectedDest(dest)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                    selectedDest === dest
+                      ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                      : "bg-muted/50 border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {dest === "ALL" ? "Tất cả điểm đến" : dest}
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="p-5 space-y-2.5 bg-accent/40 border-primary/20">
+            <h3 className="font-bold text-sm text-foreground">Chia sẻ hành trình</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Mỗi bài viết gắn chuyến đi đều hỗ trợ sao chép trực tiếp lịch trình sang kế hoạch mới.
+            </p>
+            <Button size="sm" variant="outline" onClick={openCreate} className="w-full mt-1">
+              <Plus className="h-3.5 w-3.5" /> Đăng bài mới
+            </Button>
+          </Card>
+        </aside>
+      </div>
 
       <CreatePostDialog
         isOpen={isCreateOpen}
@@ -257,7 +278,7 @@ function CommunityPage() {
             cloneMutation.mutate({
               tripId: cloningPost.tripId,
               startDate,
-              name: `Lịch trình ${cloningPost.destinationName} (sao chép từ ${cloningPost.user.name})`,
+              name: `Lịch trình ${cloningPost.destinationName} (${cloningPost.user.name})`,
             })
           }
         }}
@@ -281,9 +302,9 @@ function CommunityPage() {
       <ConfirmDialog
         open={deletingPost !== null}
         onOpenChange={(open) => !open && setDeletingPost(null)}
-        title="Xóa bài viết"
-        description="Bạn có chắc chắn muốn xóa bài viết này không? Hành động này không thể hoàn tác."
-        confirmText="Xóa bài viết"
+        title="Xoá bài viết"
+        description="Bạn có chắc chắn muốn xoá bài viết này không? Hành động này không thể hoàn tác."
+        confirmText="Xoá bài viết"
         variant="destructive"
         isLoading={deleteMutation.isPending}
         onConfirm={() => {

@@ -34,7 +34,7 @@ public class BudgetServiceImpl implements BudgetService {
 
     @Override
     @Transactional(readOnly = true)
-    public BudgetSummaryResponse getTripBudgetSummary(Long userId, Long tripId) {
+    public BudgetSummaryResponse getTripBudgetSummary(String userId, String tripId) {
         return summarize(tripService.getOwnedTrip(userId, tripId));
     }
 

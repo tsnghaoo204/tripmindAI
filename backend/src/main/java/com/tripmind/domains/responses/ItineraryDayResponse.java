@@ -15,8 +15,8 @@ import java.util.List;
 @AllArgsConstructor
 public class ItineraryDayResponse {
 
-    private Long id;
-    private Long tripId;
+    private String id;
+    private String tripId;
     private Short dayNumber;
     private LocalDate date;
     private String note;

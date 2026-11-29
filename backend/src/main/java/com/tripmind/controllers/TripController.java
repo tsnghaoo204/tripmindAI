@@ -47,7 +47,7 @@ public class TripController {
     @Operation(summary = "Parse natural language prompt into trip fields using AI")
     public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> parsePrompt(
             @Valid @RequestBody ParsePromptRequest request) {
-        Long userId = SecurityUtils.getCurrentUserId();
+        String userId = SecurityUtils.getCurrentUserId();
         rateLimiter.check("ai", userId, aiProperties.rateLimitPerHour(), Duration.ofHours(1));
         return ResponseEntity.ok(ApiResponse.ok(tripPromptParserService.parsePrompt(request.getPrompt().trim())));
     }
@@ -71,14 +71,14 @@ public class TripController {
 
     @GetMapping("/{tripId}")
     @Operation(summary = "Get trip details with day summaries")
-    public ResponseEntity<ApiResponse<TripResponse>> getTripDetails(@PathVariable Long tripId) {
+    public ResponseEntity<ApiResponse<TripResponse>> getTripDetails(@PathVariable String tripId) {
         return ResponseEntity.ok(ApiResponse.ok(tripService.getTrip(SecurityUtils.getCurrentUserId(), tripId)));
     }
 
     @PutMapping("/{tripId}")
     @Operation(summary = "Update trip; changing dates adds or removes days at the end")
     public ResponseEntity<ApiResponse<TripResponse>> updateTrip(
-            @PathVariable Long tripId,
+            @PathVariable String tripId,
             @Valid @RequestBody UpdateTripRequest request) {
         TripResponse trip = tripService.updateTrip(SecurityUtils.getCurrentUserId(), tripId, request);
         return ResponseEntity.ok(ApiResponse.ok("Trip updated successfully", trip));
@@ -87,7 +87,7 @@ public class TripController {
     @PutMapping("/{tripId}/phase")
     @Operation(summary = "Set trip phase manually (BEFORE/DURING/AFTER) or null to derive from dates")
     public ResponseEntity<ApiResponse<TripResponse>> updatePhase(
-            @PathVariable Long tripId,
+            @PathVariable String tripId,
             @RequestBody UpdateTripPhaseRequest request) {
         TripResponse trip = tripService.updatePhase(SecurityUtils.getCurrentUserId(), tripId, request.getPhase());
         return ResponseEntity.ok(ApiResponse.ok("Trip phase updated", trip));
@@ -95,7 +95,7 @@ public class TripController {
 
     @PostMapping("/{tripId}/duplicate")
     @Operation(summary = "Copy a trip to new dates: days, activities and checklist (expenses are not copied)")
-    public ResponseEntity<ApiResponse<DuplicateTripResponse>> duplicate(@PathVariable Long tripId,
+    public ResponseEntity<ApiResponse<DuplicateTripResponse>> duplicate(@PathVariable String tripId,
                                                                        @Valid @RequestBody DuplicateTripRequest request) {
         DuplicateTripResponse response = tripDuplicationService.duplicate(SecurityUtils.getCurrentUserId(), tripId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok("Trip duplicated", response));
@@ -103,7 +103,7 @@ public class TripController {
 
     @DeleteMapping("/{tripId}")
     @Operation(summary = "Delete a trip with its days, activities, expenses and conversations")
-    public ResponseEntity<ApiResponse<Void>> deleteTrip(@PathVariable Long tripId) {
+    public ResponseEntity<ApiResponse<Void>> deleteTrip(@PathVariable String tripId) {
         tripService.deleteTrip(SecurityUtils.getCurrentUserId(), tripId);
         return ResponseEntity.ok(ApiResponse.ok("Trip deleted successfully", null));
     }

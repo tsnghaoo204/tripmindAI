@@ -44,15 +44,15 @@ class ProposalApiTest extends IntegrationTest {
 
     private final LocalDate start = LocalDate.now().plusDays(4);
     private String token;
-    private long tripId;
-    private long keepId;
-    private long dropId;
+    private String tripId;
+    private String keepId;
+    private String dropId;
 
     @BeforeEach
     void setUp() throws Exception {
         llm.reset();
         token = registerUser();
-        tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asLong();
+        tripId = createTrip(token, start.toString(), start.plusDays(1).toString()).get("id").asText();
         keepId = addActivity("Cau Rong", seedPlace("Cau Rong " + suffix(), 16.0610, 108.2274, null).getId(), 0L);
         dropId = addActivity("Cho Han", seedPlace("Cho Han " + suffix(), 16.0680, 108.2240, null).getId(), 100_000L);
     }
@@ -61,7 +61,7 @@ class ProposalApiTest extends IntegrationTest {
     @DisplayName("Đề xuất → xem → áp dụng → áp dụng lần hai 409, dữ liệu không nhân đôi (BR-508)")
     void proposeApplyAndApplyTwice() throws Exception {
         PlaceEntity seafood = seedPlace("Hai san Be Man " + suffix(), 16.0612, 108.2470, 2);
-        long proposalId = proposeAddAndRemove(seafood);
+        String proposalId = proposeAddAndRemove(seafood);
 
         JsonNode proposal = get("/api/proposals/" + proposalId, token, 200).get("data");
         assertThat(proposal.get("status").asText()).isEqualTo("PENDING");
@@ -106,13 +106,13 @@ class ProposalApiTest extends IntegrationTest {
     @Test
     @DisplayName("BR-506 + BR-507: chỉ nhận mã đề xuất; sai chuyến, sai người, đã từ chối, quá hạn đều bị chặn")
     void applyChecks() throws Exception {
-        long proposalId = proposeAddAndRemove(seedPlace("Quan " + suffix(), 16.06, 108.24, 1));
+        String proposalId = proposeAddAndRemove(seedPlace("Quan " + suffix(), 16.06, 108.24, 1));
 
         JsonNode noId = call(post("/api/trips/" + tripId + "/ai/apply"), token,
                 Map.of("changes", List.of(Map.of("op", "REMOVE", "activityId", keepId))), 400);
         assertThat(noId.get("code").asText()).isEqualTo("VALIDATION_ERROR");
 
-        long otherTrip = createTrip(token, start.toString(), start.toString()).get("id").asLong();
+        String otherTrip = createTrip(token, start.toString(), start.toString()).get("id").asText();
         assertThat(call(post("/api/trips/" + otherTrip + "/ai/apply"), token, Map.of("proposalId", proposalId), 404)
                 .get("code").asText()).isEqualTo("PROPOSAL_NOT_FOUND");
         call(post("/api/trips/" + tripId + "/ai/apply"), registerUser(), Map.of("proposalId", proposalId), 404);
@@ -133,9 +133,9 @@ class ProposalApiTest extends IntegrationTest {
     @DisplayName("Hoàn tác giữ phần người dùng đã sửa tay, dựng lại hoạt động đã xoá; xem trước nói đúng việc sắp xảy ra")
     void undoKeepsManualEdits() throws Exception {
         PlaceEntity seafood = seedPlace("Hai san " + suffix(), 16.0612, 108.2470, 2);
-        long proposalId = proposeAddAndRemove(seafood);
+        String proposalId = proposeAddAndRemove(seafood);
         call(post("/api/trips/" + tripId + "/ai/apply"), token, Map.of("proposalId", proposalId), 200);
-        long addedId = jdbc.queryForObject("SELECT id FROM activities WHERE from_proposal_id = ?", Long.class, proposalId);
+        String addedId = jdbc.queryForObject("SELECT id FROM activities WHERE from_proposal_id = ?", String.class, proposalId);
 
         JsonNode explanation = get("/api/activities/" + addedId + "/explanation", token, 200).get("data");
         assertThat(explanation.get("known").asBoolean()).isTrue();
@@ -166,7 +166,7 @@ class ProposalApiTest extends IntegrationTest {
     @Test
     @DisplayName("Hoàn tác quá 10 phút bị từ chối UNDO_WINDOW_CLOSED")
     void undoWindowCloses() throws Exception {
-        long proposalId = proposeAddAndRemove(seedPlace("Quan " + suffix(), 16.06, 108.24, 1));
+        String proposalId = proposeAddAndRemove(seedPlace("Quan " + suffix(), 16.06, 108.24, 1));
         call(post("/api/trips/" + tripId + "/ai/apply"), token, Map.of("proposalId", proposalId), 200);
         jdbc.update("UPDATE ai_proposals SET applied_at = now() - interval '11 minute' WHERE id = ?", proposalId);
 
@@ -184,7 +184,7 @@ class ProposalApiTest extends IntegrationTest {
                                 "activityIds", List.of(dropId, keepId), "reason", "di cho truoc"))))))
                 .thenText("Mình đã đề xuất đổi thứ tự.");
         String stream = chat(token, tripId, Map.of("message", "Sắp lại ngày 1"));
-        long proposalId = eventData(stream, "proposal").get("proposalId").asLong();
+        String proposalId = eventData(stream, "proposal").get("proposalId").asText();
 
         addActivity("Them tay", null, null);
         JsonNode stale = call(post("/api/trips/" + tripId + "/ai/apply"), token, Map.of("proposalId", proposalId), 409);
@@ -195,20 +195,20 @@ class ProposalApiTest extends IntegrationTest {
     @Test
     @DisplayName("LIFO có nới: đề xuất sau đụng cùng hoạt động thì chặn hoàn tác đề xuất trước; đề xuất quá hạn bị dọn")
     void undoBlockedByLaterProposalAndExpiry() throws Exception {
-        long first = proposeUpdate("Ghi chu A");
+        String first = proposeUpdate("Ghi chu A");
         call(post("/api/trips/" + tripId + "/ai/apply"), token, Map.of("proposalId", first), 200);
-        long second = proposeUpdate("Ghi chu B");
+        String second = proposeUpdate("Ghi chu B");
         call(post("/api/trips/" + tripId + "/ai/apply"), token, Map.of("proposalId", second), 200);
 
         JsonNode blocked = call(post("/api/trips/" + tripId + "/ai/undo"), token, Map.of("proposalId", first), 409);
         assertThat(blocked.get("code").asText()).isEqualTo("UNDO_BLOCKED_BY_LATER");
-        assertThat(blocked.at("/details/blockedBy/0").asLong()).isEqualTo(second);
+        assertThat(blocked.at("/details/blockedBy/0").asText()).isEqualTo(second);
 
         call(post("/api/trips/" + tripId + "/ai/undo"), token, Map.of("proposalId", second), 200);
         call(post("/api/trips/" + tripId + "/ai/undo"), token, Map.of("proposalId", first), 200);
         assertThat(jdbc.queryForObject("SELECT notes FROM activities WHERE id = ?", String.class, keepId)).isNull();
 
-        long pending = proposeUpdate("Ghi chu C");
+        String pending = proposeUpdate("Ghi chu C");
         jdbc.update("UPDATE ai_proposals SET expires_at = now() - interval '1 minute' WHERE id = ?", pending);
         proposalService.expirePending();
         assertThat(get("/api/proposals/" + pending, token, 200).at("/data/status").asText()).isEqualTo("EXPIRED");
@@ -217,7 +217,7 @@ class ProposalApiTest extends IntegrationTest {
     @Test
     @DisplayName("Địa điểm của một thao tác không còn tra được: bỏ qua PLACE_UNAVAILABLE, phần còn lại vẫn áp dụng")
     void unavailablePlaceIsSkippedNotRolledBack() throws Exception {
-        long proposalId = saveProposal(List.of(
+        String proposalId = saveProposal(List.of(
                 new ProposalChange.Add(1, "Quan da dong cua", ActivityType.FOOD,
                         new ProposalChange.PlaceRef("GOOGLE", "gone-" + suffix(), "Quan cu", null, null, null),
                         null, null, null, null, null, "r"),
@@ -236,7 +236,7 @@ class ProposalApiTest extends IntegrationTest {
     void skippedUpdateChangesNothing() throws Exception {
         ProposalChange.ActivitySnapshot before = new ProposalChange.ActivitySnapshot(keepId, 1, "Cau Rong",
                 ActivityType.SIGHTSEEING, null, null, 0L, null, null);
-        long proposalId = saveProposal(List.of(new ProposalChange.Update(keepId, 2, "Ten moi",
+        String proposalId = saveProposal(List.of(new ProposalChange.Update(keepId, 2, "Ten moi",
                 java.time.LocalTime.of(15, 0), java.time.LocalTime.of(14, 0), null, null, before, "r")));
 
         JsonNode applied = call(post("/api/trips/" + tripId + "/ai/apply"), token, Map.of("proposalId", proposalId), 200)
@@ -267,17 +267,17 @@ class ProposalApiTest extends IntegrationTest {
     @DisplayName("Không xoá hoạt động đã có chi tiêu gắn kèm, kể cả khi hoàn tác thao tác thêm")
     void linkedDataBlocksRemoveAndUndo() throws Exception {
         addExpense(dropId);
-        long removeId = saveProposal(List.of(new ProposalChange.Remove(dropId, new ProposalChange.ActivitySnapshot(
+        String removeId = saveProposal(List.of(new ProposalChange.Remove(dropId, new ProposalChange.ActivitySnapshot(
                 dropId, 1, "Cho Han", ActivityType.SIGHTSEEING, null, null, 100_000L, null, null), "r")));
         JsonNode applied = call(post("/api/trips/" + tripId + "/ai/apply"), token, Map.of("proposalId", removeId), 200)
                 .get("data");
         assertThat(applied.at("/skipped/0/reason").asText()).isEqualTo("ACTIVITY_HAS_LINKED_DATA");
         assertThat(activityTitles()).containsExactly("Cau Rong", "Cho Han");
 
-        long addId = saveProposal(List.of(new ProposalChange.Add(2, "Them moi", ActivityType.REST, null, null, null,
+        String addId = saveProposal(List.of(new ProposalChange.Add(2, "Them moi", ActivityType.REST, null, null, null,
                 null, null, null, "r")));
         call(post("/api/trips/" + tripId + "/ai/apply"), token, Map.of("proposalId", addId), 200);
-        long added = jdbc.queryForObject("SELECT id FROM activities WHERE from_proposal_id = ?", Long.class, addId);
+        String added = jdbc.queryForObject("SELECT id FROM activities WHERE from_proposal_id = ?", String.class, addId);
         addExpense(added);
 
         JsonNode undone = call(post("/api/trips/" + tripId + "/ai/undo"), token, Map.of("proposalId", addId), 200).get("data");
@@ -285,16 +285,16 @@ class ProposalApiTest extends IntegrationTest {
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM activities WHERE id = ?", Integer.class, added)).isEqualTo(1);
     }
 
-    private void addExpense(long activityId) throws Exception {
+    private void addExpense(String activityId) throws Exception {
         call(post("/api/trips/" + tripId + "/expenses"), token, Map.of("category", "FOOD", "amount", 50_000,
                 "expenseDate", start.toString(), "activityId", activityId), 201);
     }
 
     /** Ghi thẳng một đề xuất chờ duyệt (bỏ qua bước kiểm lúc dựng) để thử nhánh kiểm lại lúc áp dụng. */
-    private long saveProposal(List<ProposalChange> changes) throws Exception {
+    private String saveProposal(List<ProposalChange> changes) throws Exception {
         llm.thenText("Chao");
         chat(token, tripId, Map.of("message", "Xin chao"));
-        Long conversationId = jdbc.queryForObject("SELECT MAX(id) FROM conversations WHERE trip_id = ?", Long.class, tripId);
+        String conversationId = jdbc.queryForObject("SELECT MAX(id) FROM conversations WHERE trip_id = ?", String.class, tripId);
         return proposalRepository.save(AiProposalEntity.builder()
                 .tripId(tripId)
                 .conversationId(conversationId)
@@ -308,15 +308,15 @@ class ProposalApiTest extends IntegrationTest {
                 .build()).getId();
     }
 
-    private long proposeUpdate(String notes) throws Exception {
+    private String proposeUpdate(String notes) throws Exception {
         llm.thenToolCalls(Map.of("propose_itinerary_changes", json(Map.of("summary", notes, "reason", "r",
                         "changes", List.of(Map.of("op", "UPDATE", "activityId", keepId, "notes", notes, "reason", "r"))))))
                 .thenText("Xong");
-        return eventData(chat(token, tripId, Map.of("message", notes)), "proposal").get("proposalId").asLong();
+        return eventData(chat(token, tripId, Map.of("message", notes)), "proposal").get("proposalId").asText();
     }
 
     /** Trợ lý tìm quán rồi đề xuất thêm quán đó vào ngày 1 và bỏ "Cho Han". */
-    private long proposeAddAndRemove(PlaceEntity place) throws Exception {
+    private String proposeAddAndRemove(PlaceEntity place) throws Exception {
         llm.thenToolCalls(Map.of("search_places", json(Map.of("query", place.getName()))))
                 .thenToolCalls(Map.of("propose_itinerary_changes", json(Map.of(
                         "summary", "Đổi chợ thành bữa hải sản",
@@ -329,10 +329,10 @@ class ProposalApiTest extends IntegrationTest {
         String stream = chat(token, tripId, Map.of("message", "Gợi ý quán hải sản thay cho chợ"));
         JsonNode proposal = eventData(stream, "proposal");
         assertThat(proposal).as(stream).isNotNull();
-        return proposal.get("proposalId").asLong();
+        return proposal.get("proposalId").asText();
     }
 
-    private long addActivity(String title, Long placeId, Long cost) throws Exception {
+    private String addActivity(String title, String placeId, Long cost) throws Exception {
         Map<String, Object> body = new java.util.HashMap<>(Map.of("dayNumber", 1, "title", title, "activityType", "SIGHTSEEING"));
         if (placeId != null) {
             body.put("placeId", placeId);
@@ -340,7 +340,7 @@ class ProposalApiTest extends IntegrationTest {
         if (cost != null) {
             body.put("estimatedCost", cost);
         }
-        return call(post("/api/trips/" + tripId + "/itinerary/activities"), token, body, 201).at("/data/id").asLong();
+        return call(post("/api/trips/" + tripId + "/itinerary/activities"), token, body, 201).at("/data/id").asText();
     }
 
     private List<String> activityTitles() throws Exception {

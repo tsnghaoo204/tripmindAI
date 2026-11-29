@@ -2,7 +2,7 @@ import type { ChatProposalEvent } from "@/client/api/ai-api"
 import type { ChatMessage, ProposalStatus } from "@/client/types"
 
 export interface ChatProposal {
-  proposalId: number
+  proposalId: string
   summary: string
   estimatedCostDelta: number | null
   travelTimeDelta: number | null
@@ -56,7 +56,7 @@ export function addProposal(messages: ChatMessageItem[], id: string, proposal: C
 
 export function setProposalStatus(
   messages: ChatMessageItem[],
-  proposalId: number,
+  proposalId: string,
   status: ProposalStatus,
 ): ChatMessageItem[] {
   return messages.map((m) =>

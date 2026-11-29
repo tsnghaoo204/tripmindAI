@@ -1,5 +1,6 @@
 package com.tripmind.entities;
 
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.KnowledgeCategory;
 import jakarta.persistence.*;
 import lombok.*;
@@ -22,8 +23,9 @@ import java.util.List;
 public class DestinationKnowledgeEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "KNOW", sequence = "seq_destination_knowledge")
+    @Column(length = 20)
+    private String id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "destination_id")

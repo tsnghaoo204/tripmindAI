@@ -23,11 +23,11 @@ public class DayOrderService {
     private final ActivityRepository activityRepository;
     private final ItineraryOptimizer optimizer;
 
-    public record DayOrder(List<Long> currentOrder, ItineraryOptimizer.Result result) {
+    public record DayOrder(List<String> currentOrder, ItineraryOptimizer.Result result) {
     }
 
     @Transactional(readOnly = true)
-    public DayOrder optimize(Long userId, Long tripId, int dayNumber) {
+    public DayOrder optimize(String userId, String tripId, int dayNumber) {
         tripService.getOwnedTrip(userId, tripId);
         ItineraryDayEntity day = dayRepository.findByTripIdAndDayNumber(tripId, (short) dayNumber)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Day " + dayNumber + " not found"));

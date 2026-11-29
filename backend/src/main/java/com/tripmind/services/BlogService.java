@@ -43,8 +43,7 @@ public class BlogService {
 
     private final BlogPostRepository postRepository;
     private final BlogCommentRepository commentRepository;
-    private final BlogPostUpvoteRepository postUpvoteRepository;
-    private final BlogCommentUpvoteRepository commentUpvoteRepository;
+    private final BlogUpvoteRepository upvoteRepository;
     private final UserRepository userRepository;
     private final TripRepository tripRepository;
     private final DestinationKnowledgeRepository destinationKnowledgeRepository;
@@ -54,11 +53,11 @@ public class BlogService {
     private final TransactionTemplate transactionTemplate;
     private final com.tripmind.repositories.ActivityRepository activityRepository;
     private final com.tripmind.repositories.ExpenseRepository expenseRepository;
-    private final com.tripmind.repositories.PlaceRatingRepository placeRatingRepository;
+    private final com.tripmind.repositories.UserPlaceRepository userPlaceRepository;
     private final TripService tripService;
 
     @Transactional
-    public BlogPostResponse createPost(Long userId, BlogPostRequest request) {
+    public BlogPostResponse createPost(String userId, BlogPostRequest request) {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "User not found"));
 
@@ -85,31 +84,31 @@ public class BlogService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<BlogPostResponse> getPosts(String destination, String search, int page, int size, Long currentUserId) {
+    public PageResponse<BlogPostResponse> getPosts(String destination, String search, int page, int size, String currentUserId) {
         Page<BlogPostEntity> postPage = postRepository.findFiltered(
                 destination != null && !destination.isBlank() ? destination.trim() : null,
                 search != null && !search.isBlank() ? search.trim() : null,
                 PageRequest.of(page, size)
         );
 
-        List<Long> postIds = postPage.getContent().stream().map(BlogPostEntity::getId).toList();
-        Set<Long> upvotedIds = (currentUserId != null && !postIds.isEmpty())
-                ? postUpvoteRepository.findUpvotedPostIds(currentUserId, postIds)
+        List<String> postIds = postPage.getContent().stream().map(BlogPostEntity::getId).toList();
+        Set<String> upvotedIds = (currentUserId != null && !postIds.isEmpty())
+                ? upvoteRepository.findUpvotedPostIds(currentUserId, postIds)
                 : Collections.emptySet();
 
         return PageResponse.of(postPage.map(p -> BlogPostResponse.fromEntity(p, upvotedIds.contains(p.getId()))));
     }
 
     @Transactional(readOnly = true)
-    public BlogPostResponse getPostDetail(Long postId, Long currentUserId) {
+    public BlogPostResponse getPostDetail(String postId, String currentUserId) {
         BlogPostEntity post = postRepository.findById(postId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Blog post not found: " + postId));
-        boolean isUpvoted = currentUserId != null && postUpvoteRepository.existsByUserIdAndPostId(currentUserId, postId);
+        boolean isUpvoted = currentUserId != null && upvoteRepository.existsByUserIdAndPostId(currentUserId, postId);
         return BlogPostResponse.fromEntity(post, isUpvoted);
     }
 
     @Transactional
-    public void deletePost(Long userId, Long postId, boolean isAdmin) {
+    public void deletePost(String userId, String postId, boolean isAdmin) {
         BlogPostEntity post = postRepository.findById(postId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Blog post not found: " + postId));
 
@@ -123,28 +122,28 @@ public class BlogService {
 
     /** Bật/tắt theo số dòng thực sự thay đổi rồi đếm lại từ bảng upvote, nên số trả về luôn khớp kể cả khi bấm đồng thời. */
     @Transactional
-    public Map<String, Object> togglePostUpvote(Long userId, Long postId) {
+    public Map<String, Object> togglePostUpvote(String userId, String postId) {
         if (!postRepository.existsById(postId)) {
             throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Blog post not found: " + postId);
         }
-        boolean upvoted = postUpvoteRepository.insertIfAbsent(userId, postId) == 1;
+        boolean upvoted = upvoteRepository.insertPostVoteIfAbsent(userId, postId) == 1;
         if (!upvoted) {
-            postUpvoteRepository.deleteVote(userId, postId);
+            upvoteRepository.deletePostVote(userId, postId);
         }
         postRepository.syncUpvoteCount(postId);
-        long count = postUpvoteRepository.countByPostId(postId);
+        long count = upvoteRepository.countByPostId(postId);
         return Map.of("upvoted", upvoted, "upvoteCount", count);
     }
 
     @Transactional(readOnly = true)
-    public List<BlogCommentResponse> getComments(Long postId, Long currentUserId) {
+    public List<BlogCommentResponse> getComments(String postId, String currentUserId) {
         if (!postRepository.existsById(postId)) {
             throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Blog post not found: " + postId);
         }
         List<BlogCommentEntity> comments = commentRepository.findByPostIdOrderByCreatedAtAsc(postId);
-        List<Long> commentIds = comments.stream().map(BlogCommentEntity::getId).toList();
-        Set<Long> upvotedIds = (currentUserId != null && !commentIds.isEmpty())
-                ? commentUpvoteRepository.findUpvotedCommentIds(currentUserId, commentIds)
+        List<String> commentIds = comments.stream().map(BlogCommentEntity::getId).toList();
+        Set<String> upvotedIds = (currentUserId != null && !commentIds.isEmpty())
+                ? upvoteRepository.findUpvotedCommentIds(currentUserId, commentIds)
                 : Collections.emptySet();
 
         return comments.stream()
@@ -153,7 +152,7 @@ public class BlogService {
     }
 
     @Transactional
-    public BlogCommentResponse addComment(Long userId, Long postId, BlogCommentRequest request) {
+    public BlogCommentResponse addComment(String userId, String postId, BlogCommentRequest request) {
         BlogPostEntity post = postRepository.findById(postId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Blog post not found: " + postId));
         UserEntity user = userRepository.findById(userId)
@@ -172,16 +171,16 @@ public class BlogService {
     }
 
     @Transactional
-    public Map<String, Object> toggleCommentUpvote(Long userId, Long commentId) {
+    public Map<String, Object> toggleCommentUpvote(String userId, String commentId) {
         if (!commentRepository.existsById(commentId)) {
             throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Comment not found: " + commentId);
         }
-        boolean upvoted = commentUpvoteRepository.insertIfAbsent(userId, commentId) == 1;
+        boolean upvoted = upvoteRepository.insertCommentVoteIfAbsent(userId, commentId) == 1;
         if (!upvoted) {
-            commentUpvoteRepository.deleteVote(userId, commentId);
+            upvoteRepository.deleteCommentVote(userId, commentId);
         }
         commentRepository.syncUpvoteCount(commentId);
-        long count = commentUpvoteRepository.countByCommentId(commentId);
+        long count = upvoteRepository.countByCommentId(commentId);
         return Map.of("upvoted", upvoted, "upvoteCount", count);
     }
 
@@ -198,7 +197,7 @@ public class BlogService {
     /**
      * AI Agent chắt lọc bài viết và các bình luận để trích xuất tri thức du lịch (RAG Dataset Distillation).
      */
-    public ExtractedKnowledgeResponse extractKnowledgeFromPost(Long postId) {
+    public ExtractedKnowledgeResponse extractKnowledgeFromPost(String postId) {
         PostSnapshot post = transactionTemplate.execute(status -> snapshot(postId));
         if (!llm.isConfigured()) {
             throw new AppException(ErrorCode.AI_NOT_CONFIGURED, "AI is not configured");
@@ -321,7 +320,7 @@ public class BlogService {
         }
     }
 
-    private PostSnapshot snapshot(Long postId) {
+    private PostSnapshot snapshot(String postId) {
         BlogPostEntity post = postRepository.findById(postId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Blog post not found: " + postId));
         List<String> comments = commentRepository.findByPostIdOrderByCreatedAtAsc(postId).stream()
@@ -341,7 +340,7 @@ public class BlogService {
      * Admin xác nhận lưu mẹo đã chắt lọc vào bảng destination_knowledge và liên kết với bài viết.
      */
     @Transactional
-    public KnowledgeResponse convertPostToKnowledge(Long postId, KnowledgeRequest request) {
+    public KnowledgeResponse convertPostToKnowledge(String postId, KnowledgeRequest request) {
         BlogPostEntity post = postRepository.findById(postId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Blog post not found: " + postId));
 
@@ -367,7 +366,7 @@ public class BlogService {
     }
 
     @Transactional(readOnly = true)
-    public com.tripmind.domains.responses.TripRecapResponse generateTripRecap(Long userId, Long tripId) {
+    public com.tripmind.domains.responses.TripRecapResponse generateTripRecap(String userId, String tripId) {
         TripEntity trip = tripService.getOwnedTrip(userId, tripId);
         String destinationName = trip.getDestination() != null ? trip.getDestination().getName() : trip.getName();
 
@@ -389,12 +388,14 @@ public class BlogService {
         StringBuilder ratingsSummary = new StringBuilder();
         for (ActivityEntity a : activeActivities) {
             if (a.getPlace() != null) {
-                placeRatingRepository.findByUserIdAndPlaceId(userId, a.getPlace().getId()).ifPresent(r -> {
-                    ratingsSummary.append("- ").append(a.getPlace().getName())
-                            .append(": ").append(r.getVerdict() != null ? r.getVerdict() : "Đã trải nghiệm")
-                            .append(r.getNote() != null && !r.getNote().isBlank() ? " (" + r.getNote() + ")" : "")
-                            .append("\n");
-                });
+                userPlaceRepository.findByUserIdAndPlaceId(userId, a.getPlace().getId())
+                        .filter(r -> r.getVerdict() != null)
+                        .ifPresent(r -> {
+                            ratingsSummary.append("- ").append(a.getPlace().getName())
+                                    .append(": ").append(r.getVerdict())
+                                    .append(r.getNote() != null && !r.getNote().isBlank() ? " (" + r.getNote() + ")" : "")
+                                    .append("\n");
+                        });
             }
         }
 

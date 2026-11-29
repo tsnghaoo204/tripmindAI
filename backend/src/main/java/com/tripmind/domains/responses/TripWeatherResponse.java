@@ -22,7 +22,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TripWeatherResponse {
 
-    private Long tripId;
+    private String tripId;
     private String timezone;
     private List<DayWeather> days;
     /** WEATHER_UNAVAILABLE (không có ngày nào) · PARTIAL (thiếu một số ngày). */

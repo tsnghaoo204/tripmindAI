@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import {
+  BedDouble,
   Bookmark,
   Coffee,
   Compass,
@@ -20,7 +21,6 @@ import {
   Map as MapIcon,
   MapPin,
   Search,
-  Sparkles,
   Star,
   Utensils,
 } from "lucide-react"
@@ -33,8 +33,9 @@ export const Route = createFileRoute("/_layout/places")({
 
 const POPULAR_DESTINATIONS = [
   { id: "ALL", label: "Tất cả" },
-  { id: "Da Nang", label: "Đà Nẵng" },
+  { id: "Tam Đảo", label: "Tam Đảo" },
   { id: "Nha Trang", label: "Nha Trang" },
+  { id: "Da Nang", label: "Đà Nẵng" },
   { id: "Hà Nội", label: "Hà Nội" },
   { id: "TP. Hồ Chí Minh", label: "TP. HCM" },
   { id: "Phú Quốc", label: "Phú Quốc" },
@@ -42,30 +43,68 @@ const POPULAR_DESTINATIONS = [
   { id: "Đà Lạt", label: "Đà Lạt" },
 ]
 
-function getCategoryBadge(category?: string | null) {
+const CATEGORY_FILTERS = [
+  { id: "ALL", label: "Tất cả loại hình" },
+  { id: "FOOD", label: "Ẩm thực" },
+  { id: "CAFE", label: "Cà phê" },
+  { id: "SIGHTSEEING", label: "Tham quan" },
+  { id: "LODGING", label: "Lưu trú" },
+] as const
+
+type CategoryFilterId = (typeof CATEGORY_FILTERS)[number]["id"]
+
+function classifyCategory(category?: string | null): Exclude<CategoryFilterId, "ALL"> {
   const cat = (category || "").toUpperCase()
-  if (cat.includes("FOOD") || cat.includes("RESTAURANT") || cat.includes("AN_UONG")) {
+  if (cat.includes("CAFE") || cat.includes("COFFEE")) return "CAFE"
+  if (cat.includes("HOTEL") || cat.includes("RESORT") || cat.includes("LODG")) return "LODGING"
+  if (cat.includes("FOOD") || cat.includes("RESTAURANT") || cat.includes("AN_UONG")) return "FOOD"
+  return "SIGHTSEEING"
+}
+
+function getCategoryStyle(category?: string | null) {
+  const kind = classifyCategory(category)
+  if (kind === "FOOD") {
     return {
       label: "Ẩm thực",
       icon: Utensils,
-      className: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
+      banner: "from-[#ebe1d3] via-[#f0e8db] to-[#e3d4c0] dark:from-[#3b1c0e] dark:via-[#6b3216] dark:to-[#4a2210]",
+      badgeClass: "bg-[#f6f4ee]/85 text-[#4e341b] border-[#d7c4ab] dark:bg-amber-400/20 dark:text-amber-100 dark:border-amber-300/30",
+      iconColor: "text-[#8a5d2e]/30 dark:text-amber-200/25",
+      coordColor: "text-[#5c4228]/70 dark:text-white/70",
+      ratingClass: "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#d7c4ab] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
     }
   }
-  if (cat.includes("CAFE") || cat.includes("COFFEE")) {
+  if (kind === "CAFE") {
     return {
       label: "Cà phê",
       icon: Coffee,
-      className: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+      banner: "from-[#e7dfd7] via-[#ede6df] to-[#ddd1c4] dark:from-[#2d1e17] dark:via-[#543728] dark:to-[#3a251b]",
+      badgeClass: "bg-[#f6f4ee]/85 text-[#473328] border-[#d1c0b2] dark:bg-orange-400/20 dark:text-orange-100 dark:border-orange-300/30",
+      iconColor: "text-[#7d5843]/30 dark:text-orange-200/25",
+      coordColor: "text-[#593e30]/70 dark:text-white/70",
+      ratingClass: "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#d1c0b2] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
     }
   }
-  if (cat.includes("BEACH")) {
+  if (kind === "LODGING") {
     return {
-      label: "Bãi biển",
-      icon: Compass,
-      className: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
+      label: "Lưu trú",
+      icon: BedDouble,
+      banner: "from-[#dce4ec] via-[#e5ebf0] to-[#d0dce7] dark:from-[#172136] dark:via-[#24395e] dark:to-[#1b2944]",
+      badgeClass: "bg-[#f6f4ee]/85 text-[#223950] border-[#becbd9] dark:bg-sky-400/20 dark:text-sky-100 dark:border-sky-300/30",
+      iconColor: "text-[#3c5a78]/30 dark:text-sky-200/25",
+      coordColor: "text-[#2c4359]/70 dark:text-white/70",
+      ratingClass: "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#becbd9] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
     }
   }
-  return { label: "Tham quan", icon: Compass, className: "bg-primary/10 text-primary border-primary/20" }
+  return {
+    label: "Tham quan",
+    icon: Compass,
+    banner: "from-[#dae6e2] via-[#e3ece8] to-[#cddcd7] dark:from-[#0b3135] dark:via-[#135359] dark:to-[#0e3f45]",
+    badgeClass: "bg-[#f6f4ee]/85 text-[#1c443e] border-[#bad0ca] dark:bg-teal-400/20 dark:text-teal-100 dark:border-teal-300/30",
+    iconColor: "text-[#2d635a]/28 dark:text-teal-200/25",
+    coordColor: "text-[#224e47]/70 dark:text-white/70",
+    ratingClass: "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#bad0ca] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
+  }
 }
 
 function PlacesPage() {
@@ -73,12 +112,12 @@ function PlacesPage() {
   const [searchInput, setSearchInput] = useState("")
   const [queryText, setQueryText] = useState("")
   const [selectedDestination, setSelectedDestination] = useState<string>("ALL")
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilterId>("ALL")
   const [activeTab, setActiveTab] = useState<string>("explore")
   const [viewMode, setViewMode] = useState<"grid" | "map">("grid")
   const [selectedMapPointId, setSelectedMapPointId] = useState<number | string | null>(null)
 
-  // Query: Search places
-  const effectiveQuery = queryText || (selectedDestination !== "ALL" ? selectedDestination : "Đà Nẵng")
+  const effectiveQuery = queryText || (selectedDestination !== "ALL" ? selectedDestination : "Tam Đảo")
   const destinationParam = selectedDestination !== "ALL" ? selectedDestination : undefined
 
   const {
@@ -90,24 +129,26 @@ function PlacesPage() {
     queryFn: () => placeApi.search(effectiveQuery, destinationParam),
   })
 
-  // Query: Saved places
   const { data: savedPlaces = [], isLoading: isSavedLoading } = useQuery({
     queryKey: ["saved-places"],
     queryFn: () => placeApi.getSavedPlaces(),
   })
 
+  const filteredSearchResults = useMemo(() => {
+    if (selectedCategory === "ALL") return searchResults
+    return searchResults.filter((p) => classifyCategory(p.category || p.primaryType) === selectedCategory)
+  }, [searchResults, selectedCategory])
+
   const savedPlaceIds = useMemo(() => {
-    const map = new Map<number, number>()
+    const map = new Map<string, string>()
     for (const sp of savedPlaces) {
-      if (sp.place?.id) {
-        map.set(sp.place.id, sp.id)
-      }
+      if (sp.place?.id) map.set(sp.place.id, sp.id)
     }
     return map
   }, [savedPlaces])
 
   const exploreMapPoints = useMemo(() => {
-    return searchResults
+    return filteredSearchResults
       .filter(
         (p) => p.latitude != null && p.longitude != null && !Number.isNaN(p.latitude) && !Number.isNaN(p.longitude),
       )
@@ -121,7 +162,7 @@ function PlacesPage() {
         orderIndex: idx,
         rating: p.rating,
       }))
-  }, [searchResults])
+  }, [filteredSearchResults])
 
   const savedMapPoints = useMemo(() => {
     return savedPlaces
@@ -144,22 +185,20 @@ function PlacesPage() {
       }))
   }, [savedPlaces])
 
-  // Save place mutation
   const saveMutation = useMutation({
-    mutationFn: (placeId: number) => placeApi.savePlace(placeId),
+    mutationFn: (placeId: string) => placeApi.savePlace(placeId),
     onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ["saved-places"] })
-      toast.success(`Đã lưu "${saved.place?.name || "địa điểm"}" vào danh sách yêu thích!`)
+      toast.success(`Đã lưu "${saved.place?.name || "địa điểm"}"`)
     },
     onError: (err) => toast.error(getErrorMessage(err, "Không thể lưu địa điểm")),
   })
 
-  // Unsave place mutation
   const unsaveMutation = useMutation({
-    mutationFn: (placeId: number) => placeApi.unsavePlace(placeId),
+    mutationFn: (placeId: string) => placeApi.unsavePlace(placeId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["saved-places"] })
-      toast.success("Đã xóa khỏi danh sách yêu thích")
+      toast.success("Đã bỏ lưu địa điểm")
     },
     onError: (err) => toast.error(getErrorMessage(err, "Không thể bỏ lưu địa điểm")),
   })
@@ -178,7 +217,7 @@ function PlacesPage() {
   }
 
   const renderPlaceCard = (place: Place, isSaved: boolean) => {
-    const cat = getCategoryBadge(place.category || place.primaryType)
+    const cat = getCategoryStyle(place.category || place.primaryType)
     const CatIcon = cat.icon
     const isBusy =
       (saveMutation.isPending && saveMutation.variables === place.id) ||
@@ -191,30 +230,17 @@ function PlacesPage() {
     return (
       <Card
         key={place.id}
-        className="overflow-hidden hover:shadow-lg transition-all duration-300 border-border/80 flex flex-col group bg-card"
+        className="card-hover-effect overflow-hidden border-border/80 hover:border-primary/45 flex flex-col group"
       >
-        <div className="h-44 relative bg-gradient-to-br from-primary/10 via-muted to-muted/60 overflow-hidden flex items-center justify-center">
-          {/* Decorative pattern */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(59,130,246,0.1),transparent_50%)]" />
+        <div className={`h-36 relative bg-gradient-to-br ${cat.banner} p-4 flex flex-col justify-between overflow-hidden border-b border-border/50`}>
+          <CatIcon className={`pointer-events-none absolute -right-3 -bottom-3 h-24 w-24 ${cat.iconColor}`} aria-hidden />
 
-          <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground/60 group-hover:scale-105 transition-transform duration-300">
-            <CatIcon className="h-10 w-10 text-primary/40" />
-            <span className="text-xs font-medium tracking-wide uppercase">{cat.label}</span>
-          </div>
-
-          {/* Category badge */}
-          <div className="absolute bottom-3 left-3">
-            <Badge
-              variant="outline"
-              className={`text-xs px-2.5 py-0.5 backdrop-blur-md bg-background/80 ${cat.className}`}
-            >
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <Badge variant="outline" className={`text-[11px] px-2.5 py-0.5 backdrop-blur-md ${cat.badgeClass}`}>
               <CatIcon className="h-3 w-3 mr-1" />
               {cat.label}
             </Badge>
-          </div>
 
-          {/* Heart bookmark button */}
-          <div className="absolute top-3 right-3">
             <Button
               type="button"
               aria-label={isSaved ? "Bỏ lưu địa điểm" : "Lưu địa điểm"}
@@ -222,58 +248,58 @@ function PlacesPage() {
               variant="secondary"
               onClick={() => toggleSave(place)}
               disabled={isBusy}
-              className={`h-9 w-9 rounded-full shadow-md backdrop-blur-md transition-transform active:scale-95 cursor-pointer ${
+              className={`h-8 w-8 rounded-full shadow-xs backdrop-blur-md transition-transform active:scale-95 cursor-pointer ${
                 isSaved
-                  ? "bg-rose-50 text-rose-500 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/80"
-                  : "bg-background/80 hover:bg-background text-muted-foreground hover:text-foreground"
+                  ? "bg-card text-[#b93838] hover:bg-[#efe4e0] border border-[#dbb8b4]"
+                  : "bg-card/85 hover:bg-card text-foreground/75 hover:text-foreground border border-border dark:bg-black/30 dark:text-white dark:border-white/15"
               }`}
             >
-              <Heart
-                className={`h-4 w-4 transition-colors ${
-                  isSaved ? "fill-rose-500 text-rose-500" : "text-muted-foreground"
-                }`}
-              />
+              <Heart className={`h-4 w-4 ${isSaved ? "fill-rose-500 text-rose-500" : ""}`} />
             </Button>
+          </div>
+
+          <div className="relative z-10 flex items-end justify-between gap-2">
+            {place.latitude != null && place.longitude != null && (
+              <span className={`font-mono text-[10px] ${cat.coordColor}`}>
+                {Number(place.latitude).toFixed(2)}°N · {Number(place.longitude).toFixed(2)}°E
+              </span>
+            )}
+            <div className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-bold backdrop-blur-md tabular-nums ${cat.ratingClass}`}>
+              <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
+              <span>{place.rating != null ? Number(place.rating).toFixed(1) : "4.5"}</span>
+            </div>
           </div>
         </div>
 
         <CardContent className="p-4 flex-1 flex flex-col justify-between gap-3">
-          <div>
-            {/* Rating & reviews */}
-            <div className="flex items-center gap-1.5 text-xs text-amber-500 mb-1.5">
-              <Star className="h-3.5 w-3.5 fill-current" />
-              <span className="font-bold text-foreground">
-                {place.rating != null ? Number(place.rating).toFixed(1) : "4.5"}
-              </span>
-              <span className="text-muted-foreground">
-                ({place.userRatingsTotal ? place.userRatingsTotal.toLocaleString() : "100+"} đánh giá)
-              </span>
-            </div>
-
-            <h3 className="font-bold text-base line-clamp-1 group-hover:text-primary transition-colors">
+          <div className="space-y-1.5">
+            <h3 className="font-bold text-base text-foreground line-clamp-1 group-hover:text-primary transition-colors">
               {place.name}
             </h3>
 
             {place.address && (
-              <p className="text-xs text-muted-foreground flex items-start gap-1 mt-1.5 line-clamp-2">
+              <p className="text-xs text-muted-foreground flex items-start gap-1.5 line-clamp-2">
                 <MapPin className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
                 <span>{place.address}</span>
               </p>
             )}
           </div>
 
-          <div className="pt-2 border-t border-border/50 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-muted-foreground font-mono">
-              {place.provider === "GOOGLE" ? "Google Places" : "TripMind Catalog"}
-            </span>
+          <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
+              <span>{place.userRatingsTotal ? `${place.userRatingsTotal.toLocaleString()} đánh giá` : "Phổ biến"}</span>
+              {place.priceLevel != null && place.priceLevel > 0 && (
+                <span className="font-semibold text-foreground">{"₫".repeat(Math.min(place.priceLevel, 4))}</span>
+              )}
+            </div>
 
             <a
               href={mapSearchUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-primary hover:underline font-medium"
+              className="inline-flex items-center gap-1 text-xs text-primary hover:underline font-semibold"
             >
-              <span>Xem trên bản đồ</span>
+              <span>Bản đồ</span>
               <ExternalLink className="h-3 w-3" />
             </a>
           </div>
@@ -283,85 +309,89 @@ function PlacesPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 py-8 max-w-6xl space-y-8">
-      {/* Hero Banner */}
-      <div className="relative rounded-3xl p-6 sm:p-10 overflow-hidden bg-gradient-to-br from-primary/10 via-sky-500/10 to-background border border-border/70 shadow-sm text-center max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-3">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden />
-          <span>Kho Dữ Liệu Điểm Đến Thông Minh</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2 bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
-          Khám Phá Địa Điểm
-        </h1>
-        <p className="text-muted-foreground text-sm max-w-xl mx-auto">
-          Tìm kiếm quán ăn đặc sản, danh lam thắng cảnh và địa điểm nổi tiếng. Lưu lại để trợ lý AI tự động gợi ý vào
-          lịch trình của bạn.
-        </p>
-
-        {/* Search bar */}
-        <form onSubmit={handleSearchSubmit} className="flex gap-2 mt-6 max-w-xl mx-auto">
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-muted-foreground" aria-hidden />
-            <Input
-              aria-label="Tìm địa điểm"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Nhập tên quán cafe, bãi biển, đền chùa hoặc món ăn..."
-              className="pl-10 h-11 bg-background/90 text-sm shadow-sm"
-            />
+    <div className="container mx-auto max-w-7xl px-4 sm:px-6 py-8 space-y-8 animate-fade-in">
+      {/* Compact Editorial Search Hero */}
+      <section className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">Danh mục thực địa</span>
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+              Khám phá địa điểm
+            </h1>
           </div>
-          <Button type="submit" className="h-11 px-5 gap-2 font-semibold shadow-md shadow-primary/20">
-            <Search className="h-4 w-4" />
-            <span className="hidden sm:inline">Tìm kiếm</span>
-          </Button>
-        </form>
 
-        {/* Popular Destination chips */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 mt-4">
-          <span className="text-xs text-muted-foreground mr-1">Điểm đến:</span>
-          {POPULAR_DESTINATIONS.map((dest) => (
-            <button
-              type="button"
-              key={dest.id}
-              onClick={() => {
-                setSelectedDestination(dest.id)
-                setQueryText("")
-              }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
-                selectedDestination === dest.id
-                  ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30"
-                  : "bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              {dest.label}
-            </button>
-          ))}
+          <form onSubmit={handleSearchSubmit} className="flex gap-2 w-full md:w-auto md:min-w-[380px]">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                aria-label="Tìm địa điểm"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Quán ăn, cà phê, thắng cảnh..."
+                className="pl-10"
+              />
+            </div>
+            <Button type="submit" className="shrink-0">
+              Tìm kiếm
+            </Button>
+          </form>
         </div>
-      </div>
 
-      {/* Main Tabs */}
+        {/* Destination + Category filter strips */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-border/60">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {POPULAR_DESTINATIONS.map((dest) => (
+              <button
+                type="button"
+                key={dest.id}
+                onClick={() => {
+                  setSelectedDestination(dest.id)
+                  setQueryText("")
+                }}
+                className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  selectedDestination === dest.id
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "bg-muted/80 text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {dest.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {CATEGORY_FILTERS.map((c) => (
+              <button
+                type="button"
+                key={c.id}
+                onClick={() => setSelectedCategory(c.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                  selectedCategory === c.id
+                    ? "border-primary bg-accent text-accent-foreground"
+                    : "border-border/70 bg-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
-          <div className="flex items-center gap-3">
-            <TabsList>
-              <TabsTrigger value="explore" className="gap-2">
-                <Compass className="h-4 w-4" />
-                Khám phá ({searchResults.length})
-              </TabsTrigger>
-              <TabsTrigger value="saved" className="gap-2">
-                <Bookmark className="h-4 w-4" />
-                Đã lưu ({savedPlaces.length})
-              </TabsTrigger>
-            </TabsList>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <TabsList>
+            <TabsTrigger value="explore" className="gap-2">
+              <Compass className="h-4 w-4" />
+              Khám phá ({filteredSearchResults.length})
+            </TabsTrigger>
+            <TabsTrigger value="saved" className="gap-2">
+              <Bookmark className="h-4 w-4" />
+              Đã lưu ({savedPlaces.length})
+            </TabsTrigger>
+          </TabsList>
 
-            <span className="text-xs text-muted-foreground hidden md:inline-block">
-              {activeTab === "explore"
-                ? `Kết quả cho "${effectiveQuery}"`
-                : `${savedPlaces.length} địa điểm trong danh sách yêu thích`}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1 self-start sm:self-auto bg-muted/70 p-1 rounded-xl border border-border/50">
+          <div className="inline-flex items-center gap-1 self-start sm:self-auto bg-muted/80 p-1 rounded-xl border border-border/70">
             <Button
               type="button"
               size="sm"
@@ -378,56 +408,44 @@ function PlacesPage() {
               className="h-8 px-3 text-xs gap-1.5 rounded-lg"
               onClick={() => setViewMode("map")}
             >
-              <MapIcon className="h-3.5 w-3.5" /> Dạng bản đồ
+              <MapIcon className="h-3.5 w-3.5" /> Bản đồ
             </Button>
           </div>
         </div>
 
-        {/* Tab 1: Explore */}
-        <TabsContent value="explore" className="space-y-6 mt-0">
+        <TabsContent value="explore" className="mt-0">
           {isSearching ? (
             <div className="py-20 text-center space-y-3">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-              <p className="text-sm text-muted-foreground">Đang tra cứu danh sách địa điểm...</p>
+              <Loader2 className="h-7 w-7 animate-spin mx-auto text-primary" />
+              <p className="text-sm text-muted-foreground">Đang tải địa điểm...</p>
             </div>
           ) : searchError ? (
-            <div className="py-16 text-center text-sm text-destructive">
+            <Card className="py-16 text-center text-sm text-destructive">
               {getErrorMessage(searchError, "Lỗi khi tìm kiếm địa điểm.")}
-            </div>
-          ) : searchResults.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-muted/20 rounded-2xl border border-dashed border-border p-8">
-              <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto text-muted-foreground">
-                <Search className="h-6 w-6" />
-              </div>
-              <p className="font-semibold text-base">Không tìm thấy địa điểm nào khớp với từ khóa</p>
-              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                Hãy thử đổi từ khóa tìm kiếm (ví dụ: &ldquo;Cầu Rồng&rdquo;, &ldquo;Bãi biển Mỹ Khê&rdquo;) hoặc chọn
-                điểm đến khác.
-              </p>
-            </div>
+            </Card>
+          ) : filteredSearchResults.length === 0 ? (
+            <Card className="py-16 text-center border-dashed p-8 space-y-2">
+              <Search className="h-8 w-8 text-muted-foreground mx-auto opacity-50" />
+              <p className="font-bold text-base">Không tìm thấy địa điểm phù hợp</p>
+              <p className="text-xs text-muted-foreground">Thử từ khóa khác hoặc chọn loại hình Tất cả.</p>
+            </Card>
           ) : viewMode === "map" ? (
             exploreMapPoints.length === 0 ? (
-              <div className="py-16 text-center space-y-2 bg-muted/20 rounded-2xl border border-dashed border-border p-8">
+              <Card className="py-16 text-center border-dashed p-8 space-y-2">
                 <MapIcon className="h-8 w-8 text-muted-foreground mx-auto opacity-50" />
-                <p className="font-semibold text-sm">Chưa có toạ độ địa lý cho các địa điểm tìm kiếm này</p>
-                <p className="text-xs text-muted-foreground">
-                  Vui lòng chuyển lại Dạng lưới để xem danh sách chi tiết.
-                </p>
-              </div>
+                <p className="font-semibold text-sm">Chưa có tọa độ cho kết quả này</p>
+              </Card>
             ) : (
-              <div className="rounded-2xl overflow-hidden border border-border shadow-md">
+              <div className="rounded-2xl overflow-hidden border border-border shadow-md bg-card">
                 <div className="bg-muted/40 px-4 py-2.5 border-b border-border flex items-center justify-between text-xs">
                   <span className="font-semibold flex items-center gap-1.5">
-                    <MapIcon className="h-3.5 w-3.5 text-primary" /> Bản đồ {exploreMapPoints.length} địa điểm tại{" "}
+                    <MapIcon className="h-3.5 w-3.5 text-primary" /> {exploreMapPoints.length} địa điểm tại{" "}
                     {effectiveQuery}
-                  </span>
-                  <span className="text-muted-foreground text-[11px] hidden sm:inline">
-                    Bấm vào từng ghim để xem thông tin chi tiết
                   </span>
                 </div>
                 <TripMap
                   points={exploreMapPoints}
-                  height="h-[520px]"
+                  height="h-[540px]"
                   selectedPointId={selectedMapPointId}
                   onSelectPoint={(p: MapPoint) => setSelectedMapPointId(p.id)}
                   showRoute={false}
@@ -436,54 +454,35 @@ function PlacesPage() {
             )
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {searchResults.map((p) => renderPlaceCard(p, savedPlaceIds.has(p.id)))}
+              {filteredSearchResults.map((p) => renderPlaceCard(p, savedPlaceIds.has(p.id)))}
             </div>
           )}
         </TabsContent>
 
-        {/* Tab 2: Saved Places */}
-        <TabsContent value="saved" className="space-y-6 mt-0">
+        <TabsContent value="saved" className="mt-0">
           {isSavedLoading ? (
             <div className="py-20 text-center space-y-3">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-              <p className="text-sm text-muted-foreground">Đang tải danh sách địa điểm đã lưu...</p>
+              <Loader2 className="h-7 w-7 animate-spin mx-auto text-primary" />
+              <p className="text-sm text-muted-foreground">Đang tải danh sách đã lưu...</p>
             </div>
           ) : savedPlaces.length === 0 ? (
-            <div className="py-16 text-center space-y-3 bg-muted/20 rounded-2xl border border-dashed border-border p-8">
-              <div className="h-12 w-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto">
-                <Heart className="h-6 w-6" />
-              </div>
-              <p className="font-semibold text-base">Bạn chưa lưu địa điểm nào</p>
-              <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                Khi duyệt danh mục hoặc tìm kiếm, hãy bấm biểu tượng trái tim để lưu lại những nơi bạn muốn ghé thăm
-                nhé!
-              </p>
+            <Card className="py-16 text-center border-dashed p-8 space-y-3">
+              <Heart className="h-8 w-8 text-rose-500 mx-auto" />
+              <p className="font-bold text-base">Chưa có địa điểm đã lưu</p>
               <Button variant="outline" size="sm" onClick={() => setActiveTab("explore")}>
-                Khám phá ngay
+                Chuyển sang Khám phá
               </Button>
-            </div>
+            </Card>
           ) : viewMode === "map" ? (
             savedMapPoints.length === 0 ? (
-              <div className="py-16 text-center space-y-2 bg-muted/20 rounded-2xl border border-dashed border-border p-8">
-                <MapIcon className="h-8 w-8 text-muted-foreground mx-auto opacity-50" />
-                <p className="font-semibold text-sm">Chưa có toạ độ địa lý cho các địa điểm đã lưu</p>
-                <p className="text-xs text-muted-foreground">
-                  Vui lòng chuyển lại Dạng lưới để xem danh sách chi tiết.
-                </p>
-              </div>
+              <Card className="py-16 text-center border-dashed p-8">
+                <p className="font-semibold text-sm">Chưa có tọa độ cho các địa điểm đã lưu</p>
+              </Card>
             ) : (
-              <div className="rounded-2xl overflow-hidden border border-border shadow-md">
-                <div className="bg-muted/40 px-4 py-2.5 border-b border-border flex items-center justify-between text-xs">
-                  <span className="font-semibold flex items-center gap-1.5">
-                    <MapIcon className="h-3.5 w-3.5 text-primary" /> Bản đồ {savedMapPoints.length} địa điểm đã lưu
-                  </span>
-                  <span className="text-muted-foreground text-[11px] hidden sm:inline">
-                    Bấm vào từng ghim để xem thông tin chi tiết
-                  </span>
-                </div>
+              <div className="rounded-2xl overflow-hidden border border-border shadow-md bg-card">
                 <TripMap
                   points={savedMapPoints}
-                  height="h-[520px]"
+                  height="h-[540px]"
                   selectedPointId={selectedMapPointId}
                   onSelectPoint={(p: MapPoint) => setSelectedMapPointId(p.id)}
                   showRoute={false}

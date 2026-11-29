@@ -4,22 +4,26 @@
 
 ### 4.1.1. Công nghệ sử dụng
 
-@table[T-BE]{Công nghệ sử dụng phía Backend}{3.4,3.6,9.0}
+@table[T-BE]{Công nghệ sử dụng phía Backend}{3.4,3.8,8.8}
 | Thành phần | Công nghệ | Vai trò và lý do lựa chọn |
 |---|---|---|
-| Ngôn ngữ | Java 21 | Ngôn ngữ ổn định, kiểu tĩnh, hỗ trợ luồng ảo giúp xử lý hiệu quả nhiều tác vụ chờ vào ra như gọi AI và API bên ngoài. |
-| Framework | Spring Boot 3.4 | Cấu hình tự động, máy chủ web nhúng, hỗ trợ kiểm tra dữ liệu, giao dịch và lập lịch tác vụ định kỳ. |
-| Bảo mật | Spring Security, JWT | Chuỗi bộ lọc xác thực không trạng thái, phân quyền theo vai trò; mật khẩu băm bằng BCrypt. |
-| Truy cập dữ liệu | Spring Data JPA, Hibernate | Ánh xạ thực thể – bảng, truy vấn khai báo, kiểm tra khớp lược đồ khi khởi động. |
-| Cơ sở dữ liệu | PostgreSQL 16 | Toàn vẹn dữ liệu với khóa ngoại, ràng buộc kiểm tra, kiểu JSONB, ràng buộc duy nhất kiểm tra trễ. |
-| Bộ nhớ đệm, hàng đợi | Redis 7.4, Redisson | Giới hạn tần suất, bộ đệm thời tiết và địa điểm, hàng đợi tác vụ sinh lịch trình, khóa phân tán, phát – nhận tiến độ. |
-| Tích hợp AI | Spring AI 1.0 | Kết nối dịch vụ LLM theo chuẩn OpenAI, khai báo công cụ cho mô hình gọi. |
-| Tài liệu API | OpenAPI, Swagger UI | Tự sinh tài liệu API, có thể tắt khi triển khai. |
-| Kiểm thử | JUnit 5, Mockito, Testcontainers | Kiểm thử đơn vị và kiểm thử tích hợp với PostgreSQL, Redis thật trong vùng chứa. |
+| Ngôn ngữ | Java 21 | Kiểu tĩnh ổn định, hỗ trợ luồng ảo xử lý đồng thời các tác vụ chờ mạng. |
+| Framework | Spring Boot 3.4 | Cấu hình tự động, máy chủ nhúng, hỗ trợ kiểm thực dữ liệu và giao dịch. |
+| Bảo mật | Spring Security, JWT | Xác thực không trạng thái, phân quyền theo vai trò, băm mật khẩu BCrypt. |
+| Truy cập dữ liệu | Spring Data JPA, Hibernate | Ánh xạ thực thể – bảng, kiểm tra khớp lược đồ khi khởi động. |
+| Cơ sở dữ liệu | PostgreSQL 16 | Toàn vẹn quan hệ, khóa ngoại, kiểm tra ràng buộc và kiểu JSONB. |
+| Đệm & hàng đợi | Redis 7.4, Redisson | Giới hạn tần suất, lưu đệm thời tiết/địa điểm, hàng đợi và khóa phân tán. |
+| Lưu trữ đối tượng | MinIO (S3 API) | Lưu trữ tập trung ảnh đại diện, ảnh bài viết và địa điểm theo định dạng đối tượng MinIO; tải tệp qua MinIO Java SDK 8.5. |
+| Tích hợp AI | Spring AI 1.0 | Gửi yêu cầu chuẩn OpenAI tới cổng 9router và khai báo công cụ gọi hàm. |
+| Tài liệu & kiểm thử | OpenAPI, JUnit 5, Testcontainers | Tự sinh tài liệu API; kiểm thử đơn vị và tích hợp với vùng chứa thật. |
 
 ### 4.1.2. Mô hình kiến trúc Backend
 
-Kiến trúc Backend được tổ chức phân lớp chặt chẽ: lớp bộ lọc xác thực mã phiên JWT, kiểm tra phiên bản token và giới hạn tần suất; lớp điều khiển tiếp nhận yêu cầu, kiểm thực Bean Validation và chuyển giao xử lý; lớp dịch vụ thực thi toàn bộ quy tắc nghiệp vụ; mô-đun tác tử AI điều phối vòng lặp gọi công cụ và quản lý đề xuất; lớp truy cập dữ liệu giao tiếp CSDL qua Spring Data JPA; các bộ kết nối bên ngoài đóng gói việc gọi API bên ngoài với cơ chế suy giảm an toàn; và bộ xử lý lỗi tập trung chuẩn hóa mọi phản hồi.
+- Lớp bộ lọc bảo mật: kiểm tra kích thước yêu cầu, xác thực mã phiên JWT, đối chiếu phiên bản mã và giới hạn tần suất truy cập.
+- Lớp điều khiển: tiếp nhận yêu cầu REST API, kiểm thực dữ liệu đầu vào và trả về kết quả hoặc luồng sự kiện SSE.
+- Lớp dịch vụ nghiệp vụ: xử lý quy tắc chuyến đi, lịch trình, ngân sách, hành lý và kiểm tra quyền sở hữu dữ liệu.
+- Mô-đun tác tử AI và kết nối ngoài: điều phối vòng lặp gọi công cụ, quản lý đề xuất và gọi 9router, Google Places, Open-Meteo.
+- Lớp truy cập dữ liệu: giao tiếp với PostgreSQL qua Spring Data JPA và xử lý ngoại lệ tập trung.
 
 @fig{DGM-ARC-002-backend}{Mô hình kiến trúc Backend}
 
@@ -28,60 +32,67 @@ Kiến trúc Backend được tổ chức phân lớp chặt chẽ: lớp bộ l
 @table[T-SEC]{Các biện pháp bảo mật đã cài đặt}{4.2,11.8}
 | Biện pháp | Cách thực hiện |
 |---|---|
-| Xác thực | Mã phiên có chữ ký, hiệu lực mặc định 24 giờ, gửi kèm trong tiêu đề mỗi yêu cầu. |
-| Thu hồi phiên | Mỗi tài khoản có số phiên bản mã; đổi mật khẩu hoặc bị khóa sẽ tăng số phiên bản làm các mã cũ mất hiệu lực. |
-| Phân quyền | Khu vực quản trị chỉ dành cho vai trò Quản trị viên; dữ liệu cá nhân chỉ chủ sở hữu truy cập được. |
-| Chống dò mật khẩu | Tạm khóa đăng nhập sau 5 lần sai theo email hoặc 20 lần theo địa chỉ IP trong 5 phút. |
-| Giới hạn tần suất | 120 yêu cầu mỗi phút cho mỗi người dùng hoặc địa chỉ IP; 20 lượt sử dụng AI mỗi giờ cho mỗi người dùng. |
-| Giới hạn dữ liệu vào | Kiểm tra độ dài, định dạng từng trường; nội dung yêu cầu tối đa 1 MB; đường dẫn ảnh phải dùng giao thức https. |
-| An toàn khi dùng AI | Định danh chuyến đi và người dùng do máy chủ cung cấp cho công cụ, không lấy từ mô hình; nội dung cộng đồng được đánh dấu là dữ liệu không tin cậy; đề xuất chỉ áp dụng khi người dùng đồng ý. |
-| Cấu hình | Khóa bí mật và thông tin truy cập đặt trong biến môi trường; chỉ cho phép các nguồn giao diện đã cấu hình; cơ sở dữ liệu và Redis chỉ mở trong mạng nội bộ. |
+| Xác thực & thu hồi phiên | Mã phiên JWT hiệu lực 24 giờ; đổi mật khẩu hoặc khóa tài khoản sẽ tăng số phiên bản để hủy mã cũ. |
+| Phân quyền & sở hữu | Trang quản trị yêu cầu vai trò Quản trị viên; truy cập dữ liệu người khác trả về không tìm thấy. |
+| Chống dò mật khẩu | Khóa đăng nhập tạm thời sau 5 lần sai theo email hoặc 20 lần theo IP trong 5 phút. |
+| Giới hạn tần suất & dữ liệu | Tối đa 120 yêu cầu/phút, 20 lượt AI/giờ; giới hạn nội dung 1 MB và chỉ nhận đường dẫn ảnh HTTPS. |
+| An toàn tác tử AI | Định danh chuyến đi lấy từ máy chủ; nội dung cộng đồng đánh dấu không tin cậy; đề xuất cần người dùng duyệt. |
+| Quản lý cấu hình | Khóa bí mật nạp qua biến môi trường; giới hạn nguồn CORS hợp lệ; CSDL và Redis chỉ mở nội bộ. |
 
 ### 4.1.4. Xử lý nền và truyền dữ liệu thời gian thực
 
-Trò chuyện với trợ lý AI sử dụng Server-Sent Events: các bước kiểm tra quyền, cấu hình AI và hạn mức được thực hiện trước khi mở luồng để lỗi được trả về đúng mã trạng thái; sau đó lượt hội thoại chạy trên luồng ảo và lần lượt gửi các sự kiện bắt đầu, kết thúc công cụ, đề xuất, nội dung trả lời và hoàn tất. Tác vụ sinh lịch trình được đưa vào hàng đợi tin cậy trên Redis, do hai tiến trình xử lý nền tiêu thụ; tiến độ được phát qua kênh phát – nhận để giao diện nhận theo thời gian thực, đồng thời giao diện có cơ chế hỏi trạng thái định kỳ khi kết nối bị gián đoạn. Hai tác vụ định kỳ chạy mỗi phút để đánh dấu các đề xuất quá hạn và đưa lại vào hàng đợi các tác vụ bị treo.
+- Hội thoại trợ lý AI dùng Server-Sent Events: kiểm tra quyền, cấu hình và hạn mức trước khi mở luồng, sau đó đẩy từng sự kiện công cụ, đề xuất và câu trả lời theo thời gian thực.
+- Sinh lịch trình tự động chạy trên hàng đợi tin cậy của Redis do hai luồng nền xử lý và phát tiến độ trực tiếp về giao diện.
+- Hai tác vụ định kỳ chạy mỗi phút để đánh dấu đề xuất hết hạn sau 30 phút và đưa lại vào hàng đợi các tác vụ sinh lịch trình bị treo.
 
 ## 4.2. Cài đặt Frontend
 
 ### 4.2.1. Công nghệ sử dụng
 
-@table[T-FE]{Công nghệ sử dụng phía Frontend}{3.4,3.6,9.0}
+@table[T-FE]{Công nghệ sử dụng phía Frontend}{3.4,3.8,8.8}
 | Thành phần | Công nghệ | Vai trò và lý do lựa chọn |
 |---|---|---|
-| Thư viện giao diện | React 19 | Mô hình thành phần dễ tái sử dụng, hệ sinh thái lớn. |
-| Ngôn ngữ | TypeScript 5 | Kiểu tĩnh giúp phát hiện lỗi sớm và đồng bộ kiểu dữ liệu với API. |
-| Công cụ dựng | Vite 6 | Máy chủ phát triển khởi động nhanh, đóng gói tối ưu cho môi trường triển khai. |
-| Định tuyến | TanStack Router | Định tuyến theo cấu trúc tệp, bảo vệ trang yêu cầu đăng nhập và trang quản trị. |
-| Dữ liệu máy chủ | TanStack Query, Axios | Lưu đệm, làm mới dữ liệu, quản lý trạng thái đang tải, lỗi; tự gắn mã phiên vào yêu cầu và đăng xuất khi phiên hết hiệu lực. |
-| Giao diện | Tailwind CSS 4, Radix UI | Giao diện đáp ứng, chế độ sáng/tối, hộp thoại và thẻ chuyển trang tuân thủ chuẩn truy cập. |
-| Bản đồ | Leaflet | Hiển thị điểm đánh dấu và tuyến di chuyển trong ngày, vị trí kết quả tìm kiếm địa điểm. |
-| Kiểm thử | Vitest | Kiểm thử đơn vị cho các mô-đun xử lý dữ liệu và luồng sự kiện. |
+| Thư viện giao diện | React 19 | Tổ chức thành phần tái sử dụng cho lịch trình, bản đồ và trò chuyện AI. |
+| Ngôn ngữ | TypeScript 5 | Kiểm tra kiểu tĩnh giúp phát hiện lỗi sớm và đồng bộ với API. |
+| Công cụ dựng | Vite 6 | Máy chủ phát triển khởi động nhanh, đóng gói tối ưu khi triển khai. |
+| Định tuyến | TanStack Router | Định tuyến theo cấu trúc tệp, bảo vệ trang yêu cầu đăng nhập và quản trị. |
+| Dữ liệu máy chủ | TanStack Query, Axios | Lưu đệm, làm mới dữ liệu, tự gắn mã phiên và đăng xuất khi hết hiệu lực. |
+| Giao diện & bản đồ | Tailwind CSS 4, Radix UI, Leaflet | Giao diện đáp ứng sáng/tối, chuẩn truy cập và hiển thị bản đồ tuyến đường OSM. |
+| Kiểm thử | Vitest | Kiểm thử đơn vị cho các hàm xử lý dữ liệu và luồng sự kiện trò chuyện. |
 
 ### 4.2.2. Mô hình kiến trúc Frontend
 
-Frontend được cấu trúc theo các thành phần độc lập: các trang và hộp thoại nghiệp vụ theo từng phân hệ chức năng; lớp định tuyến TanStack Router quản lý bảo vệ trang; lớp biểu mẫu kiểm tra tính hợp lệ dữ liệu tại client; lớp truy vấn TanStack Query quản lý lưu đệm và đồng bộ dữ liệu; lớp API xử lý kết nối HTTP và nhận luồng Server-Sent Events; cùng bộ quản lý trạng thái xác thực phiên làm việc người dùng.
+- Lớp giao diện (Components): hiển thị các trang, thẻ lịch trình, hộp thoại, bản đồ Leaflet đánh dấu tọa độ từng hoạt động và phản hồi trạng thái tải hoặc lỗi.
+- Lớp định tuyến và xác thực: bảo vệ đường dẫn cần đăng nhập, phân quyền quản trị và lưu trạng thái phiên làm việc.
+- Lớp truy vấn và lưu đệm: quản lý bộ nhớ đệm dữ liệu máy chủ qua TanStack Query và tự động cập nhật sau khi thao tác.
+- Lớp kết nối API: thực hiện gọi HTTP chuẩn JSON, truyền định danh chuỗi có tiền tố và đọc luồng sự kiện thời gian thực từ máy chủ.
 
 @fig{DGM-ARC-003-frontend}{Mô hình kiến trúc Frontend}
 
 ## 4.3. Cài đặt tác tử AI
 
-Tác tử AI được cài đặt dưới dạng vòng lặp do ứng dụng tự điều phối thay vì để thư viện tự động thực thi công cụ. Cách làm này cho phép hệ thống kiểm soát số vòng, thời gian, loại bỏ các lời gọi công cụ trùng lặp, cắt ngắn kết quả quá dài và ghi nhật ký mọi lần thực thi kể cả khi thất bại. Kết nối tới dịch vụ LLM hỗ trợ danh sách mô hình dự phòng: khi một mô hình lỗi tạm thời, hệ thống thử lại rồi chuyển sang mô hình kế tiếp trong giới hạn thời gian.
+- Điều phối qua cổng 9router: máy chủ kết nối tới 9router bằng chuẩn OpenAI; nếu mô hình ưu tiên gặp lỗi tạm thời, hệ thống thử lại và chuyển sang mô hình dự phòng trong cấu hình.
+- Vòng lặp tự kiểm soát: ứng dụng tự điều hành vòng lặp gọi công cụ (tối đa 8 vòng và 60 giây), chặn gọi lặp, cắt ngắn kết quả dài và ghi nhật ký toàn bộ lượt thực thi.
+- Đề xuất an toàn và hoàn tác: kiểm tra hợp lệ từng thao tác, tính chênh lệch chi phí, lưu dấu vân tay nội dung để khi hoàn tác (trong 10 phút) không ghi đè chỉnh sửa thủ công của người dùng.
+- Kiểm chứng địa điểm: mọi hoạt động trong lịch trình sinh tự động phải khớp với địa điểm thực đã thu thập hoặc có độ tương đồng tên tối thiểu 50%.
+- Kiểm soát giới hạn vượt ngân sách: khi sinh lịch trình tự động cho chuyến đi có thiết lập ngân sách mục tiêu, hệ thống gắn chỉ dẫn ràng buộc vào lời nhắc AI và hậu xử lý cân chỉnh dự toán để tổng ước tính không vượt quá giới hạn cho phép (với đơn vị VND chỉ cho phép vượt tối đa từ 1 đến 3 triệu VND, tự động điều chỉnh giảm các khoản chi phí cao mà vẫn giữ nguyên các hoạt động miễn phí 0 đồng).
 
 @fig{DGM-ARC-004-tac-tu-ai}{Vòng lặp xử lý của tác tử AI}
 
-@table[T-TOOLS]{Các nhóm công cụ của trợ lý AI}{3.6,12.4}
-| Nhóm | Công cụ |
+@table[T-TOOLS]{Các nhóm công cụ nghiệp vụ của trợ lý AI}{3.8,12.2}
+| Nhóm công cụ | Chức năng chi tiết cung cấp cho mô hình AI |
 |---|---|
-| Đọc dữ liệu chuyến đi | Lấy thông tin chuyến đi hiện tại; lấy lịch trình; lấy sở thích người dùng; lấy địa điểm đã lưu; tính ngân sách; lấy thời tiết; tìm mẹo từ tri thức điểm đến. |
-| Địa điểm | Tìm kiếm địa điểm thực, loại trừ địa điểm người dùng đã đánh giá không thích; tính khoảng cách; đề xuất danh sách địa điểm. |
-| Đề xuất thay đổi | Tạo đề xuất thêm, xóa, cập nhật, sắp xếp lại hoạt động; tối ưu thứ tự hoạt động trong ngày theo quãng đường bằng thuật toán láng giềng gần nhất kết hợp cải tiến 2-opt. |
-| Danh sách chuẩn bị | Gợi ý các mục chuẩn bị dựa trên quy tắc và thời tiết. |
-
-Khi tạo đề xuất, hệ thống kiểm tra từng thao tác với dữ liệu thực của chuyến đi, loại bỏ thao tác không hợp lệ kèm lý do, từ chối toàn bộ đề xuất nếu có hai thao tác tác động lên cùng một hoạt động, và tính chênh lệch chi phí, thời gian di chuyển. Khi áp dụng, hệ thống lưu “dấu vân tay” nội dung của từng hoạt động bị tác động; khi hoàn tác, hoạt động nào đã được người dùng chỉnh sửa thủ công sau đó sẽ được giữ nguyên thay vì ghi đè. Với chức năng sinh lịch trình, mỗi hoạt động do mô hình đề xuất phải khớp một địa điểm trong danh sách đã thu thập hoặc một kết quả tìm kiếm có tên tương đồng tối thiểu 50%; các mục không đạt bị loại và được báo lại cho người dùng.
+| Đọc dữ liệu chuyến đi | Truy xuất chi tiết chuyến đi, lịch trình hiện tại, sở thích và hồ sơ đoàn đi, danh sách địa điểm đã lưu, tổng hợp ngân sách, dự báo thời tiết và tra cứu kho tri thức điểm đến. |
+| Tra cứu địa điểm | Tìm kiếm địa điểm thực qua Google Places kèm bộ nhớ đệm, tự động loại bỏ các địa điểm người dùng đã đánh dấu không thích trong hệ thống và tính khoảng cách di chuyển giữa hai tọa độ. |
+| Đề xuất chỉnh sửa lịch trình | Đóng gói đề xuất thêm, sửa, xóa hoặc sắp xếp lại hoạt động theo ngày kèm ước tính chi phí; tối ưu thứ tự di chuyển trong ngày theo thuật toán láng giềng gần nhất và 2-opt. |
+| Gợi ý chuẩn bị hành lý | Phân tích thời lượng, cơ cấu thành viên và thời tiết điểm đến để gợi ý bổ sung các mục hành lý và việc cần chuẩn bị. |
 
 ## 4.4. Triển khai hệ thống
 
-Hệ thống được đóng gói bằng Docker Compose gồm ba vùng chứa: máy chủ ứng dụng Backend thiết lập quyền tối thiểu và kiểm tra trạng thái hoạt động định kỳ, PostgreSQL 16 và Redis 7.4; dữ liệu được lưu trên các ổ lưu trữ riêng, cổng cơ sở dữ liệu và Redis chỉ mở trong phạm vi máy chủ. Lược đồ cơ sở dữ liệu được khởi tạo bằng kịch bản lược đồ trước khi chạy ứng dụng, ứng dụng kiểm tra sự khớp giữa thực thể và lược đồ khi khởi động. Lịch trình có thể được xuất ra tệp lịch theo chuẩn iCalendar [6] để nhập vào các ứng dụng lịch. Frontend được dựng thành các tệp tĩnh và phục vụ độc lập với Backend. Quy trình tích hợp liên tục trên GitHub Actions tự động biên dịch và chạy kiểm thử Backend, đồng thời kiểm tra kiểu, kiểm tra quy tắc mã, chạy kiểm thử và dựng Frontend trên hai phiên bản Node.js mỗi khi có thay đổi.
+- Đóng gói bằng Docker Compose gồm bốn vùng chứa dịch vụ: Backend (Java 21, quyền tối thiểu), PostgreSQL 16, Redis 7.4 và MinIO (lưu trữ đối tượng chuẩn S3 mở cổng 9000 S3 API và 9001 Web Console); hỗ trợ xuất tệp lịch chuẩn iCalendar [4].
+- Cơ chế quản lý và phân phối hình ảnh MinIO: Ảnh người dùng (avatar), ảnh bài viết cộng đồng (posts) và ảnh địa điểm được lưu trữ trong CSDL dưới dạng đường dẫn đối tượng (object path, ví dụ `users/USER0000001/avatar.jpg`, `posts/POST0000001/cover.jpg`). Backend cung cấp endpoint phát luồng `/api/files/view?path=...` kèm chính sách bộ đệm HTTP `Cache-Control` 24 giờ và bộ đệm dự phòng nội bộ an toàn.
+- Giao diện Frontend được dựng thành tệp tĩnh và phục vụ độc lập với Backend.
+- Quy trình tích hợp liên tục trên GitHub Actions tự động biên dịch, chạy kiểm thử Backend và kiểm tra kiểu, quy tắc mã, kiểm thử Frontend trên hai phiên bản môi trường Node.
 
 @fig{DGM-ARC-005-trien-khai}{Mô hình triển khai hệ thống}
 

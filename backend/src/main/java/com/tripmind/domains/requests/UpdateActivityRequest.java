@@ -23,7 +23,7 @@ public class UpdateActivityRequest {
     @Size(max = 200, message = "Activity title cannot exceed 200 characters")
     private String title;
     private ActivityType activityType;
-    private Long placeId;
+    private String placeId;
     @Size(max = 16)
     private String placeProvider;
     @Size(max = ValidationLimits.EXTERNAL_ID_MAX)

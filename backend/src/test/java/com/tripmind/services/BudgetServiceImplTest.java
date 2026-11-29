@@ -38,15 +38,15 @@ class BudgetServiceImplTest {
     @BeforeEach
     void setUp() {
         trip = TripEntity.builder()
-                .id(7L)
+                .id("TRIP0000007")
                 .destination(DestinationEntity.builder().timezone("Asia/Ho_Chi_Minh").build())
                 .startDate(START)
                 .endDate(START.plusDays(3))
                 .budget(8_000_000L)
                 .currency("VND")
                 .build();
-        when(activityRepository.sumEstimatedByType(7L)).thenReturn(List.of());
-        when(expenseRepository.sumByCategory(7L)).thenReturn(List.of());
+        when(activityRepository.sumEstimatedByType("TRIP0000007")).thenReturn(List.of());
+        when(expenseRepository.sumByCategory("TRIP0000007")).thenReturn(List.of());
     }
 
     /** Đồng hồ cố định lúc 10:00 sáng giờ Việt Nam của ngày {@code date}. */
@@ -61,7 +61,7 @@ class BudgetServiceImplTest {
     @DisplayName("Ba mốc cảnh báo 89% / 91% / 101% (BR-403)")
     void warningThresholds(long estimated, String expected) {
         List<Object[]> rows = List.<Object[]>of(new Object[]{ActivityType.FOOD, estimated});
-        when(activityRepository.sumEstimatedByType(7L)).thenReturn(rows);
+        when(activityRepository.sumEstimatedByType("TRIP0000007")).thenReturn(rows);
 
         BudgetSummaryResponse r = serviceOn(START.minusDays(5)).summarize(trip);
 
@@ -74,8 +74,8 @@ class BudgetServiceImplTest {
     void remainingUsesLargerOfEstimateAndActual() {
         List<Object[]> estimated = List.<Object[]>of(new Object[]{ActivityType.SIGHTSEEING, 7_350_000L});
         List<Object[]> actual = List.<Object[]>of(new Object[]{ExpenseCategory.FOOD, 2_100_000L});
-        when(activityRepository.sumEstimatedByType(7L)).thenReturn(estimated);
-        when(expenseRepository.sumByCategory(7L)).thenReturn(actual);
+        when(activityRepository.sumEstimatedByType("TRIP0000007")).thenReturn(estimated);
+        when(expenseRepository.sumByCategory("TRIP0000007")).thenReturn(actual);
 
         BudgetSummaryResponse r = serviceOn(START.minusDays(5)).summarize(trip);
 
@@ -88,9 +88,9 @@ class BudgetServiceImplTest {
     @DisplayName("Ngày 2/4: trước hôm nay chi 2tr, hôm nay 500k → hạn mức 2tr, còn 1,5tr")
     void dailyAllowanceDuringTrip() {
         LocalDate day2 = START.plusDays(1);
-        when(expenseRepository.sumBefore(7L, day2)).thenReturn(2_000_000L);
-        when(expenseRepository.sumOn(7L, day2)).thenReturn(500_000L);
-        when(expenseRepository.sumBetween(eq(7L), eq(START), eq(day2))).thenReturn(1_800_000L);
+        when(expenseRepository.sumBefore("TRIP0000007", day2)).thenReturn(2_000_000L);
+        when(expenseRepository.sumOn("TRIP0000007", day2)).thenReturn(500_000L);
+        when(expenseRepository.sumBetween(eq("TRIP0000007"), eq(START), eq(day2))).thenReturn(1_800_000L);
 
         BudgetSummaryResponse.DailyAllowance d = serviceOn(day2).summarize(trip).getDaily();
 
@@ -107,8 +107,8 @@ class BudgetServiceImplTest {
     @DisplayName("Đã tiêu lố ngân sách: hạn mức 0, trạng thái OVER, báo lố bao nhiêu")
     void dailyOverBudget() {
         LocalDate day3 = START.plusDays(2);
-        when(expenseRepository.sumBefore(7L, day3)).thenReturn(8_500_000L);
-        when(expenseRepository.sumOn(7L, day3)).thenReturn(100_000L);
+        when(expenseRepository.sumBefore("TRIP0000007", day3)).thenReturn(8_500_000L);
+        when(expenseRepository.sumOn("TRIP0000007", day3)).thenReturn(100_000L);
         when(expenseRepository.sumBetween(any(), any(), any())).thenReturn(8_500_000L);
 
         BudgetSummaryResponse.DailyAllowance d = serviceOn(day3).summarize(trip).getDaily();
@@ -122,7 +122,7 @@ class BudgetServiceImplTest {
     @DisplayName("Chưa đi: bình quân mỗi ngày sau khi trừ khoản đã đặt trước, làm tròn nghìn đồng")
     void planModeBeforeTrip() {
         List<Object[]> actual = List.<Object[]>of(new Object[]{ExpenseCategory.ACCOMMODATION, 3_000_000L});
-        when(expenseRepository.sumByCategory(7L)).thenReturn(actual);
+        when(expenseRepository.sumByCategory("TRIP0000007")).thenReturn(actual);
 
         BudgetSummaryResponse.DailyAllowance d = serviceOn(START.minusDays(3)).summarize(trip).getDaily();
 
@@ -149,7 +149,7 @@ class BudgetServiceImplTest {
         Clock lateNight = Clock.fixed(Instant.parse("2026-10-20T17:30:00Z"), ZoneOffset.UTC);
         BudgetServiceImpl service = new BudgetServiceImpl(null, activityRepository, expenseRepository,
                 new TripClock(lateNight), new BudgetProperties(0.9, Map.of("VND", 1000L)));
-        when(expenseRepository.sumBefore(7L, day2)).thenReturn(0L);
+        when(expenseRepository.sumBefore("TRIP0000007", day2)).thenReturn(0L);
 
         assertThat(service.summarize(trip).getDaily().getDate()).isEqualTo(day2);
     }

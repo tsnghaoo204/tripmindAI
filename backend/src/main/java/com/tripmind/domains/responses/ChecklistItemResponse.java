@@ -19,7 +19,7 @@ import java.time.LocalDate;
 public class ChecklistItemResponse {
 
     /** Null với mục gợi ý chưa được chọn. */
-    private Long id;
+    private String id;
     private ChecklistKind kind;
     private String title;
     private ChecklistCategory category;

@@ -28,8 +28,8 @@ public class ItineraryController {
 
     @GetMapping("/api/trips/{tripId}/itinerary")
     @Operation(summary = "Get full trip itinerary with calculated distances and ideal timing tips")
-    public ResponseEntity<ApiResponse<ItineraryResponse>> getTripItinerary(@PathVariable Long tripId) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<ItineraryResponse>> getTripItinerary(@PathVariable String tripId) {
+        String currentUserId = SecurityUtils.getCurrentUserId();
         ItineraryResponse response = itineraryService.getItinerary(currentUserId, tripId);
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
@@ -37,9 +37,9 @@ public class ItineraryController {
     @PostMapping("/api/trips/{tripId}/itinerary/activities")
     @Operation(summary = "Add an activity to a specific day in the trip itinerary")
     public ResponseEntity<ApiResponse<ActivityResponse>> addActivity(
-            @PathVariable Long tripId,
+            @PathVariable String tripId,
             @Valid @RequestBody CreateActivityRequest request) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+        String currentUserId = SecurityUtils.getCurrentUserId();
         ActivityResponse response = itineraryService.addActivity(currentUserId, tripId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.created("Activity added successfully", response));
@@ -48,17 +48,17 @@ public class ItineraryController {
     @PutMapping("/api/activities/{activityId}")
     @Operation(summary = "Update activity details (notes, cost, timing, status)")
     public ResponseEntity<ApiResponse<ActivityResponse>> updateActivity(
-            @PathVariable Long activityId,
+            @PathVariable String activityId,
             @Valid @RequestBody UpdateActivityRequest request) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+        String currentUserId = SecurityUtils.getCurrentUserId();
         ActivityResponse response = itineraryService.updateActivity(currentUserId, activityId, request);
         return ResponseEntity.ok(ApiResponse.ok("Activity updated successfully", response));
     }
 
     @DeleteMapping("/api/activities/{activityId}")
     @Operation(summary = "Delete an activity and re-index remaining activities")
-    public ResponseEntity<ApiResponse<Void>> deleteActivity(@PathVariable Long activityId) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<Void>> deleteActivity(@PathVariable String activityId) {
+        String currentUserId = SecurityUtils.getCurrentUserId();
         itineraryService.deleteActivity(currentUserId, activityId);
         return ResponseEntity.ok(ApiResponse.ok("Activity deleted successfully", null));
     }
@@ -66,8 +66,8 @@ public class ItineraryController {
     @GetMapping("/api/trips/{tripId}/cost-estimate")
     @Operation(summary = "Suggest estimated cost from Google price level × travelers (null when there is no price data)")
     public ResponseEntity<ApiResponse<CostEstimateResponse>> estimateCost(
-            @PathVariable Long tripId,
-            @RequestParam(required = false) Long placeId,
+            @PathVariable String tripId,
+            @RequestParam(required = false) String placeId,
             @RequestParam(required = false) Integer priceLevel,
             @RequestParam(required = false) ActivityType activityType) {
         CostEstimateResponse response = itineraryService.estimateCost(
@@ -78,17 +78,17 @@ public class ItineraryController {
     @PutMapping("/api/itinerary-days/{dayId}/reorder")
     @Operation(summary = "Reorder activities for a day (drag & drop) and recalculate distances")
     public ResponseEntity<ApiResponse<ItineraryDayResponse>> reorderActivities(
-            @PathVariable Long dayId,
+            @PathVariable String dayId,
             @Valid @RequestBody ReorderActivitiesRequest request) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+        String currentUserId = SecurityUtils.getCurrentUserId();
         ItineraryDayResponse response = itineraryService.reorderActivities(currentUserId, dayId, request.getActivityIds());
         return ResponseEntity.ok(ApiResponse.ok("Activities reordered successfully", response));
     }
 
     @GetMapping("/api/activities/{activityId}/alternatives")
     @Operation(summary = "Get or generate top 3 budget/tier alternatives for a food or lodging activity")
-    public ResponseEntity<ApiResponse<List<ActivityAlternativeResponse>>> getAlternatives(@PathVariable Long activityId) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+    public ResponseEntity<ApiResponse<List<ActivityAlternativeResponse>>> getAlternatives(@PathVariable String activityId) {
+        String currentUserId = SecurityUtils.getCurrentUserId();
         List<ActivityAlternativeResponse> response = alternativeService.getOrGenerateAlternatives(currentUserId, activityId);
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
@@ -96,9 +96,9 @@ public class ItineraryController {
     @PutMapping("/api/activities/{activityId}/alternatives/{altId}/select")
     @Operation(summary = "Select an alternative for an activity, updating its place, title and cost")
     public ResponseEntity<ApiResponse<ActivityResponse>> selectAlternative(
-            @PathVariable Long activityId,
-            @PathVariable Long altId) {
-        Long currentUserId = SecurityUtils.getCurrentUserId();
+            @PathVariable String activityId,
+            @PathVariable String altId) {
+        String currentUserId = SecurityUtils.getCurrentUserId();
         ActivityResponse response = alternativeService.selectAlternative(currentUserId, activityId, altId);
         return ResponseEntity.ok(ApiResponse.ok("Alternative selected successfully", response));
     }

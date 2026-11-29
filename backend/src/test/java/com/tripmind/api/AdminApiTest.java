@@ -17,8 +17,8 @@ class AdminApiTest extends IntegrationTest {
     void adminEndpoints() throws Exception {
         llm.reset();
         String user = registerUser();
-        long tripId = createTrip(user, LocalDate.now().plusDays(3).toString(), LocalDate.now().plusDays(3).toString())
-                .get("id").asLong();
+        String tripId = createTrip(user, LocalDate.now().plusDays(3).toString(), LocalDate.now().plusDays(3).toString())
+                .get("id").asText();
         llm.thenToolCalls(Map.of("get_current_trip", "{}")).thenText("Xong");
         chat(user, tripId, Map.of("message", "Chuyến của tôi?"));
 

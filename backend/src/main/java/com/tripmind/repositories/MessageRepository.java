@@ -10,11 +10,11 @@ import java.util.Collection;
 import java.util.List;
 
 @Repository
-public interface MessageRepository extends JpaRepository<MessageEntity, Long> {
+public interface MessageRepository extends JpaRepository<MessageEntity, String> {
 
-    List<MessageEntity> findByConversationIdOrderByCreatedAtAscIdAsc(Long conversationId);
+    List<MessageEntity> findByConversationIdOrderByCreatedAtAscIdAsc(String conversationId);
 
     /** Các tin nhắn gần nhất (mới trước) để dựng lại ngữ cảnh. */
-    List<MessageEntity> findByConversationIdAndRoleInOrderByIdDesc(Long conversationId, Collection<MessageRole> roles,
+    List<MessageEntity> findByConversationIdAndRoleInOrderByIdDesc(String conversationId, Collection<MessageRole> roles,
                                                                    Pageable pageable);
 }

@@ -14,8 +14,8 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class ActivityAlternativeResponse {
 
-    private Long id;
-    private Long placeId;
+    private String id;
+    private String placeId;
     private String placeName;
     private String title;
     /** BUDGET, BALANCED, PREMIUM */

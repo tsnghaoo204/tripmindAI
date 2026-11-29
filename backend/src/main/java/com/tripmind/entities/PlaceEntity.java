@@ -1,6 +1,7 @@
 package com.tripmind.entities;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.tripmind.entities.id.PrefixedId;
 import com.tripmind.enums.PlaceAdoption;
 import jakarta.persistence.*;
 import lombok.*;
@@ -23,8 +24,9 @@ import java.time.Instant;
 public class PlaceEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @PrefixedId(prefix = "PLACE", sequence = "seq_places")
+    @Column(length = 20)
+    private String id;
 
     @Column(nullable = false, length = 24)
     private String provider;

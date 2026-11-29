@@ -22,12 +22,12 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ExplanationResponse {
 
-    private Long activityId;
+    private String activityId;
     private ActivityCreator createdBy;
     private boolean known;
     /** Vì sao không có giải trình, khi {@code known = false}. */
     private String unknownReason;
-    private Long proposalId;
+    private String proposalId;
     private String proposalSummary;
     private String proposalReason;
     /** Lý do riêng của thao tác đã tạo ra hoạt động này. */

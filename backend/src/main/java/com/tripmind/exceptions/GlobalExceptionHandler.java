@@ -41,14 +41,16 @@ public class GlobalExceptionHandler {
                 errors.put(error.getField(), error.getDefaultMessage()));
         ex.getBindingResult().getGlobalErrors().forEach(error ->
                 errors.put(error.getObjectName(), error.getDefaultMessage()));
-        return badRequest("Validation failed", errors);
+        String summary = errors.values().stream().findFirst().orElse("Dữ liệu đầu vào không hợp lệ");
+        return badRequest(summary, errors);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiResponse<Object>> handleConstraintViolation(ConstraintViolationException ex) {
         Map<String, String> errors = new LinkedHashMap<>();
         ex.getConstraintViolations().forEach(v -> errors.put(v.getPropertyPath().toString(), v.getMessage()));
-        return badRequest("Validation failed", errors);
+        String summary = errors.values().stream().findFirst().orElse("Dữ liệu đầu vào không hợp lệ");
+        return badRequest(summary, errors);
     }
 
     /** JSON hỏng, sai kiểu, hoặc giá trị enum không hợp lệ (ví dụ {@code "status": "FOO"}). */
@@ -56,39 +58,39 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Object>> handleUnreadable(HttpMessageNotReadableException ex) {
         if (ex.getMostSpecificCause() instanceof RequestSizeLimitFilter.PayloadTooLargeException) {
             return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
-                    .body(ApiResponse.fail("PAYLOAD_TOO_LARGE", "Request body is too large", null));
+                    .body(ApiResponse.fail("PAYLOAD_TOO_LARGE", "Dữ liệu gửi lên quá lớn", null));
         }
         // Không trả nguyên văn lỗi Jackson: lộ tên lớp và cấu trúc nội bộ
         log.debug("Body khong doc duoc: {}", ex.getMostSpecificCause().getMessage());
-        return badRequest("Malformed request body", null);
+        return badRequest("Dữ liệu gửi lên không đúng định dạng", null);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        return badRequest("Invalid value for parameter '" + ex.getName() + "'", null);
+        return badRequest("Giá trị tham số '" + ex.getName() + "' không hợp lệ", null);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiResponse<Object>> handleMissingParameter(MissingServletRequestParameterException ex) {
-        return badRequest("Missing required parameter '" + ex.getParameterName() + "'", null);
+        return badRequest("Thiếu tham số bắt buộc '" + ex.getParameterName() + "'", null);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<Object>> handleAccessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(ApiResponse.fail(ErrorCode.FORBIDDEN.name(), "Access denied", null));
+                .body(ApiResponse.fail(ErrorCode.FORBIDDEN.name(), "Bạn không có quyền thực hiện thao tác này", null));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ApiResponse<Object>> handleNoResource(NoResourceFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiResponse.fail(ErrorCode.RESOURCE_NOT_FOUND.name(), "Resource not found", null));
+                .body(ApiResponse.fail(ErrorCode.RESOURCE_NOT_FOUND.name(), "Không tìm thấy tài nguyên yêu cầu", null));
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiResponse<Object>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
-                .body(ApiResponse.fail(ErrorCode.VALIDATION_ERROR.name(), "Method " + ex.getMethod() + " not supported", null));
+                .body(ApiResponse.fail(ErrorCode.VALIDATION_ERROR.name(), "Phương thức " + ex.getMethod() + " không được hỗ trợ", null));
     }
 
     /** Ràng buộc CSDL chặn lại (trùng khoá, vi phạm CHECK) mà tầng dịch vụ chưa bắt trước. */
@@ -96,7 +98,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
         log.warn("Rang buoc CSDL tu choi ghi: {}", ex.getMostSpecificCause().getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.fail(ErrorCode.CONFLICT.name(), "Data constraint violated", null));
+                .body(ApiResponse.fail(ErrorCode.CONFLICT.name(), "Dữ liệu vi phạm ràng buộc hệ thống", null));
     }
 
     @ExceptionHandler(Exception.class)
@@ -104,7 +106,7 @@ public class GlobalExceptionHandler {
         log.error("Loi khong luong truoc", ex);
         return ResponseEntity.internalServerError()
                 .body(ApiResponse.fail(ErrorCode.INTERNAL_SERVER_ERROR.name(),
-                        "An unexpected error occurred", null));
+                        "Đã xảy ra lỗi hệ thống, vui lòng thử lại sau", null));
     }
 
     private ResponseEntity<ApiResponse<Object>> badRequest(String message, Object details) {

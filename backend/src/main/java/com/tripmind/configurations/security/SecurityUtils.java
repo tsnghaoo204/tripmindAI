@@ -18,11 +18,11 @@ public final class SecurityUtils {
         return principal;
     }
 
-    public static Long getCurrentUserId() {
+    public static String getCurrentUserId() {
         return getCurrentUserPrincipal().getId();
     }
 
-    public static Long getOptionalUserId() {
+    public static String getOptionalUserId() {
         try {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             if (authentication != null && authentication.isAuthenticated()
