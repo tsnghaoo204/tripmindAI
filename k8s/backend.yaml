@@ -40,7 +40,8 @@ spec:
         # ddl-auto=validate: backend dung ngay neu CSDL chua san sang, nen doi Postgres truoc
         - name: wait-for-postgres
           image: postgres:16.10-alpine
-          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do echo 'doi postgres...'; sleep 2; done"]
+          # Pod chay uid 1001 khong co trong /etc/passwd cua image: phai ghi ro -U, neu khong pg_isready bao "no attempt"
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432 -U postgres; do echo 'doi postgres...'; sleep 2; done"]
           resources:
             requests: { cpu: 10m, memory: 16Mi }
             limits: { memory: 64Mi }
