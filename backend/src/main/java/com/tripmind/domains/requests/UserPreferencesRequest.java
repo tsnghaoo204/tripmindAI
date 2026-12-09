@@ -20,6 +20,6 @@ public class UserPreferencesRequest {
 
     private BudgetPreference budgetPreference;
 
-    @Size(max = 20, message = "At most 20 preferences")
+    @Size(max = 20, message = "Tối đa 20 sở thích")
     private List<@Size(max = 40) String> preferences;
 }

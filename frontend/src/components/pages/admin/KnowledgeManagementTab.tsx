@@ -238,7 +238,7 @@ export function KnowledgeManagementTab() {
       <KnowledgeFormDialog
         isOpen={isFormOpen}
         item={editingItem}
-        defaultDestination={selectedDest !== "ALL" ? selectedDest : destinations[0] || "Da Nang"}
+        defaultDestination={selectedDest !== "ALL" ? selectedDest : destinations[0] || "Đà Nẵng"}
         onClose={() => setIsFormOpen(false)}
       />
 

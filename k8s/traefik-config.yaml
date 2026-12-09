@@ -1,0 +1,13 @@
+# Ghi de cau hinh Traefik ma k3s cai san.
+# externalTrafficPolicy: Local giu IP that cua nguoi dung (khong bi SNAT thanh IP node),
+# de gioi han dang nhap sai theo IP (login-failures-per-ip) va rate limit dung tung nguoi.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    service:
+      spec:
+        externalTrafficPolicy: Local

@@ -37,7 +37,18 @@ export const LODGING: Option<LodgingType>[] = [
   { id: "BOOKED", label: "Đã đặt sẵn" },
 ]
 
-export const INTERESTS = ["thiên nhiên", "check-in", "ẩm thực", "văn hóa tâm linh", "mạo hiểm", "nghỉ dưỡng", "mua sắm"]
+export const INTERESTS = [
+  "thiên nhiên",
+  "check-in",
+  "ẩm thực",
+  "cà phê",
+  "săn mây",
+  "biển",
+  "văn hóa tâm linh",
+  "mạo hiểm",
+  "nghỉ dưỡng",
+  "mua sắm",
+]
 
 export const PACES: Array<Option<TravelStyle> & { desc: string }> = [
   { id: "RELAXED", label: "Thư thả", desc: "2-3 điểm/ngày" },

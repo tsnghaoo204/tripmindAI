@@ -12,6 +12,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ApplyProposalRequest {
 
-    @NotBlank(message = "Proposal ID is required")
+    @NotBlank(message = "Thiếu mã đề xuất")
     private String proposalId;
 }

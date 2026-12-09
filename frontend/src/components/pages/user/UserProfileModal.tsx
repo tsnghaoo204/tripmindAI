@@ -19,7 +19,7 @@ interface UserProfileModalProps {
 }
 
 export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
 
   // Profile form state
   const [name, setName] = useState(user?.name || "")
@@ -35,9 +35,9 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
     try {
       const res = await fileApi.upload(file, "users")
       setAvatarUrl(res.path)
-      toast.success("Đã tải ảnh lên MinIO thành công")
+      toast.success("Đã tải ảnh đại diện lên")
     } catch (err) {
-      toast.error(getErrorMessage(err, "Không thể tải ảnh lên MinIO"))
+      toast.error(getErrorMessage(err, "Không thể tải ảnh lên"))
     } finally {
       setUploadingAvatar(false)
       if (fileInputRef.current) fileInputRef.current.value = ""
@@ -107,11 +107,18 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
         currentPassword,
         newPassword,
       })
-      toast.success("Đổi mật khẩu thành công! Phiên đăng nhập đã được gia hạn.")
+      // Backend thu hồi mọi token cũ, kể cả phiên này: đăng xuất luôn và điền sẵn email ở trang đăng nhập
+      toast.success("Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.")
       setCurrentPassword("")
       setNewPassword("")
       setConfirmPassword("")
       onOpenChange(false)
+      try {
+        if (user?.email) sessionStorage.setItem("tripmind-register-email", user.email)
+      } catch {
+        // sessionStorage có thể bị chặn; chỉ mất phần điền sẵn email
+      }
+      logout()
     } catch (err) {
       toast.error(getErrorMessage(err, "Không thể đổi mật khẩu"))
     } finally {
@@ -204,7 +211,7 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
                     htmlFor="user-avatar"
                     className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
                   >
-                    Ảnh đại diện (MinIO Path hoặc URL)
+                    Ảnh đại diện
                   </label>
                   <div className="flex gap-2">
                     <Input
@@ -229,16 +236,12 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
                       disabled={uploadingAvatar}
                       className="shrink-0 gap-1.5"
                     >
-                      {uploadingAvatar ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Upload className="h-4 w-4" />
-                      )}
+                      {uploadingAvatar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                       <span>{uploadingAvatar ? "Đang tải..." : "Tải ảnh"}</span>
                     </Button>
                   </div>
                   <p className="text-[11px] text-muted-foreground">
-                    Hỗ trợ tải trực tiếp lên MinIO S3 bucket, hoặc nhập đường dẫn MinIO dạng <code className="font-mono text-primary">users/.../avatar.jpg</code>.
+                    Bấm &quot;Tải ảnh&quot; (PNG, JPG, WEBP, GIF, tối đa 10 MB) hoặc dán link ảnh https://.
                   </p>
                 </div>
 
@@ -274,8 +277,8 @@ export function UserProfileModal({ open, onOpenChange }: UserProfileModalProps) 
                 <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
                   <Shield className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>
-                    Khi đổi mật khẩu thành công, toàn bộ token đăng nhập cũ sẽ bị thu hồi server-side để đảm bảo an toàn
-                    tuyệt đối.
+                    Sau khi đổi mật khẩu, bạn sẽ được đăng xuất khỏi mọi thiết bị và cần đăng nhập lại bằng mật khẩu
+                    mới.
                   </span>
                 </div>
 

@@ -12,6 +12,7 @@ DROP TABLE IF EXISTS blog_comment_upvotes CASCADE;
 DROP TABLE IF EXISTS blog_post_upvotes CASCADE;
 DROP TABLE IF EXISTS blog_comments CASCADE;
 DROP TABLE IF EXISTS blog_posts CASCADE;
+DROP TABLE IF EXISTS transport_lookup_cache CASCADE;
 DROP TABLE IF EXISTS destination_knowledge CASCADE;
 DROP TABLE IF EXISTS activity_alternatives CASCADE;
 DROP TABLE IF EXISTS trip_checklist_items CASCADE;
@@ -427,6 +428,9 @@ CREATE INDEX idx_activities_from_proposal ON activities (from_proposal_id) WHERE
 -- 6. KNOWLEDGE & COMMUNITY BLOG
 -- =============================================================================
 
+-- Bỏ dấu tiếng Việt để tìm kiếm không dấu ("san may" khớp "săn mây"); không cần extension unaccent.
+CREATE OR REPLACE FUNCTION vn_fold(t TEXT) RETURNS TEXT LANGUAGE sql IMMUTABLE AS $$ SELECT translate(lower(t), 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđð', 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyydd') $$;
+
 CREATE TABLE destination_knowledge (
     id VARCHAR(20) PRIMARY KEY DEFAULT ('KNOW' || LPAD(nextval('seq_destination_knowledge')::text, 7, '0')),
     destination_id VARCHAR(20),
@@ -508,24 +512,39 @@ CREATE INDEX idx_blog_upvotes_post ON blog_upvotes(post_id) WHERE post_id IS NOT
 CREATE INDEX idx_blog_upvotes_comment ON blog_upvotes(comment_id) WHERE comment_id IS NOT NULL;
 
 -- =============================================================================
+-- 6b. TRANSPORT LOOKUP CACHE
+-- Kết quả tra Google Routes API / Places (chặng liên tỉnh, sân bay gần nhất) và geocode nơi xuất phát.
+-- Chỉ là cache tự điền khi chạy, không seed; xoá bảng thì hệ thống tự tra lại.
+-- =============================================================================
+
+CREATE TABLE transport_lookup_cache (
+    kind VARCHAR(16) NOT NULL,
+    cache_key VARCHAR(160) NOT NULL,
+    payload JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (kind, cache_key),
+    CONSTRAINT chk_transport_cache_kind CHECK (kind IN ('LEG', 'AIRPORT', 'GEOCODE'))
+);
+
+-- =============================================================================
 -- 7. SEED DATA (POPULAR DESTINATIONS)
 -- =============================================================================
 
 INSERT INTO destinations (provider, name, country, latitude, longitude, timezone, metadata)
 VALUES
-    ('MANUAL', 'Da Nang', 'Vietnam', 16.054407, 108.202167, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "Coastal city famous for My Khe Beach, Ba Na Hills, Dragon Bridge, and rich culinary culture."}'),
-    ('MANUAL', 'Hoi An', 'Vietnam', 15.880058, 108.338047, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "UNESCO World Heritage ancient town with lantern-lit streets and historic architecture."}'),
-    ('MANUAL', 'Hue', 'Vietnam', 16.463713, 107.590866, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "Historic imperial capital with royal palaces, tombs, and traditional royal cuisine."}'),
-    ('MANUAL', 'Hanoi', 'Vietnam', 21.028511, 105.854167, 'Asia/Ho_Chi_Minh', '{"region": "North", "description": "Thousand-year-old capital with French quarter, Old Quarter, and famous street food culture."}'),
-    ('MANUAL', 'Ha Long', 'Vietnam', 20.950454, 107.073364, 'Asia/Ho_Chi_Minh', '{"region": "North", "description": "World wonder bay featuring thousands of limestone karsts and emerald waters."}'),
-    ('MANUAL', 'Sa Pa', 'Vietnam', 22.336361, 103.843773, 'Asia/Ho_Chi_Minh', '{"region": "North", "description": "Mountain town famed for terraced rice paddies, Fansipan peak, and ethnic minority culture."}'),
-    ('MANUAL', 'Ninh Binh', 'Vietnam', 20.250614, 105.974457, 'Asia/Ho_Chi_Minh', '{"region": "North", "description": "Ha Long Bay on land featuring Trang An landscape complex, caves, and boat tours."}'),
-    ('MANUAL', 'Ho Chi Minh City', 'Vietnam', 10.823099, 106.629664, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Dynamic economic powerhouse with buzzing nightlife, skyscrapers, and vibrant cafe culture."}'),
-    ('MANUAL', 'Da Lat', 'Vietnam', 11.940419, 108.458313, 'Asia/Ho_Chi_Minh', '{"region": "Central Highlands", "description": "City of Eternal Spring with pine hills, cool weather, flower valleys, and romance."}'),
-    ('MANUAL', 'Nha Trang', 'Vietnam', 12.238791, 109.196749, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "Famous beach resort with diving sites, islands, amusement parks, and seafood."}'),
-    ('MANUAL', 'Phu Quoc', 'Vietnam', 10.289879, 103.984020, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Tropical paradise island known for white sand beaches, sunset views, and luxury resorts."}'),
-    ('MANUAL', 'Quy Nhon', 'Vietnam', 13.782967, 109.219666, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "Pristine coastal destination with Ky Co beach, Eo Gio, and Cham heritage."}'),
-    ('MANUAL', 'Can Tho', 'Vietnam', 10.045162, 105.746857, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Heart of the Mekong Delta famous for Cai Rang floating market and fruit orchards."}'),
-    ('MANUAL', 'Vung Tau', 'Vietnam', 10.345991, 107.084267, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Popular weekend coastal getaway near Ho Chi Minh City."}'),
-    ('MANUAL', 'Phan Thiet', 'Vietnam', 10.980461, 108.261475, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Coastal town famed for Mui Ne red and white sand dunes, resorts, and water sports."}')
+    ('MANUAL', 'Đà Nẵng', 'Việt Nam', 16.054407, 108.202167, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "Coastal city famous for My Khe Beach, Ba Na Hills, Dragon Bridge, and rich culinary culture."}'),
+    ('MANUAL', 'Hội An', 'Việt Nam', 15.880058, 108.338047, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "UNESCO World Heritage ancient town with lantern-lit streets and historic architecture."}'),
+    ('MANUAL', 'Huế', 'Việt Nam', 16.463713, 107.590866, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "Historic imperial capital with royal palaces, tombs, and traditional royal cuisine."}'),
+    ('MANUAL', 'Hà Nội', 'Việt Nam', 21.028511, 105.854167, 'Asia/Ho_Chi_Minh', '{"region": "North", "description": "Thousand-year-old capital with French quarter, Old Quarter, and famous street food culture."}'),
+    ('MANUAL', 'Hạ Long', 'Việt Nam', 20.950454, 107.073364, 'Asia/Ho_Chi_Minh', '{"region": "North", "description": "World wonder bay featuring thousands of limestone karsts and emerald waters."}'),
+    ('MANUAL', 'Sa Pa', 'Việt Nam', 22.336361, 103.843773, 'Asia/Ho_Chi_Minh', '{"region": "North", "description": "Mountain town famed for terraced rice paddies, Fansipan peak, and ethnic minority culture."}'),
+    ('MANUAL', 'Ninh Bình', 'Việt Nam', 20.250614, 105.974457, 'Asia/Ho_Chi_Minh', '{"region": "North", "description": "Ha Long Bay on land featuring Trang An landscape complex, caves, and boat tours."}'),
+    ('MANUAL', 'TP. Hồ Chí Minh', 'Việt Nam', 10.823099, 106.629664, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Dynamic economic powerhouse with buzzing nightlife, skyscrapers, and vibrant cafe culture."}'),
+    ('MANUAL', 'Đà Lạt', 'Việt Nam', 11.940419, 108.458313, 'Asia/Ho_Chi_Minh', '{"region": "Central Highlands", "description": "City of Eternal Spring with pine hills, cool weather, flower valleys, and romance."}'),
+    ('MANUAL', 'Nha Trang', 'Việt Nam', 12.238791, 109.196749, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "Famous beach resort with diving sites, islands, amusement parks, and seafood."}'),
+    ('MANUAL', 'Phú Quốc', 'Việt Nam', 10.289879, 103.984020, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Tropical paradise island known for white sand beaches, sunset views, and luxury resorts."}'),
+    ('MANUAL', 'Quy Nhơn', 'Việt Nam', 13.782967, 109.219666, 'Asia/Ho_Chi_Minh', '{"region": "Central", "description": "Pristine coastal destination with Ky Co beach, Eo Gio, and Cham heritage."}'),
+    ('MANUAL', 'Cần Thơ', 'Việt Nam', 10.045162, 105.746857, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Heart of the Mekong Delta famous for Cai Rang floating market and fruit orchards."}'),
+    ('MANUAL', 'Vũng Tàu', 'Việt Nam', 10.345991, 107.084267, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Popular weekend coastal getaway near Ho Chi Minh City."}'),
+    ('MANUAL', 'Phan Thiết', 'Việt Nam', 10.980461, 108.261475, 'Asia/Ho_Chi_Minh', '{"region": "South", "description": "Coastal town famed for Mui Ne red and white sand dunes, resorts, and water sports."}')
 ON CONFLICT (country, name) WHERE external_id IS NULL DO NOTHING;

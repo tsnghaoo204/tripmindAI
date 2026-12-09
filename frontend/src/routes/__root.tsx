@@ -11,7 +11,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="tripmind-theme">
+    <ThemeProvider defaultTheme="light">
       <AuthProvider>
         <div className="min-h-screen flex flex-col bg-background text-foreground">
           <Outlet />

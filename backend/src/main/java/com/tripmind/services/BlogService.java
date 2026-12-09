@@ -58,6 +58,10 @@ public class BlogService {
 
     @Transactional
     public BlogPostResponse createPost(String userId, BlogPostRequest request) {
+        if (hasUnfilledPlaceholder(request.getContent())) {
+            throw new AppException(ErrorCode.VALIDATION_ERROR,
+                    "Bài còn chỗ trống trong [ngoặc vuông] của bản nháp AI, hãy điền trải nghiệm thật hoặc xoá đi trước khi đăng");
+        }
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "User not found"));
 
@@ -78,7 +82,7 @@ public class BlogService {
                 .photoUrls(request.getPhotoUrls() != null ? new ArrayList<>(request.getPhotoUrls()) : new ArrayList<>())
                 .build();
 
-        BlogPostEntity saved = postRepository.save(post);
+        BlogPostEntity saved = postRepository.saveAndFlush(post);
         log.info("User ID={} created blog post ID={} for destination='{}'", userId, saved.getId(), saved.getDestinationName());
         return BlogPostResponse.fromEntity(saved, false);
     }
@@ -164,7 +168,8 @@ public class BlogService {
                 .content(request.getContent().trim())
                 .build();
 
-        BlogCommentEntity saved = commentRepository.save(comment);
+        // flush ngay để @CreationTimestamp có giá trị trong response
+        BlogCommentEntity saved = commentRepository.saveAndFlush(comment);
         postRepository.updateCommentCount(postId, 1);
         log.info("User ID={} added comment ID={} to post ID={}", userId, saved.getId(), postId);
         return BlogCommentResponse.fromEntity(saved, false);
@@ -344,7 +349,10 @@ public class BlogService {
         BlogPostEntity post = postRepository.findById(postId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Blog post not found: " + postId));
 
-        KnowledgeResponse created = destinationKnowledgeService.create(request);
+        // Bài đã chuyển rồi thì cập nhật bản tri thức cũ, không tạo bản trùng
+        KnowledgeResponse created = post.getConvertedKnowledge() != null
+                ? destinationKnowledgeService.update(post.getConvertedKnowledge().getId(), request)
+                : destinationKnowledgeService.create(request);
         DestinationKnowledgeEntity knowledgeEntity = destinationKnowledgeRepository.findById(created.getId()).orElse(null);
 
         post.setConvertedKnowledge(knowledgeEntity);
@@ -363,6 +371,50 @@ public class BlogService {
             case TIP -> "Kinh nghiệm";
             case WARNING -> "Lưu ý quan trọng";
         };
+    }
+
+    /** Ô gợi ý bản nháp recap để lại, VD "[cảm nhận của bạn về buổi săn mây]". */
+    private static final java.util.regex.Pattern DRAFT_PLACEHOLDER = java.util.regex.Pattern.compile(
+            "\\[[^\\]\\n]{0,120}của bạn[^\\]\\n]{0,120}]",
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+
+    static boolean hasUnfilledPlaceholder(String content) {
+        return content != null && DRAFT_PLACEHOLDER.matcher(content).find();
+    }
+
+    private static String groupText(TripEntity trip) {
+        com.tripmind.domains.models.GroupProfile g = trip.getGroupProfile();
+        List<String> parts = new java.util.ArrayList<>();
+        if (g != null) {
+            if (g.childrenCount() > 0) {
+                parts.add(g.childrenCount() + " trẻ em" + (g.childAges() != null && !g.childAges().isEmpty()
+                        ? " (" + g.childAges().stream().map(a -> a + " tuổi").collect(java.util.stream.Collectors.joining(", ")) + ")" : ""));
+            }
+            if (g.seniorsCount() > 0) {
+                parts.add(g.seniorsCount() + " người lớn tuổi");
+            }
+            if (!g.dietaryOrEmpty().isEmpty()) {
+                parts.add("ăn kiêng: " + g.dietaryOrEmpty());
+            }
+        }
+        return parts.isEmpty() ? "không ghi rõ (đừng đoán là gia đình hay bạn bè)" : "gia đình/nhóm có " + String.join(", ", parts);
+    }
+
+    private static String dayPlan(List<ActivityEntity> activities, List<String> placeNames, String destinationName) {
+        Map<Integer, List<String>> byDay = new java.util.TreeMap<>();
+        for (ActivityEntity a : activities) {
+            if (a.getItineraryDay() == null) {
+                continue;
+            }
+            byDay.computeIfAbsent((int) a.getItineraryDay().getDayNumber(), k -> new java.util.ArrayList<>())
+                    .add((a.getStartTime() != null ? a.getStartTime() + " " : "") + a.getTitle());
+        }
+        if (byDay.isEmpty()) {
+            return placeNames.isEmpty() ? "Các địa điểm tham quan tại " + destinationName : String.join(", ", placeNames);
+        }
+        StringBuilder sb = new StringBuilder();
+        byDay.forEach((day, items) -> sb.append("  Ngày ").append(day).append(": ").append(String.join("; ", items)).append('\n'));
+        return sb.toString();
     }
 
     @Transactional(readOnly = true)
@@ -406,12 +458,19 @@ public class BlogService {
                 - Điểm đến: %s
                 - Thời gian: %s đến %s (%d ngày)
                 - Số người: %d
-                - Các địa điểm nổi bật đã ghé thăm: %s
-                - Chi tiêu thực tế: %d %s
+                - Thành phần đoàn: %s
+                - Lịch trình theo ngày:
+                %s
+                - Chi tiêu thực tế: %s
                 - Đánh giá của tác giả về các địa điểm:
                 %s
 
-                Hãy viết một bài blog review du lịch hoàn chỉnh bằng tiếng Việt (định dạng Markdown).
+                Hãy viết BẢN NHÁP bài blog review du lịch bằng tiếng Việt (định dạng Markdown) để tác giả sửa lại trước khi đăng.
+                Quy tắc bắt buộc:
+                - Chỉ dùng dữ kiện ở trên. KHÔNG bịa người đi cùng, nhà tài trợ, giá tiền, sự cố, thời tiết hay cảm xúc cụ thể.
+                - Thành phần đoàn phải đúng như trên (VD đoàn có trẻ em thì là gia đình, không viết "hội bạn thân").
+                - Chưa ghi chi tiêu thì không nêu tổng chi phí, không viết "0 đồng"/"miễn phí".
+                - Chỗ cần trải nghiệm riêng của tác giả thì để ô gợi ý trong ngoặc vuông, VD "[cảm nhận của bạn về buổi săn mây]".
                 Trả về DUY NHẤT một JSON format sau (không kèm markdown block hay văn bản thừa):
                 {
                   "title": "Tiêu đề bài viết cuốn hút (tối đa 180 ký tự)",
@@ -424,9 +483,10 @@ public class BlogService {
                 trip.getEndDate(),
                 daysCount,
                 trip.getTravelers(),
-                placeNames.isEmpty() ? "Các địa điểm tham quan tại " + destinationName : String.join(", ", placeNames),
-                totalSpent,
-                trip.getCurrency(),
+                groupText(trip),
+                dayPlan(activeActivities, placeNames, destinationName),
+                totalSpent > 0 ? totalSpent + " " + trip.getCurrency() + " (" + expenses.size() + " khoản đã ghi)"
+                        : "chưa ghi khoản chi nào",
                 ratingsSummary.length() > 0 ? ratingsSummary.toString() : "Không có ghi chú thêm."
         );
 
@@ -436,7 +496,7 @@ public class BlogService {
         if (llm != null && llm.isConfigured()) {
             try {
                 Prompt prompt = new Prompt(List.of(
-                        new SystemMessage("Bạn là travel blogger truyền cảm hứng. Hãy viết bài chia sẻ kinh nghiệm du lịch thực tế, chân thực, hấp dẫn dựa trên số liệu chuyến đi được cung cấp."),
+                        new SystemMessage("Bạn là travel blogger viết bản nháp review chân thực, hấp dẫn, chỉ dựa trên số liệu chuyến đi được cung cấp; không bịa chi tiết."),
                         new UserMessage(promptUser)
                 ));
                 ChatResponse resp = llm.call(prompt);

@@ -79,7 +79,9 @@ public class AdminController {
     public ResponseEntity<ApiResponse<Map<String, Object>>> updateUser(
             @PathVariable String userId,
             @jakarta.validation.Valid @RequestBody com.tripmind.domains.requests.AdminUpdateUserRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok("User updated successfully", adminService.updateUser(userId, request)));
+        String currentAdminId = com.tripmind.configurations.security.SecurityUtils.getCurrentUserId();
+        return ResponseEntity.ok(ApiResponse.ok("User updated successfully",
+                adminService.updateUser(currentAdminId, userId, request)));
     }
 
     @DeleteMapping("/users/{userId}")

@@ -62,11 +62,12 @@ public class AiController {
                 agentService.runTurn(userId, tripId, request, (event, data) -> send(emitter, event, data));
                 emitter.complete();
             } catch (AppException e) {
-                send(emitter, "error", Map.of("code", e.getErrorCode().name(), "message", e.getMessage()));
+                send(emitter, "error", Map.of("code", e.getErrorCode().name(),
+                        "message", com.tripmind.exceptions.GlobalExceptionHandler.userMessage(e.getErrorCode(), e.getMessage())));
                 emitter.complete();
             } catch (Exception e) {
                 log.error("Luot hoi tro ly loi", e);
-                send(emitter, "error", Map.of("code", "INTERNAL_SERVER_ERROR", "message", "Assistant failed"));
+                send(emitter, "error", Map.of("code", "INTERNAL_SERVER_ERROR", "message", "Trợ lý gặp sự cố, bạn thử lại sau nhé"));
                 emitter.complete();
             }
         });

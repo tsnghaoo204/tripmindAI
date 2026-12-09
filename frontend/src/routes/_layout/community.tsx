@@ -76,9 +76,9 @@ function CommunityPage() {
 
   const upvoteMutation = useMutation({
     mutationFn: (post: BlogPost) => blogApi.togglePostUpvote(post.id),
-    onSuccess: (updated) =>
+    onSuccess: (updated, post) =>
       updateCachedPosts(queryClient, (p) =>
-        p.id === updated.id ? { ...p, upvoteCount: updated.upvoteCount, isUpvoted: updated.isUpvoted } : p,
+        p.id === post.id ? { ...p, upvoteCount: updated.upvoteCount, isUpvoted: updated.upvoted } : p,
       ),
     onError: (err) => toast.error(getErrorMessage(err, "Không thể thực hiện bình chọn")),
   })

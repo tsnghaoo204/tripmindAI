@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class MinioConfig {
 
-    @Value("${minio.endpoint:http://localhost:9000}")
+    @Value("${minio.endpoint:http://127.0.0.1:9000}")
     private String endpoint;
 
     @Value("${minio.access-key:tripmind}")

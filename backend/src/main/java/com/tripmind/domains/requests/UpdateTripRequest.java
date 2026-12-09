@@ -29,16 +29,16 @@ import java.util.List;
 @AllArgsConstructor
 public class UpdateTripRequest {
 
-    @Size(max = 160, message = "Trip name cannot exceed 160 characters")
+    @Size(max = 160, message = "Tên chuyến đi tối đa 160 ký tự")
     private String name;
 
-    @Min(value = 1, message = "Travelers must be at least 1")
+    @Min(value = 1, message = "Số người đi phải từ 1 trở lên")
     private Integer travelers;
 
-    @Min(value = 0, message = "Budget must not be negative")
+    @Min(value = 0, message = "Ngân sách không được âm")
     private Long budget;
 
-    @Pattern(regexp = "^[A-Z]{3}$", message = "Currency must be an ISO-4217 code, e.g. VND")
+    @Pattern(regexp = "^[A-Z]{3}$", message = "Mã tiền tệ phải theo chuẩn ISO-4217, VD: VND")
     private String currency;
 
     private LocalDate startDate;

@@ -258,7 +258,6 @@ function DashboardPage() {
 
                     <div className="relative z-10 flex items-end justify-between gap-2">
                       <div className="min-w-0">
-                        <span className={`font-mono text-[10px] block mb-0.5 ${visual.subText}`}>{trip.id}</span>
                         <h3
                           className={`font-bold text-base sm:text-lg group-hover:text-primary dark:group-hover:text-amber-200 transition-colors line-clamp-1 ${visual.titleText}`}
                         >

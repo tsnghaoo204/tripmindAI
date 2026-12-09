@@ -79,6 +79,12 @@ function RegisterPage() {
         confirmPassword,
       })
       toast.success("Đăng ký thành công! Vui lòng đăng nhập.")
+      // Điền sẵn email ở trang đăng nhập; để trong sessionStorage chứ không đưa lên URL.
+      try {
+        sessionStorage.setItem("tripmind-register-email", email.trim())
+      } catch {
+        // sessionStorage bị chặn: người dùng tự gõ lại email
+      }
       navigate({ to: "/login" })
     } catch (err) {
       const msg = getErrorMessage(err, "Đăng ký thất bại, vui lòng thử lại")

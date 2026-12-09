@@ -58,4 +58,32 @@ class TripPromptParserServiceTest {
         assertThat(parser.parsePrompt("đi Hue 0 ngày").get("days")).isEqualTo(1);
         assertThat(parser.parsePrompt("đi Hue 2 ngày cho 99999999999 người").get("travelers")).isEqualTo(50);
     }
+
+    @Test
+    @DisplayName("Ngày khởi hành người dùng gõ (20/12, ngày 20 tháng 12) thắng mặc định ngày mai; đã qua thì sang năm")
+    void explicitStartDate() {
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 12, 9);
+        assertThat(TripPromptParserService.startDate("Đà Lạt 3N2Đ khởi hành 20/12, ngân sách 8 triệu", null, today))
+                .isEqualTo(java.time.LocalDate.of(2026, 12, 20));
+        assertThat(TripPromptParserService.startDate("đi ngày 5 tháng 1", null, today))
+                .isEqualTo(java.time.LocalDate.of(2027, 1, 5));
+        assertThat(TripPromptParserService.startDate("đi 01/02/2027", null, today))
+                .isEqualTo(java.time.LocalDate.of(2027, 2, 1));
+        // Số tiền "1.5 triệu", "8.000.000" không bị hiểu là ngày
+        assertThat(TripPromptParserService.startDate("ngân sách 1.5 triệu, 8.000.000đ", null, today))
+                .isEqualTo(today.plusDays(1));
+        // Không có ngày trong câu: dùng ngày mô hình đoán nếu hợp lệ, ngày quá khứ thì bỏ
+        assertThat(TripPromptParserService.startDate("Đà Lạt cuối tuần", "2026-12-12", today))
+                .isEqualTo(java.time.LocalDate.of(2026, 12, 12));
+        assertThat(TripPromptParserService.startDate("Đà Lạt", "2025-01-01", today)).isEqualTo(today.plusDays(1));
+    }
+
+    @Test
+    @DisplayName("Sở thích người dùng nêu rõ (cà phê, săn mây) được giữ, không bị thay bằng nhãn chung")
+    void interestsKeepUserWords() {
+        List<String> merged = TripPromptParserService.mergeInterests(List.of("thiên nhiên", "check-in"),
+                "Đà Lạt 3N2Đ, cả nhà ăn chay, thích cà phê và săn mây, chưa có kế hoạch");
+        assertThat(merged).startsWith("cà phê", "săn mây").contains("thiên nhiên").doesNotContain("văn hóa tâm linh");
+        assertThat(parser.parsePrompt("đi Hue 2 ngày thích cafe").get("interests")).isEqualTo(List.of("cà phê"));
+    }
 }

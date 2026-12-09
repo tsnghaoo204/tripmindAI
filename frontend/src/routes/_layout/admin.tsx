@@ -85,7 +85,7 @@ function AdminPage() {
             <BarChart3 className="h-4 w-4" aria-hidden /> Thống kê vận hành
           </TabsTrigger>
           <TabsTrigger value="tools">
-            <Wrench className="h-4 w-4" aria-hidden /> Nhật ký công cụ ({tools.data?.content.length ?? "…"})
+            <Wrench className="h-4 w-4" aria-hidden /> Nhật ký công cụ ({tools.data?.totalElements ?? tools.data?.content.length ?? "…"})
           </TabsTrigger>
         </TabsList>
 

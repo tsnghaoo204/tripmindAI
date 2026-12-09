@@ -1,0 +1,70 @@
+# Traefik (co san trong k3s) nhan HTTP/HTTPS cho ten mien:
+#   /api/* -> backend:8088   (gom ca SSE cua tro ly AI; Traefik khong dem phan hoi)
+#   /*     -> frontend:80
+# cert-manager tu xin chung chi Let's Encrypt vao Secret tripmind-tls.
+# Ten mien: tripmind.live (3 cho trong tep nay).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tripmind
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - tripmind.live
+      secretName: tripmind-tls
+  rules:
+    - host: tripmind.live
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http
+---
+# Moi yeu cau HTTP thuong chuyen sang HTTPS. Duong dan /.well-known/acme-challenge cua
+# cert-manager dai hon nen Traefik uu tien no, viec xin chung chi khong bi chuyen huong.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tripmind-http-redirect
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    # <namespace>-<ten middleware>@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: tripmind-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: tripmind.live
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http

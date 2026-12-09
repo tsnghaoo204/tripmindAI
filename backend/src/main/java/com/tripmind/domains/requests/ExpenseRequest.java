@@ -23,20 +23,20 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class ExpenseRequest {
 
-    @NotNull(message = "Category is required")
+    @NotNull(message = "Vui lòng chọn hạng mục")
     private ExpenseCategory category;
 
-    @NotNull(message = "Amount is required")
-    @Min(value = 0, message = "Amount must not be negative")
+    @NotNull(message = "Vui lòng nhập số tiền")
+    @Min(value = 0, message = "Số tiền không được âm")
     private Long amount;
 
-    @Pattern(regexp = "^[A-Z]{3}$", message = "Currency must be an ISO-4217 code, e.g. VND")
+    @Pattern(regexp = "^[A-Z]{3}$", message = "Mã tiền tệ phải theo chuẩn ISO-4217, VD: VND")
     private String currency;
 
-    @Size(max = 255, message = "Description cannot exceed 255 characters")
+    @Size(max = 255, message = "Mô tả tối đa 255 ký tự")
     private String description;
 
-    @NotNull(message = "Expense date is required")
+    @NotNull(message = "Vui lòng chọn ngày chi")
     private LocalDate expenseDate;
 
     private String activityId;

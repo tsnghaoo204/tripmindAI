@@ -33,6 +33,9 @@ const REASON_LABELS: Record<string, string> = {
   PLACE_NOT_FOUND: "Không khớp thông tin thực tế",
   DISLIKED: "Người dùng từng đánh giá không thích",
   CATEGORY_MISMATCH: "Không phù hợp loại hoạt động",
+  IN_TRANSIT: "Lúc đó đoàn còn đang trên đường tới",
+  BEFORE_ARRIVAL: "Trước giờ tới nơi (cần nghỉ sau chặng đi)",
+  AFTER_DEPARTURE: "Sau giờ khởi hành chặng về",
 }
 
 const TOOL_LABELS: Record<string, string> = {
@@ -70,8 +73,7 @@ export function ExplanationModal({ activityId, onClose }: ExplanationModalProps)
               <HelpCircle className="h-8 w-8 text-muted-foreground mx-auto" aria-hidden />
               <p className="font-semibold text-foreground">Không có dữ liệu đề xuất</p>
               <p className="text-muted-foreground">
-                {data?.unknownReason ||
-                  "Hoạt động này do bạn tự thêm hoặc không có dữ liệu đối soát tự động."}
+                {data?.unknownReason || "Hoạt động này do bạn tự thêm hoặc không có dữ liệu đối soát tự động."}
               </p>
             </div>
           ) : (
@@ -98,9 +100,7 @@ export function ExplanationModal({ activityId, onClose }: ExplanationModalProps)
                       >
                         <div className="flex items-center gap-2">
                           <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
-                          <span className="font-medium text-foreground">
-                            {TOOL_LABELS[t.toolName] || t.toolName}
-                          </span>
+                          <span className="font-medium text-foreground">{TOOL_LABELS[t.toolName] || t.toolName}</span>
                         </div>
                         <span className="text-[10px] text-muted-foreground font-mono">
                           {t.executionTimeMs ?? "--"} ms
@@ -137,7 +137,9 @@ export function ExplanationModal({ activityId, onClose }: ExplanationModalProps)
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button size="sm" className="rounded-xl">Đóng</Button>
+            <Button size="sm" className="rounded-xl">
+              Đóng
+            </Button>
           </DialogClose>
         </DialogFooter>
       </DialogContent>

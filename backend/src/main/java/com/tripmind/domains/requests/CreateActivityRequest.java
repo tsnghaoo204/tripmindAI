@@ -28,11 +28,11 @@ public class CreateActivityRequest {
 
     private String dayId;
 
-    @Min(value = 1, message = "Day number must be at least 1")
+    @Min(value = 1, message = "Số thứ tự ngày phải từ 1 trở lên")
     private Integer dayNumber;
 
-    @NotBlank(message = "Activity title is required")
-    @Size(max = 200, message = "Activity title cannot exceed 200 characters")
+    @NotBlank(message = "Vui lòng nhập tên hoạt động")
+    @Size(max = 200, message = "Tên hoạt động tối đa 200 ký tự")
     private String title;
 
     private String placeId;
@@ -43,7 +43,7 @@ public class CreateActivityRequest {
     @Size(max = ValidationLimits.EXTERNAL_ID_MAX)
     private String placeExternalId;
 
-    @NotNull(message = "Activity type is required")
+    @NotNull(message = "Vui lòng chọn loại hoạt động")
     private ActivityType activityType;
 
     private LocalTime startTime;
@@ -51,7 +51,7 @@ public class CreateActivityRequest {
     private LocalTime endTime;
 
     /** Bỏ trống = chưa biết chi phí (khác với 0 = miễn phí). */
-    @Min(value = 0, message = "Estimated cost must not be negative")
+    @Min(value = 0, message = "Chi phí dự kiến không được âm")
     private Long estimatedCost;
 
     /** {@code PRICE_LEVEL} khi người dùng giữ nguyên con số gợi ý; mặc định {@code USER}. */
@@ -60,6 +60,6 @@ public class CreateActivityRequest {
     @Size(max = 16)
     private String transportationMode;
 
-    @Size(max = ValidationLimits.NOTES_MAX, message = "Notes cannot exceed 2000 characters")
+    @Size(max = ValidationLimits.NOTES_MAX, message = "Ghi chú tối đa 2000 ký tự")
     private String notes;
 }

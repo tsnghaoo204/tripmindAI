@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tripmind.configurations.properties.AiProperties;
 import com.tripmind.domains.proposals.ProposalChange;
+import com.tripmind.domains.models.TravelPlan;
 import com.tripmind.domains.proposals.ProposalChange.PlaceRef;
 import com.tripmind.domains.responses.ApplyProposalResponse;
 import com.tripmind.domains.responses.PlaceResponse;
@@ -75,6 +76,8 @@ public class ItineraryGenerationService {
 
     private static final Map<TravelStyle, Integer> PACE = Map.of(
             TravelStyle.RELAXED, 4, TravelStyle.BALANCED, 5, TravelStyle.FAST_PACED, 7);
+    /** Chỗ thêm cho hoạt động bắt buộc trong ngày: đi, về, nơi ở, bữa trưa, bữa tối. */
+    private static final int ESSENTIAL_SLOTS = 5;
     private static final Set<ActivityType> PLACELESS = Set.of(ActivityType.REST, ActivityType.TRANSPORT, ActivityType.OTHER);
     private static final double MIN_NAME_MATCH = 0.5;
 
@@ -96,6 +99,7 @@ public class ItineraryGenerationService {
     private final ExecutorService executor;
     private final ActivityAlternativeService alternativeService;
     private final DestinationKnowledgeService destinationKnowledgeService;
+    private final TransportLegService transportLegService;
     private final RedissonClient redissonClient;
     private final String template;
 
@@ -124,6 +128,7 @@ public class ItineraryGenerationService {
                                       @Qualifier("aiExecutor") ExecutorService executor,
                                       ActivityAlternativeService alternativeService,
                                       DestinationKnowledgeService destinationKnowledgeService,
+                                      TransportLegService transportLegService,
                                       RedissonClient redissonClient,
                                       @Value("classpath:prompts/generate-itinerary.md") Resource template) {
         this.llm = llm;
@@ -144,6 +149,7 @@ public class ItineraryGenerationService {
         this.executor = executor;
         this.alternativeService = alternativeService;
         this.destinationKnowledgeService = destinationKnowledgeService;
+        this.transportLegService = transportLegService;
         this.redissonClient = redissonClient;
         try {
             this.template = template.getContentAsString(StandardCharsets.UTF_8);
@@ -491,11 +497,12 @@ public class ItineraryGenerationService {
             Map<String, PoolPlace> pool = buildPool(trip, conversation.getId(), executionIds);
 
             updateJob(job, "RUNNING", "Đang lên ý tưởng lịch trình...", 0.4);
-            Plan plan = askModel(trip, maxPerDay, pool);
+            TransportLegService.Leg leg = transportLegService.forTrip(trip).orElse(null);
+            Plan plan = askModel(trip, maxPerDay, pool, leg);
 
             updateJob(job, "RUNNING", "Đang tìm địa điểm có thật...", 0.6);
             List<Rejected> rejected = new ArrayList<>();
-            List<ProposalChange> changes = verify(trip, plan, pool, maxPerDay, conversation.getId(), executionIds, rejected);
+            List<ProposalChange> changes = verify(trip, plan, pool, maxPerDay, conversation.getId(), executionIds, rejected, leg);
             if (changes.isEmpty()) {
                 throw new AppException(ErrorCode.AI_PROVIDER_ERROR, "No verifiable activity in the generated plan");
             }
@@ -747,7 +754,7 @@ public class ItineraryGenerationService {
                 .collect(Collectors.joining("\n"));
     }
 
-    private Plan askModel(TripEntity trip, int maxPerDay, Map<String, PoolPlace> pool) {
+    private Plan askModel(TripEntity trip, int maxPerDay, Map<String, PoolPlace> pool, TransportLegService.Leg leg) {
         TripWeatherResponse weather = weatherService.forTrip(trip);
         String weatherText = weather.getDays().isEmpty() ? "Không có số liệu."
                 : weather.getDays().stream()
@@ -760,12 +767,16 @@ public class ItineraryGenerationService {
         String system = template
                 .replace("{tripSummary}", promptBuilder.tripSummary(trip))
                 .replace("{groupSummary}", promptBuilder.groupSummary(trip))
+                .replace("{transportFacts}", leg == null
+                        ? "(Không có nơi xuất phát hoặc không tra được tuyến: ước tính theo quãng đường thật, ghi rõ là ước tính.)"
+                        : TransportLegService.describe(leg, trip.getTravelPlan().transportMode()))
                 .replace("{weather}", weatherText)
                 .replace("{places}", describePool(pool))
                 .replace("{disliked}", disliked.isEmpty() ? "(không có)" : String.join(", ", disliked))
                 .replace("{destinationKnowledge}", destKnowledge.isBlank() ? "(Chưa có mẹo cụ thể)" : destKnowledge)
                 .replace("{maxPerDay}", String.valueOf(maxPerDay))
                 .replace("{days}", String.valueOf(trip.lengthInDays()))
+                .replace("{nights}", String.valueOf(Math.max(0, trip.lengthInDays() - 1)))
                 .replace("{travelers}", String.valueOf(trip.getTravelers()))
                 .replace("{currency}", currency)
                 .replace("{budgetGuidance}", budgetGuidance(trip, currency));
@@ -839,7 +850,7 @@ public class ItineraryGenerationService {
     }
 
     private List<ProposalChange> verify(TripEntity trip, Plan plan, Map<String, PoolPlace> pool, int maxPerDay, String conversationId,
-                                        List<String> executionIds, List<Rejected> rejected) {
+                                        List<String> executionIds, List<Rejected> rejected, TransportLegService.Leg leg) {
         Set<String> disliked = placeRatingLookup.dislikedExternalIds(trip.getUser().getId());
         Set<String> used = new HashSet<>();
         List<ProposalChange> changes = new ArrayList<>();
@@ -848,19 +859,25 @@ public class ItineraryGenerationService {
             if (day.dayNumber() == null || day.dayNumber() < 1 || day.dayNumber() > days || day.items() == null) {
                 continue;
             }
+            // Nhịp độ (maxPerDay) chỉ giới hạn hoạt động trải nghiệm; bữa chính, nơi ở và chặng đi/về là
+            // bắt buộc nên không bị cắt vì "ngày đã đầy". Trần cứng chặn mô hình xếp quá dày.
             int kept = 0;
+            int total = 0;
             for (PlanItem item : day.items()) {
                 if (item.title() == null || item.title().isBlank()) {
                     continue;
                 }
-                if (kept >= maxPerDay) {
+                ActivityType type = parseType(item.activityType());
+                boolean essential = type == ActivityType.TRANSPORT || type == ActivityType.ACCOMMODATION
+                        || isMainMealActivity(item.title(), item.notes(), type);
+                if ((!essential && kept >= maxPerDay) || total >= maxPerDay + ESSENTIAL_SLOTS) {
                     rejected.add(new Rejected(day.dayNumber(), item.title(), item.placeName(), "DAY_FULL"));
                     continue;
                 }
-                ActivityType type = parseType(item.activityType());
                 String query = firstNonBlank(item.searchQuery(), item.placeName());
                 PoolPlace pooled = item.placeId() == null ? null : pool.get(item.placeId().trim().toUpperCase());
-                if (pooled != null && used.contains(pooled.place().getExternalId())) {
+                if (pooled != null && used.contains(pooled.place().getExternalId()) && type != ActivityType.ACCOMMODATION) {
+                    // Không lặp quán ăn/điểm tham quan; riêng nơi ở được lặp cho các đêm sau.
                     pooled = null;
                 }
                 PlaceRef place = null;
@@ -950,10 +967,91 @@ public class ItineraryGenerationService {
                         : "Khớp địa điểm thật: " + place.name();
                 changes.add(new ProposalChange.Add(day.dayNumber(), activityTitle, type, place, start,
                         end, cost, costSource, item.notes(), reasonStr));
-                kept++;
+                total++;
+                if (!essential) {
+                    kept++;
+                }
             }
         }
+        // C1: giờ chặng đi/về theo dữ kiện thật, bỏ hoạt động lúc còn trên xe, rồi mới bù đêm và bữa ăn
+        TravelPlan travelPlan = trip.getTravelPlan() == null ? TravelPlan.empty() : trip.getTravelPlan();
+        ItineraryTransportFixer.Presence presence = ItineraryTransportFixer.enforce(changes, days, leg,
+                travelPlan.transportMode(), trip.getGroupProfile(), travelPlan.arrivalTime() != null,
+                travelPlan.departureTime() != null, rejected);
+        fillMissingNights(changes, days, presence.transitNights());
+        List<PlaceRef> restaurants = pool.values().stream()
+                .filter(pp -> "nhà hàng".equals(pp.category()))
+                .sorted(Comparator.comparingDouble(PoolPlace::score).reversed())
+                .map(pp -> new PlaceRef(pp.place().getProvider(), pp.place().getExternalId(), pp.place().getName(),
+                        pp.place().getLatitude(), pp.place().getLongitude(), pp.place().getPriceLevel()))
+                .toList();
+        ItineraryTransportFixer.fillMissingMeals(changes, days, presence, restaurants,
+                place -> costEstimator.estimate(place.priceLevel(), ActivityType.FOOD, trip.getTravelers(), trip.getCurrency())
+                        .getSuggested());
+        sortByDayAndTime(changes);
         return changes;
+    }
+
+    /**
+     * Chuyến N ngày có N-1 đêm; mô hình hay chỉ xếp nơi ở cho đêm đầu. Đêm nào (ngày 1..N-1) thiếu
+     * hoạt động ACCOMMODATION thì chép nơi ở gần nhất trước đó (cùng địa điểm, cùng giá một đêm)
+     * sang, để lịch trình có chỗ ngủ và dự toán tính đủ số đêm. Không có nơi ở nào thì không bịa.
+     */
+    /**
+     * Thứ tự hoạt động trong ngày theo giờ bắt đầu (ổn định; mục không có giờ giữ vị trí tương đối và
+     * xếp sau). Mô hình đôi khi trả "nhận phòng 08:30" trước "săn mây 05:30".
+     */
+    static void sortByDayAndTime(List<ProposalChange> changes) {
+        if (!changes.stream().allMatch(c -> c instanceof ProposalChange.Add)) {
+            return;
+        }
+        changes.sort(Comparator.comparingInt((ProposalChange c) -> ((ProposalChange.Add) c).dayNumber())
+                .thenComparing(c -> ((ProposalChange.Add) c).startTime(),
+                        Comparator.nullsLast(Comparator.naturalOrder())));
+    }
+
+    static void fillMissingNights(List<ProposalChange> changes, int days) {
+        fillMissingNights(changes, days, Set.of());
+    }
+
+    /** @param transitNights đêm ngủ trên xe/tàu theo chặng đi đã hậu kiểm, không thêm nơi ở */
+    static void fillMissingNights(List<ProposalChange> changes, int days, Set<Integer> transitNights) {
+        Map<Integer, ProposalChange.Add> lodgingByDay = new HashMap<>();
+        for (ProposalChange change : changes) {
+            if (change instanceof ProposalChange.Add add && add.activityType() == ActivityType.ACCOMMODATION) {
+                lodgingByDay.putIfAbsent(add.dayNumber(), add);
+            }
+        }
+        if (lodgingByDay.isEmpty()) {
+            return;
+        }
+        Set<Integer> overnightTravel = new HashSet<>(transitNights);
+        for (ProposalChange change : changes) {
+            // Chặng xuất phát buổi tối mà không kết thúc trong ngày (xe/tàu đêm): đêm đó ngủ trên xe
+            if (change instanceof ProposalChange.Add add && add.activityType() == ActivityType.TRANSPORT
+                    && add.startTime() != null && !add.startTime().isBefore(LocalTime.of(17, 0))
+                    && (add.endTime() == null || add.endTime().isBefore(add.startTime()))) {
+                overnightTravel.add(add.dayNumber());
+            }
+        }
+        ProposalChange.Add last = null;
+        for (int day = 1; day < days; day++) {
+            ProposalChange.Add own = lodgingByDay.get(day);
+            if (own != null) {
+                last = own;
+                continue;
+            }
+            if (overnightTravel.contains(day)) {
+                continue;
+            }
+            ProposalChange.Add source = last != null ? last
+                    : lodgingByDay.entrySet().stream().min(Map.Entry.comparingByKey()).map(Map.Entry::getValue).orElseThrow();
+            String name = source.place() != null ? source.place().name() : "nơi ở đêm trước";
+            changes.add(new ProposalChange.Add(day, truncate("Nghỉ đêm tại " + name, 200), ActivityType.ACCOMMODATION,
+                    source.place(), LocalTime.of(21, 0), null, source.estimatedCost(), source.costSource(),
+                    "Tiếp tục ở " + name + " đêm thứ " + day + ".", "Bổ sung đêm nghỉ còn thiếu"));
+            last = source;
+        }
     }
 
     private static String budgetGuidance(TripEntity trip, String currency) {
@@ -1143,7 +1241,7 @@ public class ItineraryGenerationService {
                 || text.contains("lala");
     }
 
-    private static boolean isMainMealActivity(String title, String notes, ActivityType type) {
+    static boolean isMainMealActivity(String title, String notes, ActivityType type) {
         if (isDrinkActivity(title, notes)) {
             return false;
         }

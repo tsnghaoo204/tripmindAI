@@ -15,7 +15,7 @@ public class AiChatRequest {
 
     private String conversationId;
 
-    @NotBlank(message = "Prompt message must not be blank")
-    @Size(max = 4000, message = "Prompt message cannot exceed 4000 characters")
+    @NotBlank(message = "Tin nhắn không được để trống")
+    @Size(max = 4000, message = "Tin nhắn tối đa 4000 ký tự")
     private String message;
 }

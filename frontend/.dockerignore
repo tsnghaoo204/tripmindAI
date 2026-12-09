@@ -1,0 +1,8 @@
+node_modules
+dist
+.tanstack
+*.tsbuildinfo
+# .env cuc bo co VITE_API_URL=http://localhost:8088, khong duoc lot vao ban build production
+.env
+.env.*
+!.env.example

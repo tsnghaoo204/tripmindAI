@@ -43,6 +43,7 @@ public class KnowledgeRequest {
     private String sourceName;
 
     @Size(max = ValidationLimits.URL_MAX)
+    @jakarta.validation.constraints.Pattern(regexp = "^$|" + ValidationLimits.HTTPS_URL, message = ValidationLimits.HTTPS_URL_MESSAGE)
     private String sourceUrl;
 
     @Size(max = 20, message = "Tối đa 20 tag")

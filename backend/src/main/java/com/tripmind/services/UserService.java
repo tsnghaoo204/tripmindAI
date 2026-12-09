@@ -52,6 +52,10 @@ public class UserService {
             throw new AppException(ErrorCode.VALIDATION_ERROR, "Mật khẩu hiện tại không đúng");
         }
 
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPasswordHash())) {
+            throw new AppException(ErrorCode.VALIDATION_ERROR, "Mật khẩu mới phải khác mật khẩu hiện tại");
+        }
+
         // setPasswordHash tăng token_version: mọi JWT cũ của tài khoản này hết hiệu lực
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);

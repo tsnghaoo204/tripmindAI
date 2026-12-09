@@ -101,6 +101,35 @@ class ItineraryServiceTest {
     }
 
     @Test
+    @DisplayName("Thêm hoạt động 09:00 vào ngày có 15:00 và 18:00 thì nó lên đầu, không nằm cuối")
+    void addedActivityIsPlacedByStartTime() {
+        ActivityEntity checkIn = ActivityEntity.builder().id("ACT0000001").itineraryDay(day1).orderIndex((short) 0)
+                .title("Nhận phòng").activityType(ActivityType.ACCOMMODATION).startTime(java.time.LocalTime.of(15, 0)).build();
+        ActivityEntity dinner = ActivityEntity.builder().id("ACT0000002").itineraryDay(day1).orderIndex((short) 1)
+                .title("Ăn tối").activityType(ActivityType.FOOD).startTime(java.time.LocalTime.of(18, 0)).build();
+        ActivityEntity[] added = new ActivityEntity[1];
+
+        when(tripRepository.findByIdAndUserId("TRIP0000010", "USER0000001")).thenReturn(Optional.of(trip));
+        when(itineraryDayRepository.findById("DAY0000100")).thenReturn(Optional.of(day1));
+        when(activityRepository.findMaxOrderIndexByItineraryDayId("DAY0000100")).thenReturn((short) 1);
+        when(activityRepository.save(any(ActivityEntity.class))).thenAnswer(i -> {
+            added[0] = i.getArgument(0);
+            added[0].setId("ACT0000003");
+            return added[0];
+        });
+        when(activityRepository.findByItineraryDayIdOrderByOrderIndexAsc("DAY0000100"))
+                .thenAnswer(i -> new java.util.ArrayList<>(List.of(checkIn, dinner, added[0])));
+
+        ActivityResponse response = itineraryService.addActivity("USER0000001", "TRIP0000010",
+                CreateActivityRequest.builder().dayId("DAY0000100").title("Cà phê sáng")
+                        .activityType(ActivityType.FOOD).startTime(java.time.LocalTime.of(9, 0)).build());
+
+        assertThat(response.getOrderIndex()).isEqualTo((short) 0);
+        assertThat(checkIn.getOrderIndex()).isEqualTo((short) 1);
+        assertThat(dinner.getOrderIndex()).isEqualTo((short) 2);
+    }
+
+    @Test
     @DisplayName("Should get full itinerary with calculated distance between spots")
     void shouldGetFullItineraryWithDistances() {
         ActivityEntity act1 = ActivityEntity.builder()

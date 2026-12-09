@@ -79,7 +79,7 @@ public class ProposalService {
             @ToolParam(description = "ADD: externalId of a place returned by search_places", required = false)
             String placeExternalId,
             @ToolParam(description = "HH:mm", required = false) String startTime,
-            @ToolParam(description = "HH:mm", required = false) String endTime,
+            @ToolParam(description = "HH:mm. ACCOMMODATION for the night: give only the check-in startTime", required = false) String endTime,
             @ToolParam(description = "Estimated cost for the whole group in the trip currency", required = false)
             Long estimatedCost,
             @ToolParam(required = false) String notes,
@@ -309,6 +309,10 @@ public class ProposalService {
         }
         LocalTime start = parseTime(in.startTime());
         LocalTime end = parseTime(in.endTime());
+        if (type == ActivityType.ACCOMMODATION && start != null && end != null && end.isBefore(start)) {
+            // Nghỉ qua đêm (VD 21:00 → 08:00): giờ trả phòng thuộc ngày hôm sau, chỉ giữ giờ nhận phòng.
+            end = null;
+        }
         checkRange(start, end);
         Long cost = in.estimatedCost();
         CostSource source = cost == null ? null : CostSource.AI;

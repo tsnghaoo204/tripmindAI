@@ -9,6 +9,7 @@ import { CreatePostDialog } from "@/components/pages/community/CreatePostDialog"
 import { DayTimeline } from "@/components/pages/itinerary/DayTimeline"
 import { PlaceReviewModal } from "@/components/pages/itinerary/PlaceReviewModal"
 import { DuplicateTripModal } from "@/components/pages/trips/DuplicateTripModal"
+import { EditTripModal } from "@/components/pages/trips/EditTripModal"
 import { PHASE_LABEL, TripHero } from "@/components/pages/trips/TripHero"
 import { Card } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
@@ -44,6 +45,7 @@ function TripDetailPage() {
   const [isAiOpen, setIsAiOpen] = useState(false)
   const [isReviewOpen, setIsReviewOpen] = useState(false)
   const [isDuplicateOpen, setIsDuplicateOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [recapData, setRecapData] = useState<TripRecapResponse | null>(null)
   const [isRecapModalOpen, setIsRecapModalOpen] = useState(false)
@@ -133,6 +135,7 @@ function TripDetailPage() {
         onGenerate={generation.start}
         onChangePhase={(p) => phaseMutation.mutate(p)}
         onReview={() => setIsReviewOpen(true)}
+        onEdit={() => setIsEditOpen(true)}
         onDuplicate={() => setIsDuplicateOpen(true)}
         onDelete={() => setIsDeleteOpen(true)}
         onRecap={() => recapMutation.mutate()}
@@ -224,6 +227,16 @@ function TripDetailPage() {
         onCreated={() => {
           queryClient.invalidateQueries({ queryKey: ["blog"] })
           toast.success("Đã đăng bài chia sẻ lên Cộng đồng")
+        }}
+      />
+
+      <EditTripModal
+        trip={trip}
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        onSaved={() => {
+          queryClient.invalidateQueries({ queryKey: ["trip", tripId] })
+          queryClient.invalidateQueries({ queryKey: ["trips"] })
         }}
       />
 

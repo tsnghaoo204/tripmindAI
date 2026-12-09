@@ -1,0 +1,19 @@
+# kubectl apply -k k8s/   (deploy.sh goi lenh nay)
+# cluster-issuer.yaml va traefik-config.yaml nam ngoai namespace tripmind nen ap dung rieng.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tripmind
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: tripmind
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  # Tao tu secret.example.yaml, khong dua len git
+  - secret.yaml
+  - postgres.yaml
+  - redis.yaml
+  - minio.yaml
+  - backend.yaml
+  - frontend.yaml
+  - ingress.yaml

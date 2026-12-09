@@ -1,7 +1,7 @@
 import { itineraryApi } from "@/client/api/itinerary-api"
 import { tripApi } from "@/client/api/trip-api"
 import { getErrorMessage } from "@/client/errors"
-import type { ItineraryDay, TripWeather } from "@/client/types"
+import type { Activity, ItineraryDay, TripWeather } from "@/client/types"
 import { type MapPoint, TripMap } from "@/components/common/TripMap"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
@@ -12,6 +12,7 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ActivityCard } from "./ActivityCard"
 import { AddActivityModal } from "./AddActivityModal"
+import { EditActivityModal } from "./EditActivityModal"
 import { ExplanationModal } from "./ExplanationModal"
 
 interface DayTimelineProps {
@@ -28,6 +29,7 @@ export function DayTimeline({ tripId, currency, days, weather, onRefresh, onOpen
   const [explainingActivityId, setExplainingActivityId] = useState<string | null>(null)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [deletingActivityId, setDeletingActivityId] = useState<string | null>(null)
+  const [editingActivity, setEditingActivity] = useState<Activity | null>(null)
   const [showMap, setShowMap] = useState(true)
   const [selectedPointId, setSelectedPointId] = useState<number | string | null>(null)
 
@@ -53,11 +55,10 @@ export function DayTimeline({ tripId, currency, days, weather, onRefresh, onOpen
       .filter((p) => !Number.isNaN(p.latitude) && !Number.isNaN(p.longitude))
   }, [activeDay])
 
-  const dayEstimatedCost = (activeDay?.activities ?? []).reduce((s, a) => s + (a.estimatedCost || 0), 0)
-  const totalEstimatedCost = days.reduce(
-    (sum, d) => sum + d.activities.reduce((s, a) => s + (a.estimatedCost || 0), 0),
-    0,
-  )
+  // Hoạt động đã bỏ qua không tính vào dự toán (khớp cách backend cộng tổng)
+  const costOf = (a: Activity) => (a.status === "SKIPPED" ? 0 : a.estimatedCost || 0)
+  const dayEstimatedCost = (activeDay?.activities ?? []).reduce((s, a) => s + costOf(a), 0)
+  const totalEstimatedCost = days.reduce((sum, d) => sum + d.activities.reduce((s, a) => s + costOf(a), 0), 0)
 
   const exportMutation = useMutation({
     mutationFn: () => tripApi.exportIcs(tripId),
@@ -97,7 +98,9 @@ export function DayTimeline({ tripId, currency, days, weather, onRefresh, onOpen
                 }`}
               >
                 <div>Ngày {day.dayNumber}</div>
-                <span className={`block text-[10px] font-normal ${active ? "text-primary-foreground/80" : "opacity-75"}`}>
+                <span
+                  className={`block text-[10px] font-normal ${active ? "text-primary-foreground/80" : "opacity-75"}`}
+                >
                   {new Date(day.date).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })}
                 </span>
               </button>
@@ -157,7 +160,8 @@ export function DayTimeline({ tripId, currency, days, weather, onRefresh, onOpen
           )}
 
           <span className="text-muted-foreground">
-            <strong className="text-foreground tabular-nums">{activeDay?.activities.length ?? 0}</strong> hoạt động trong ngày
+            <strong className="text-foreground tabular-nums">{activeDay?.activities.length ?? 0}</strong> hoạt động
+            trong ngày
           </span>
         </div>
 
@@ -204,6 +208,7 @@ export function DayTimeline({ tripId, currency, days, weather, onRefresh, onOpen
                     deleting={deleteMutation.isPending && deleteMutation.variables === activity.id}
                     onExplain={setExplainingActivityId}
                     onDelete={(id) => setDeletingActivityId(id)}
+                    onEdit={setEditingActivity}
                     onChanged={onRefresh}
                   />
                 </li>
@@ -240,6 +245,8 @@ export function DayTimeline({ tripId, currency, days, weather, onRefresh, onOpen
         onClose={() => setIsAddModalOpen(false)}
         onSuccess={onRefresh}
       />
+
+      <EditActivityModal activity={editingActivity} onClose={() => setEditingActivity(null)} onSuccess={onRefresh} />
 
       <ConfirmDialog
         open={deletingActivityId !== null}

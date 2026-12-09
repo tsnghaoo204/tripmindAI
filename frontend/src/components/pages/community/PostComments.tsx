@@ -43,10 +43,10 @@ export function PostComments({ postId, canInteract }: PostCommentsProps) {
 
   const upvoteMutation = useMutation({
     mutationFn: (commentId: string) => blogApi.toggleCommentUpvote(commentId),
-    onSuccess: (updated) =>
+    onSuccess: (updated, commentId) =>
       queryClient.setQueryData<BlogComment[]>(key, (prev) =>
         prev?.map((c) =>
-          c.id === updated.id ? { ...c, upvoteCount: updated.upvoteCount, isUpvoted: updated.isUpvoted } : c,
+          c.id === commentId ? { ...c, upvoteCount: updated.upvoteCount, isUpvoted: updated.upvoted } : c,
         ),
       ),
     onError: (err) => toast.error(getErrorMessage(err, "Không thể bình chọn bình luận")),

@@ -119,7 +119,10 @@ public class PlaceTools implements AgentToolSet {
             turn.getAttachments().put("places", objectMapper.valueToTree(accepted));
             turn.emit("places", Map.of("candidates", accepted));
         }
-        return ToolSupport.json(objectMapper, Map.of("shown", accepted.size(), "rejected", rejected));
+        // Mô hình hay kết thúc lượt ngay sau khi hiện thẻ và bỏ quên câu hỏi khác trong cùng tin nhắn
+        return ToolSupport.json(objectMapper, Map.of("shown", accepted.size(), "rejected", rejected,
+                "nextStep", "Thẻ địa điểm đã hiển thị. Viết câu trả lời: nhắc ngắn về các thẻ, rồi trả lời "
+                        + "đủ mọi câu hỏi khác trong tin nhắn của người dùng (ý nào không có dữ liệu thì nói rõ)."));
     }
 
     private Optional<PlaceView> verified(String externalId, AgentTurn turn) {

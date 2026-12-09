@@ -32,29 +32,58 @@ public class FileStorageService {
     private String publicUrl;
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
-            ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"
+            // Không nhận .svg: SVG chứa được script, phục vụ cùng domain sẽ thành XSS lưu trữ
+            ".jpg", ".jpeg", ".png", ".webp", ".gif"
     );
 
     private static final Path FALLBACK_STORAGE_DIR = Paths.get("data", "minio-storage");
 
+    private static final long RECONNECT_COOLDOWN_MS = 10_000L;
+
     private volatile boolean minioConnected = false;
+
+    private volatile long lastReconnectAttemptMs = 0L;
 
     @PostConstruct
     public void init() {
         try {
             Files.createDirectories(FALLBACK_STORAGE_DIR.resolve(bucketName));
-            boolean found = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
-            if (!found) {
-                minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
-                log.info("Đã tạo mới MinIO bucket '{}'", bucketName);
-                applyPublicReadPolicy();
-            } else {
-                log.info("MinIO bucket '{}' đã tồn tại và sẵn sàng", bucketName);
-            }
-            minioConnected = true;
+            connectAndEnsureBucket(false);
         } catch (Exception e) {
-            log.warn("Chưa thể kết nối tới MinIO server ({}: {}). Hệ thống kích hoạt chế độ lưu trữ dự phòng cục bộ tại '{}'",
+            log.warn("Chưa thể kết nối tới MinIO server ({}: {}). Hệ thống tạm dùng lưu trữ dự phòng tại '{}' và sẽ tự động thử kết nối lại.",
                     e.getClass().getSimpleName(), e.getMessage(), FALLBACK_STORAGE_DIR);
+            minioConnected = false;
+            lastReconnectAttemptMs = System.currentTimeMillis();
+        }
+    }
+
+    private synchronized void connectAndEnsureBucket(boolean reconnecting) throws Exception {
+        boolean found = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
+        if (!found) {
+            minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
+            log.info("Đã tạo mới MinIO bucket '{}'", bucketName);
+            applyPublicReadPolicy();
+        } else if (reconnecting) {
+            log.info("Đã kết nối lại thành công tới MinIO server, bucket '{}' sẵn sàng", bucketName);
+        } else {
+            log.info("MinIO bucket '{}' đã tồn tại và sẵn sàng", bucketName);
+        }
+        minioConnected = true;
+    }
+
+    private void tryReconnectIfDue() {
+        if (minioConnected) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastReconnectAttemptMs < RECONNECT_COOLDOWN_MS) {
+            return;
+        }
+        lastReconnectAttemptMs = now;
+        try {
+            connectAndEnsureBucket(true);
+        } catch (Exception e) {
+            log.debug("Chưa thể kết nối lại tới MinIO: {}", e.getMessage());
             minioConnected = false;
         }
     }
@@ -83,6 +112,20 @@ public class FileStorageService {
     /**
      * Tải tệp lên MinIO và trả về MinIO path (vd: users/USER0000001/a1b2c3d4.jpg).
      */
+    static final long MAX_UPLOAD_BYTES = 10L * 1024 * 1024;
+
+    /** Kiểm tra "magic bytes" đầu tệp khớp với đuôi ảnh khai báo. */
+    static boolean matchesSignature(String extension, byte[] h, int n) {
+        return switch (extension) {
+            case ".png" -> n >= 8 && (h[0] & 0xFF) == 0x89 && h[1] == 'P' && h[2] == 'N' && h[3] == 'G';
+            case ".jpg", ".jpeg" -> n >= 3 && (h[0] & 0xFF) == 0xFF && (h[1] & 0xFF) == 0xD8 && (h[2] & 0xFF) == 0xFF;
+            case ".gif" -> n >= 6 && h[0] == 'G' && h[1] == 'I' && h[2] == 'F' && h[3] == '8';
+            case ".webp" -> n >= 12 && h[0] == 'R' && h[1] == 'I' && h[2] == 'F' && h[3] == 'F'
+                    && h[8] == 'W' && h[9] == 'E' && h[10] == 'B' && h[11] == 'P';
+            default -> false;
+        };
+    }
+
     public String uploadFile(String folder, MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Tệp tải lên không được để trống");
@@ -98,10 +141,23 @@ public class FileStorageService {
             throw new IllegalArgumentException("Định dạng tệp không được hỗ trợ. Chỉ chấp nhận ảnh: " + String.join(", ", ALLOWED_EXTENSIONS));
         }
 
+        if (file.getSize() > MAX_UPLOAD_BYTES) {
+            throw new IllegalArgumentException("Ảnh quá lớn, tối đa " + (MAX_UPLOAD_BYTES / 1024 / 1024) + " MB");
+        }
+        byte[] head = new byte[16];
+        int read;
+        try (var in = file.getInputStream()) {
+            read = in.readNBytes(head, 0, head.length);
+        }
+        if (!matchesSignature(extension, head, read)) {
+            throw new IllegalArgumentException("Nội dung tệp không phải ảnh " + extension.substring(1).toUpperCase(Locale.ROOT) + " hợp lệ");
+        }
+
         String safeFolder = (folder == null || folder.isBlank()) ? "general" : folder.replaceAll("[^a-zA-Z0-9_-]", "");
         String uniqueId = UUID.randomUUID().toString().replace("-", "").substring(0, 16);
         String objectPath = safeFolder + "/" + uniqueId + extension;
-        String contentType = file.getContentType() != null ? file.getContentType() : getContentTypeForExtension(extension);
+        // Kiểu nội dung theo đuôi đã kiểm tra chữ ký, không tin Content-Type client gửi
+        String contentType = getContentTypeForExtension(extension);
 
         // 1. Luôn ghi bản sao vào fallback storage
         try {
@@ -167,15 +223,20 @@ public class FileStorageService {
     public InputStream getFileInputStream(String objectPath) throws IOException {
         String cleanPath = sanitizePath(objectPath);
 
+        tryReconnectIfDue();
+
         // 1. Thử lấy từ MinIO
         if (minioConnected) {
             try {
-                return minioClient.getObject(
+                InputStream stream = minioClient.getObject(
                         GetObjectArgs.builder()
                                 .bucket(bucketName)
                                 .object(cleanPath)
                                 .build()
                 );
+                if (stream != null) {
+                    return stream;
+                }
             } catch (Exception e) {
                 log.debug("Không tìm thấy trong MinIO ({}): {}", cleanPath, e.getMessage());
             }
@@ -223,12 +284,7 @@ public class FileStorageService {
 
     private void ensureBucketExists() throws Exception {
         if (!minioConnected) {
-            boolean exists = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
-            if (!exists) {
-                minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
-                applyPublicReadPolicy();
-            }
-            minioConnected = true;
+            connectAndEnsureBucket(true);
         }
     }
 

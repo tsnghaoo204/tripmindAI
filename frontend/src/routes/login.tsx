@@ -30,7 +30,15 @@ function LoginPage() {
   const router = useRouter()
   const { redirect: redirectTo } = Route.useSearch()
   const { login } = useAuth()
-  const [email, setEmail] = useState("")
+  const [email, setEmail] = useState(() => {
+    try {
+      const registered = sessionStorage.getItem("tripmind-register-email") ?? ""
+      sessionStorage.removeItem("tripmind-register-email")
+      return registered
+    } catch {
+      return ""
+    }
+  })
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)

@@ -33,12 +33,12 @@ public class DestinationInput {
     @Size(max = ValidationLimits.EXTERNAL_ID_MAX)
     private String externalId;
 
-    @NotBlank(message = "Destination name is required")
-    @Size(max = 160, message = "Destination name cannot exceed 160 characters")
+    @NotBlank(message = "Vui lòng nhập tên điểm đến")
+    @Size(max = 160, message = "Tên điểm đến tối đa 160 ký tự")
     private String name;
 
-    @NotBlank(message = "Destination country is required")
-    @Size(max = 80, message = "Destination country cannot exceed 80 characters")
+    @NotBlank(message = "Vui lòng nhập quốc gia")
+    @Size(max = 80, message = "Tên quốc gia tối đa 80 ký tự")
     private String country;
 
     /** Bỏ trống thì tự tra theo tên. */

@@ -143,7 +143,8 @@ public class ItineraryServiceImpl implements ItineraryService {
                 .build();
 
         ActivityEntity saved = activityRepository.save(activity);
-        log.info("Added activity '{}' to trip ID={} day #{} with orderIndex={}", saved.getTitle(), tripId, targetDay.getDayNumber(), nextOrder);
+        resequenceByTime(targetDay.getId());
+        log.info("Added activity '{}' to trip ID={} day #{} with orderIndex={}", saved.getTitle(), tripId, targetDay.getDayNumber(), saved.getOrderIndex());
 
         return toActivityResponse(saved, null);
     }
@@ -167,6 +168,7 @@ public class ItineraryServiceImpl implements ItineraryService {
         LocalTime start = request.getStartTime() != null ? request.getStartTime() : activity.getStartTime();
         LocalTime end = request.getEndTime() != null ? request.getEndTime() : activity.getEndTime();
         validateTimeRange(start, end);
+        boolean timeChanged = !java.util.Objects.equals(start, activity.getStartTime());
         activity.setStartTime(start);
         activity.setEndTime(end);
 
@@ -183,9 +185,52 @@ public class ItineraryServiceImpl implements ItineraryService {
         applyStatus(activity, request);
 
         ActivityEntity updated = activityRepository.save(activity);
+        if (timeChanged) {
+            resequenceByTime(updated.getItineraryDay().getId());
+        }
         log.info("Updated activity ID={} for user ID={}", activityId, userId);
 
         return toActivityResponse(updated, null);
+    }
+
+    /**
+     * Xếp lại thứ tự trong ngày theo giờ bắt đầu (thêm/sửa giờ thủ công không được đứng sai chỗ).
+     * Hoạt động chưa có giờ đi liền sau hoạt động đứng trước nó; cùng giờ thì giữ thứ tự cũ.
+     */
+    void resequenceByTime(String dayId) {
+        activityRepository.flush();
+        List<ActivityEntity> current = activityRepository.findByItineraryDayIdOrderByOrderIndexAsc(dayId);
+        List<LocalTime> keys = new ArrayList<>(current.size());
+        LocalTime last = LocalTime.MIN;
+        for (ActivityEntity a : current) {
+            if (a.getStartTime() != null) {
+                last = a.getStartTime();
+            }
+            keys.add(last);
+        }
+        List<Integer> idx = new ArrayList<>();
+        for (int i = 0; i < current.size(); i++) {
+            idx.add(i);
+        }
+        idx.sort(java.util.Comparator.comparing(keys::get)); // List.sort ổn định
+        boolean changed = false;
+        for (int i = 0; i < idx.size(); i++) {
+            changed |= idx.get(i) != i;
+        }
+        if (!changed) {
+            return;
+        }
+        // Hai bước để không đụng unique (day, order_index) giữa chừng
+        for (int i = 0; i < current.size(); i++) {
+            current.get(idx.get(i)).setOrderIndex((short) (1000 + i));
+        }
+        activityRepository.saveAll(current);
+        activityRepository.flush();
+        for (int i = 0; i < current.size(); i++) {
+            current.get(idx.get(i)).setOrderIndex((short) i);
+        }
+        activityRepository.saveAll(current);
+        activityRepository.flush();
     }
 
     @Override
@@ -292,7 +337,7 @@ public class ItineraryServiceImpl implements ItineraryService {
         if (status == ActivityStatus.SKIPPED) {
             var reason = request.getSkipReason() != null ? request.getSkipReason() : activity.getSkipReason();
             if (reason == null) {
-                throw new AppException(ErrorCode.VALIDATION_ERROR, "skipReason is required when status is SKIPPED");
+                throw new AppException(ErrorCode.VALIDATION_ERROR, "Vui lòng chọn lý do bỏ qua hoạt động");
             }
             activity.setSkipReason(reason);
         } else {

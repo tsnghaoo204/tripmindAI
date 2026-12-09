@@ -77,7 +77,7 @@ public class ConversationService {
     @Transactional
     public MessageEntity saveAssistantMessage(String conversationId, String content, JsonNode usage, JsonNode attachments,
                                               List<String> executionIds) {
-        MessageEntity saved = messageRepository.save(MessageEntity.builder()
+        MessageEntity saved = messageRepository.saveAndFlush(MessageEntity.builder()
                 .conversationId(conversationId)
                 .role(MessageRole.ASSISTANT)
                 .content(content)

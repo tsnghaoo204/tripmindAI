@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "@/contexts/auth-context"
 import { queryKeys } from "@/hooks/query-keys"
 import { MIN_PASSWORD_LENGTH } from "@/lib/validation"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -136,6 +137,9 @@ export function CreateUserDialog({ isOpen, onClose }: { isOpen: boolean; onClose
 
 export function EditUserDialog({ user, onClose }: { user: AdminUserRow | null; onClose: () => void }) {
   const queryClient = useQueryClient()
+  const { user: me } = useAuth()
+  // Tự hạ quyền hay tự khoá thì mất quyền ngay (backend cũng chặn)
+  const isSelf = user != null && me?.id === user.id
   const [name, setName] = useState("")
   const [role, setRole] = useState<UserRole>("USER")
   const [active, setActive] = useState(true)
@@ -201,13 +205,19 @@ export function EditUserDialog({ user, onClose }: { user: AdminUserRow | null; o
                 id="edit-user-role"
                 className={SELECT_CLASS}
                 value={role}
+                disabled={isSelf}
                 onChange={(e) => setRole(e.target.value as UserRole)}
               >
                 <option value="USER">USER (Người dùng thường)</option>
                 <option value="ADMIN">ADMIN (Quản trị viên)</option>
               </select>
+              {isSelf && (
+                <p className="text-[11px] text-muted-foreground">
+                  Không thể tự đổi vai trò hay tự khoá tài khoản đang đăng nhập.
+                </p>
+              )}
             </div>
-            <fieldset className="space-y-1.5">
+            <fieldset className="space-y-1.5" disabled={isSelf}>
               <legend className="text-xs font-medium">Trạng thái hoạt động</legend>
               <div className="flex items-center gap-4 pt-1">
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -228,7 +238,7 @@ export function EditUserDialog({ user, onClose }: { user: AdminUserRow | null; o
                 id="edit-user-password"
                 type="password"
                 minLength={MIN_PASSWORD_LENGTH}
-                maxLength={50}
+                maxLength={72}
                 autoComplete="new-password"
                 placeholder={`Để trống nếu không đổi (tối thiểu ${MIN_PASSWORD_LENGTH} ký tự)`}
                 value={password}

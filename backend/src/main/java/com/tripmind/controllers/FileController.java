@@ -45,7 +45,7 @@ public class FileController {
                     .contentType(file.getContentType())
                     .build();
 
-            return ResponseEntity.ok(ApiResponse.ok("Tải tệp lên MinIO thành công", response));
+            return ResponseEntity.ok(ApiResponse.ok("Đã tải ảnh lên", response));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(ApiResponse.fail("INVALID_FILE", e.getMessage(), null));
         } catch (Exception e) {
@@ -64,6 +64,9 @@ public class FileController {
             return ResponseEntity.ok()
                     .contentType(MediaType.parseMediaType(contentType))
                     .header(HttpHeaders.CACHE_CONTROL, "public, max-age=86400")
+                    // Mở thẳng link ảnh cũng không chạy được script (phòng ảnh SVG cũ trong kho)
+                    .header("Content-Security-Policy", "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox")
+                    .header("X-Content-Type-Options", "nosniff")
                     .body(new InputStreamResource(inputStream));
         } catch (Exception e) {
             log.warn("Không thể xem tệp {}: {}", path, e.getMessage());

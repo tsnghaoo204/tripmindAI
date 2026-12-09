@@ -20,7 +20,7 @@ import java.time.LocalTime;
 @AllArgsConstructor
 public class UpdateActivityRequest {
 
-    @Size(max = 200, message = "Activity title cannot exceed 200 characters")
+    @Size(max = 200, message = "Tên hoạt động tối đa 200 ký tự")
     private String title;
     private ActivityType activityType;
     private String placeId;
@@ -33,13 +33,13 @@ public class UpdateActivityRequest {
 
     private LocalTime endTime;
 
-    @Min(value = 0, message = "Estimated cost must not be negative")
+    @Min(value = 0, message = "Chi phí dự kiến không được âm")
     private Long estimatedCost;
     private CostSource estimatedCostSource;
 
     @Size(max = 16)
     private String transportationMode;
-    @Size(max = ValidationLimits.NOTES_MAX, message = "Notes cannot exceed 2000 characters")
+    @Size(max = ValidationLimits.NOTES_MAX, message = "Ghi chú tối đa 2000 ký tự")
     private String notes;
 
     /** Đánh dấu thực hiện. {@code SKIPPED} bắt buộc kèm {@code skipReason} (FR-1004). */

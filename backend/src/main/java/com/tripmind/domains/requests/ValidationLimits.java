@@ -7,7 +7,7 @@ public final class ValidationLimits {
 
     /** Chỉ chấp nhận URL https, không khoảng trắng hay ký tự chèn HTML. */
     public static final String HTTPS_URL = "^https://[^\\s<>\"']+$";
-    public static final String HTTPS_URL_MESSAGE = "URL phai bat dau bang https:// va khong chua khoang trang";
+    public static final String HTTPS_URL_MESSAGE = "Đường dẫn phải bắt đầu bằng https:// và không chứa khoảng trắng";
 
     /**
      * Chấp nhận đường dẫn đối tượng MinIO (vd: users/USER0000001/avatar.jpg, posts/POST0000001/photo1.jpg)
@@ -21,4 +21,7 @@ public final class ValidationLimits {
     public static final int EXTERNAL_ID_MAX = 255;
     public static final int PASSWORD_MIN = 8;
     public static final int PASSWORD_MAX = 72;
+    /** Mật khẩu phải có ít nhất một chữ cái và một chữ số. */
+    public static final String PASSWORD_PATTERN = "^(?=.*\\p{L})(?=.*\\d).*$";
+    public static final String PASSWORD_PATTERN_MESSAGE = "Mật khẩu phải có cả chữ cái và chữ số";
 }

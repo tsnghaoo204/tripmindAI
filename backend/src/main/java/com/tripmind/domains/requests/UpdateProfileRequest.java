@@ -13,7 +13,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UpdateProfileRequest {
 
-    @Size(min = 1, max = 120, message = "Name must not exceed 120 characters")
+    @Size(max = 120, message = "Họ và tên tối đa 120 ký tự")
+    @Pattern(regexp = "(?s).*\\S.*", message = "Họ và tên không được để trống")
     private String name;
 
     /** Chuỗi rỗng để xoá ảnh đại diện. */

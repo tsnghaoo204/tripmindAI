@@ -186,14 +186,48 @@ public class DestinationKnowledgeService {
      * Phục vụ công cụ tra cứu tự động cho AI Agent trong lúc chat.
      */
     @Transactional(readOnly = true)
+    /**
+     * Tra tri thức của một điểm đến cho công cụ AI. So khớp không dấu, theo từng từ của từ khoá,
+     * trên tiêu đề, nội dung, địa điểm, thẻ và hạng mục. Từ khoá rỗng hoặc chỉ là tên điểm đến
+     * thì trả mọi mẹo của điểm đến; không mẹo nào khớp từ khoá thì cũng trả toàn bộ, vì kho mỗi
+     * điểm đến nhỏ và mô hình hay đặt từ khoá lệch với nội dung.
+     */
     public List<KnowledgeResponse> searchKnowledge(String destinationId, String destinationName, String keyword, int limit) {
-        List<DestinationKnowledgeEntity> list = knowledgeRepository.searchActiveKnowledge(
-                destinationId,
-                destinationName != null ? destinationName.trim() : "",
-                keyword != null ? keyword.trim() : "",
-                PageRequest.of(0, Math.min(limit, 10))
-        );
-        return list.stream().map(KnowledgeResponse::fromEntity).collect(Collectors.toList());
+        String name = destinationName != null ? destinationName.trim() : "";
+        int max = Math.max(1, Math.min(limit, 10));
+        List<DestinationKnowledgeEntity> all = knowledgeRepository.findActiveForDestination(
+                destinationId, name, PageRequest.of(0, 200));
+        if (all.isEmpty() && !name.isEmpty()) {
+            all = knowledgeRepository.findActiveByDestinationName(name, PageRequest.of(0, 200));
+        }
+        String nameKey = fold(name);
+        List<String> tokens = java.util.Arrays.stream(fold(keyword).split("\\s+"))
+                .filter(t -> t.length() >= 2)
+                .filter(t -> !nameKey.contains(t))
+                .toList();
+        List<DestinationKnowledgeEntity> matched = tokens.isEmpty() ? all : all.stream()
+                .filter(k -> {
+                    String haystack = fold(String.join(" ", k.getTitle(), k.getContent(),
+                            k.getPlaceName() == null ? "" : k.getPlaceName(),
+                            k.getTags() == null ? "" : String.join(" ", k.getTags()),
+                            k.getCategory() == null ? "" : k.getCategory().name() + " " + getCategoryDisplay(k.getCategory())));
+                    return tokens.stream().anyMatch(haystack::contains);
+                })
+                .toList();
+        if (matched.isEmpty()) {
+            matched = all;
+        }
+        return matched.stream().limit(max).map(KnowledgeResponse::fromEntity).collect(Collectors.toList());
+    }
+
+    /** Chữ thường, bỏ dấu tiếng Việt (kể cả đ), để so khớp "Đà Lạt" với "da lat". */
+    static String fold(String text) {
+        if (text == null) {
+            return "";
+        }
+        String noMarks = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        return noMarks.replace('đ', 'd').replace('Đ', 'D').toLowerCase(java.util.Locale.ROOT);
     }
 
     private String getCategoryDisplay(KnowledgeCategory category) {

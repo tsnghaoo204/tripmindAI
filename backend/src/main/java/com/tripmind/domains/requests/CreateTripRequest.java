@@ -47,26 +47,26 @@ public class CreateTripRequest {
     @Valid
     private DestinationInput destinationData;
 
-    @NotBlank(message = "Trip name is required")
-    @Size(max = 160, message = "Trip name cannot exceed 160 characters")
+    @NotBlank(message = "Vui lòng nhập tên chuyến đi")
+    @Size(max = 160, message = "Tên chuyến đi tối đa 160 ký tự")
     private String name;
 
-    @NotNull(message = "Start date is required")
-    @FutureOrPresent(message = "Start date must not be in the past")
+    @NotNull(message = "Vui lòng chọn ngày đi")
+    @FutureOrPresent(message = "Ngày đi không được ở quá khứ")
     private LocalDate startDate;
 
-    @NotNull(message = "End date is required")
+    @NotNull(message = "Vui lòng chọn ngày về")
     private LocalDate endDate;
 
-    @Min(value = 1, message = "Travelers must be at least 1")
+    @Min(value = 1, message = "Số người đi phải từ 1 trở lên")
     @Builder.Default
     private int travelers = 1;
 
-    @Min(value = 0, message = "Budget must not be negative")
+    @Min(value = 0, message = "Ngân sách không được âm")
     private Long budget;
 
     @Builder.Default
-    @Pattern(regexp = "^[A-Z]{3}$", message = "Currency must be an ISO-4217 code, e.g. VND")
+    @Pattern(regexp = "^[A-Z]{3}$", message = "Mã tiền tệ phải theo chuẩn ISO-4217, VD: VND")
     private String currency = "VND";
 
     /** Bỏ trống thì lấy sở thích mặc định của tài khoản ({@code user_preferences}). */
@@ -74,7 +74,7 @@ public class CreateTripRequest {
 
     private BudgetPreference budgetPreference;
 
-    @Size(max = 20, message = "At most 20 preferences")
+    @Size(max = 20, message = "Tối đa 20 sở thích")
     private List<@Size(max = 40) String> preferences;
 
     @Valid
@@ -88,7 +88,7 @@ public class CreateTripRequest {
      * không có đích. Kiểm ở đây thay vì ở service để lỗi trả về đúng dạng 400 kèm tên trường.
      */
     @JsonIgnore
-    @AssertTrue(message = "One of destinationId, destinationPlaceId or destinationData is required")
+    @AssertTrue(message = "Vui lòng chọn điểm đến")
     public boolean isDestinationProvided() {
         return (destinationId != null && !destinationId.isBlank())
                 || (destinationPlaceId != null && !destinationPlaceId.isBlank())

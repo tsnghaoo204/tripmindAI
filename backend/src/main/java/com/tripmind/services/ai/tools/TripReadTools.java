@@ -15,6 +15,7 @@ import com.tripmind.services.BudgetService;
 import com.tripmind.services.DestinationKnowledgeService;
 import com.tripmind.services.ItineraryService;
 import com.tripmind.services.SavedPlaceService;
+import com.tripmind.services.TransportLegService;
 import com.tripmind.services.TripService;
 import com.tripmind.services.UserPreferencesService;
 import com.tripmind.services.WeatherService;
@@ -48,6 +49,7 @@ public class TripReadTools implements AgentToolSet {
     private final WeatherService weatherService;
     private final PlaceRatingLookup placeRatingLookup;
     private final DestinationKnowledgeService destinationKnowledgeService;
+    private final TransportLegService transportLegService;
     private final ObjectMapper objectMapper;
 
     @Tool(name = "get_current_trip", description = """
@@ -126,9 +128,10 @@ public class TripReadTools implements AgentToolSet {
     }
 
     @Tool(name = "search_community_tips", description = """
-            Search practical local tips, forum reviews, best visiting hours, budget tricks, and warnings
-            for the destination. Call this when the user asks for recommendations, local advice, or tips.""")
-    public String searchCommunityTips(@ToolParam(description = "Keyword to search (e.g. food, seafood, sunset, warning)") String keyword,
+            Search the community knowledge base of the trip's destination: practical local tips, best visiting
+            hours, local food, transport advice and warnings written by travellers. Call it before recommending
+            places or answering "any tips?" questions. Leave the keyword empty to get every tip of the destination.""")
+    public String searchCommunityTips(@ToolParam(description = "Vietnamese keyword, e.g. 'ăn uống', 'săn mây', 'hoàng hôn', 'lưu ý', 'di chuyển'. Empty = all tips", required = false) String keyword,
                                       ToolContext context) {
         AgentTurn turn = ToolSupport.turn(context);
         TripResponse trip = tripService.getTrip(turn.getUserId(), turn.getTripId());
@@ -136,11 +139,38 @@ public class TripReadTools implements AgentToolSet {
         String destId = trip.getDestination() != null ? trip.getDestination().getId() : null;
         List<KnowledgeResponse> tips = destinationKnowledgeService.searchKnowledge(destId, destName, keyword, 5);
         if (tips.isEmpty()) {
-            return "Không tìm thấy kinh nghiệm cụ thể trong kho tri thức cho từ khóa: " + keyword;
+            return "Kho tri thức cộng đồng chưa có mẹo nào cho điểm đến này.";
         }
         return ToolSupport.json(objectMapper, tips.stream().map(t -> new CommunityTipView(
                 t.getCategory().name(), t.getTitle(), t.getContent(), t.getPlaceName(), t.getSourceName()
         )).toList());
+    }
+
+    @Tool(name = "estimate_transport", description = """
+            Door-to-door travel time between two Vietnamese cities by bus, train, flight and car, from the system's
+            intercity route table (or a distance-based estimate when the route is not in the table). Use it for any
+            question about how long the trip there/back takes or which transport to choose; never guess these hours.
+            Both arguments default to the trip's origin and destination.""")
+    public String estimateTransport(
+            @ToolParam(description = "Origin city in Vietnamese, e.g. 'Hà Nội'. Empty = the trip's origin", required = false) String origin,
+            @ToolParam(description = "Destination city. Empty = the trip's destination", required = false) String destination,
+            ToolContext context) {
+        AgentTurn turn = ToolSupport.turn(context);
+        TripResponse trip = tripService.getTrip(turn.getUserId(), turn.getTripId());
+        String from = origin != null && !origin.isBlank() ? origin
+                : trip.getTravelPlan() != null ? trip.getTravelPlan().origin() : null;
+        boolean tripDestination = destination == null || destination.isBlank();
+        String to = tripDestination ? (trip.getDestination() != null ? trip.getDestination().getName() : null) : destination;
+        if (from == null || from.isBlank() || to == null) {
+            return "Chưa biết nơi xuất phát hoặc điểm đến; hỏi người dùng trước.";
+        }
+        Double lat = tripDestination && trip.getDestination() != null && trip.getDestination().getLatitude() != null
+                ? trip.getDestination().getLatitude().doubleValue() : null;
+        Double lng = tripDestination && trip.getDestination() != null && trip.getDestination().getLongitude() != null
+                ? trip.getDestination().getLongitude().doubleValue() : null;
+        return transportLegService.estimate(from, to, lat, lng)
+                .map(leg -> ToolSupport.json(objectMapper, TransportLegService.toMap(leg)))
+                .orElse("Không tra được tuyến " + from + " → " + to + " (không nhận ra địa danh). Nói rõ là chưa có số liệu.");
     }
 
     private static ActivityView activityView(ActivityResponse a) {

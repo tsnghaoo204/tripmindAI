@@ -194,7 +194,7 @@ export function ExtractKnowledgeModal({ post, isOpen, onClose, onSuccess }: Extr
                 <Input
                   id="extract-1"
                   required
-                  placeholder="VD: Da Nang, Hanoi, Phu Quoc..."
+                  placeholder="VD: Đà Nẵng, Hà Nội, Phú Quốc..."
                   value={formDestName}
                   onChange={(e) => setFormDestName(e.target.value)}
                   className="h-8.5 text-xs bg-background"

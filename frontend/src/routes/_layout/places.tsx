@@ -35,7 +35,7 @@ const POPULAR_DESTINATIONS = [
   { id: "ALL", label: "Tất cả" },
   { id: "Tam Đảo", label: "Tam Đảo" },
   { id: "Nha Trang", label: "Nha Trang" },
-  { id: "Da Nang", label: "Đà Nẵng" },
+  { id: "Đà Nẵng", label: "Đà Nẵng" },
   { id: "Hà Nội", label: "Hà Nội" },
   { id: "TP. Hồ Chí Minh", label: "TP. HCM" },
   { id: "Phú Quốc", label: "Phú Quốc" },
@@ -117,7 +117,17 @@ function PlacesPage() {
   const [viewMode, setViewMode] = useState<"grid" | "map">("grid")
   const [selectedMapPointId, setSelectedMapPointId] = useState<number | string | null>(null)
 
-  const effectiveQuery = queryText || (selectedDestination !== "ALL" ? selectedDestination : "Tam Đảo")
+  // Chỉ gõ tên điểm đến thì Google trả về chính thị trấn/thành phố đó; ghép thêm loại hình để ra địa điểm.
+  const categoryQuery: Record<CategoryFilterId, string> = {
+    ALL: "địa điểm du lịch nổi bật",
+    FOOD: "quán ăn ngon",
+    CAFE: "quán cà phê đẹp",
+    SIGHTSEEING: "điểm tham quan",
+    LODGING: "khách sạn homestay",
+  }
+  const effectiveQuery =
+    queryText ||
+    `${categoryQuery[selectedCategory]} ${selectedDestination !== "ALL" ? selectedDestination : "Việt Nam"}`
   const destinationParam = selectedDestination !== "ALL" ? selectedDestination : undefined
 
   const {

@@ -514,6 +514,46 @@ export interface ExtractedKnowledge {
   sourceSnippet?: string | null
 }
 
+export interface MonthlyUsagePoint {
+  month: string
+  monthLabel: string
+  tripsCreated: number
+  plannedDepartures: number
+  aiTurns: number
+  toolCalls: number
+  blogPosts: number
+  activeUsers: number
+  plannedTravelers: number
+  totalUsage: number
+  sharePercent: number
+}
+
+export interface TopDestinationStat {
+  destinationId: string
+  destinationName: string
+  country: string
+  tripCount: number
+  travelersCount: number
+  savedPlaceCount: number
+  blogPostCount: number
+  blogUpvotes: number
+  uniqueUsers: number
+  interestScore: number
+}
+
+export interface TopPlaceStat {
+  placeId: string
+  placeName: string
+  category: string | null
+  address: string | null
+  rating: number | null
+  savedCount: number
+  likeCount: number
+  scheduledCount: number
+  uniqueUsers: number
+  interestScore: number
+}
+
 export interface AiUsageMetrics {
   from: string
   to: string
@@ -526,6 +566,11 @@ export interface AiUsageMetrics {
   avgToolMs: number
   topTools: Array<{ tool: string; calls: number; failures: number; avg_ms: number | null }>
   perDay: Array<{ day: string; calls: number; failures: number }>
+  monthlyUsage: MonthlyUsagePoint[]
+  peakUsageMonth: MonthlyUsagePoint | null
+  peakTravelMonth: MonthlyUsagePoint | null
+  topDestinations: TopDestinationStat[]
+  topPlaces: TopPlaceStat[]
 }
 
 export interface AdminUserRow {

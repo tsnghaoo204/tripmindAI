@@ -12,12 +12,19 @@ import java.util.List;
 
 public interface BlogPostRepository extends JpaRepository<BlogPostEntity, String> {
 
-    @Query("SELECT p FROM BlogPostEntity p " +
-           "WHERE (:destination IS NULL OR :destination = '' OR LOWER(p.destinationName) = LOWER(:destination)) " +
-           "  AND (:search IS NULL OR :search = '' OR " +
-           "       LOWER(p.title) LIKE LOWER(CONCAT('%', :search, '%')) OR " +
-           "       LOWER(p.content) LIKE LOWER(CONCAT('%', :search, '%'))) " +
-           "ORDER BY p.createdAt DESC")
+    // Không phân biệt dấu: vn_fold (schema.sql) bỏ dấu tiếng Việt cả hai phía
+    @Query(value = "SELECT * FROM blog_posts p " +
+           "WHERE (CAST(:destination AS TEXT) IS NULL OR vn_fold(p.destination_name) = vn_fold(CAST(:destination AS TEXT))) " +
+           "  AND (CAST(:search AS TEXT) IS NULL OR " +
+           "       vn_fold(p.title) LIKE '%' || vn_fold(CAST(:search AS TEXT)) || '%' OR " +
+           "       vn_fold(p.content) LIKE '%' || vn_fold(CAST(:search AS TEXT)) || '%') " +
+           "ORDER BY p.created_at DESC",
+           countQuery = "SELECT count(*) FROM blog_posts p " +
+           "WHERE (CAST(:destination AS TEXT) IS NULL OR vn_fold(p.destination_name) = vn_fold(CAST(:destination AS TEXT))) " +
+           "  AND (CAST(:search AS TEXT) IS NULL OR " +
+           "       vn_fold(p.title) LIKE '%' || vn_fold(CAST(:search AS TEXT)) || '%' OR " +
+           "       vn_fold(p.content) LIKE '%' || vn_fold(CAST(:search AS TEXT)) || '%')",
+           nativeQuery = true)
     Page<BlogPostEntity> findFiltered(@Param("destination") String destination,
                                       @Param("search") String search,
                                       Pageable pageable);

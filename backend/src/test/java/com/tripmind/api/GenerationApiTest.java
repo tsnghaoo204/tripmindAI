@@ -56,12 +56,13 @@ class GenerationApiTest extends IntegrationTest {
         JsonNode status = waitForJob(token, tripId, jobId);
 
         assertThat(status.get("state").asText()).as(status.toString()).isEqualTo("DONE");
-        assertThat(status.at("/result/activitiesCreated").asInt()).isEqualTo(3);
-        assertThat(status.at("/result/rejectedCount").asInt()).isEqualTo(1);
-        assertThat(status.at("/result/rejected/0/reason").asText()).isEqualTo("PLACE_NOT_FOUND");
+        // Môi trường test không có kho địa điểm Google: điểm tham quan không khớp địa điểm thật vẫn được
+        // giữ dưới dạng trải nghiệm tự do không gắn địa điểm (ItineraryGenerationService.verify).
+        assertThat(status.at("/result/activitiesCreated").asInt()).as(status.toString()).isEqualTo(4);
+        assertThat(status.at("/result/rejectedCount").asInt()).isZero();
 
         JsonNode itinerary = get("/api/trips/" + tripId + "/itinerary", token, 200).get("data");
-        assertThat(itinerary.get("totalActivities").asInt()).isEqualTo(3);
+        assertThat(itinerary.get("totalActivities").asInt()).isEqualTo(4);
         String generated = itinerary.at("/days/0/activities/0/id").asText();
         assertThat(itinerary.at("/days/0/activities/0/createdBy").asText()).isEqualTo("AI");
         JsonNode explanation = get("/api/activities/" + generated + "/explanation", token, 200).get("data");

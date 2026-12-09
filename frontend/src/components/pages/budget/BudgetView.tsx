@@ -281,7 +281,6 @@ export function BudgetView({ tripId }: BudgetViewProps) {
                         <Calendar className="h-3 w-3" aria-hidden />
                         {exp.expenseDate}
                       </span>
-                      <span className="font-mono text-[10px] text-muted-foreground/80">{exp.id}</span>
                     </div>
                   </div>
 

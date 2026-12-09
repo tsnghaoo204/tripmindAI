@@ -76,7 +76,8 @@ public class TripPromptParserService {
                     - transportMode: "BUS" | "TRAIN" | "FLIGHT" | "CAR" | "MOTORBIKE" nếu người dùng nhắc, không thì null
                     - localTransport: "TAXI" | "MOTORBIKE_RENTAL" | "OWN_VEHICLE" | "WALK" nếu nhắc, không thì null
                     - lodgingType: "HOMESTAY" | "HOTEL" | "RESORT" nếu nhắc, không thì null
-                    - interests: mảng sở thích ngắn trong số ["thiên nhiên", "check-in", "ẩm thực", "văn hóa tâm linh", "mạo hiểm", "nghỉ dưỡng", "mua sắm"]
+                    - interests: mảng sở thích ngắn, ưu tiên các nhãn ["thiên nhiên", "check-in", "ẩm thực", "cà phê", "săn mây", "biển", "văn hóa tâm linh", "mạo hiểm", "nghỉ dưỡng", "mua sắm"]; sở thích người dùng nêu mà không có nhãn tương ứng thì giữ nguyên cụm từ ngắn của họ (VD "chợ đêm"); KHÔNG thêm sở thích người dùng không nhắc
+                    - startDate: ngày khởi hành dạng YYYY-MM-DD nếu người dùng nêu ("20/12", "thứ 7 tuần này", "đầu tháng sau"...), không nêu thì null. Hôm nay là {today}; ngày đã qua trong năm nay thì hiểu là năm sau
                     - childAges: mảng tuổi trẻ em nếu có nhắc (VD: "bé 5 tuổi" -> [5]), không thì []
                     - motionSickness: boolean (true nếu có người say xe)
                     - avoid: điều người dùng không muốn (chuỗi ngắn), không có thì null
@@ -85,7 +86,8 @@ public class TripPromptParserService {
                     """;
 
                 Prompt prompt = new Prompt(
-                        List.of(new SystemMessage(systemPrompt), new UserMessage(userPrompt)),
+                        List.of(new SystemMessage(systemPrompt.replace("{today}", today(null).toString())),
+                                new UserMessage(userPrompt)),
                         OpenAiChatOptions.builder().temperature(0.1).build()
                 );
 
@@ -95,11 +97,12 @@ public class TripPromptParserService {
                     int end = text.lastIndexOf('}');
                     JsonNode node = objectMapper.readTree(text.substring(start, end + 1));
 
-                    String destination = node.has("destination") ? node.get("destination").asText() : "";
-                    String country = node.has("country") ? node.get("country").asText() : "Việt Nam";
+                    // text(): bỏ giá trị null/"null" mô hình trả về, tránh tiêu đề "Kế hoạch du lịch null"
+                    String destination = Optional.ofNullable(text(node, "destination")).orElse("");
+                    String country = Optional.ofNullable(text(node, "country")).orElse("Việt Nam");
                     Double lat = node.has("latitude") && !node.get("latitude").isNull() ? node.get("latitude").asDouble() : null;
                     Double lng = node.has("longitude") && !node.get("longitude").isNull() ? node.get("longitude").asDouble() : null;
-                    String timezone = node.has("timezone") ? node.get("timezone").asText() : "Asia/Ho_Chi_Minh";
+                    String timezone = Optional.ofNullable(text(node, "timezone")).orElse("Asia/Ho_Chi_Minh");
 
                     int days = clampDays(node.has("days") && node.get("days").asInt() > 0 ? node.get("days").asInt() : 3);
                     int nights = node.has("nights") && node.get("nights").asInt() >= 0
@@ -114,10 +117,12 @@ public class TripPromptParserService {
                     boolean hasVegetarian = node.has("hasVegetarian") && node.get("hasVegetarian").asBoolean();
                     boolean hasMobilityDifficulty = node.has("hasMobilityDifficulty") && node.get("hasMobilityDifficulty").asBoolean();
 
-                    LocalDate tomorrow = today(timezone).plusDays(1);
+                    LocalDate tomorrow = startDate(userPrompt, text(node, "startDate"), today(timezone));
                     LocalDate returnDate = tomorrow.plusDays(days - 1);
 
-                    result.put("title", "Kế hoạch du lịch " + destination + " " + days + " ngày " + nights + " đêm");
+                    result.put("title", destination.isBlank()
+                            ? "Chuyến đi " + days + " ngày " + nights + " đêm"
+                            : "Kế hoạch du lịch " + destination + " " + days + " ngày " + nights + " đêm");
                     result.put("destinationName", destination);
                     result.put("country", country);
                     result.put("latitude", lat);
@@ -139,7 +144,8 @@ public class TripPromptParserService {
                     result.put("localTransport", text(node, "localTransport"));
                     result.put("lodgingType", text(node, "lodgingType"));
                     result.put("interests", node.has("interests") && node.get("interests").isArray()
-                            ? objectMapper.convertValue(node.get("interests"), List.class) : List.of());
+                            ? mergeInterests(objectMapper.convertValue(node.get("interests"), List.class), userPrompt)
+                            : mergeInterests(List.of(), userPrompt));
                     result.put("childAges", node.has("childAges") && node.get("childAges").isArray()
                             ? objectMapper.convertValue(node.get("childAges"), List.class) : List.of());
                     result.put("motionSickness", node.has("motionSickness") && node.get("motionSickness").asBoolean());
@@ -229,7 +235,7 @@ public class TripPromptParserService {
             budget = Math.max(3000000L, (long) days * travelers * 800000L);
         }
 
-        LocalDate tomorrow = today(null).plusDays(1);
+        LocalDate tomorrow = startDate(p, null, today(null));
         LocalDate returnDate = tomorrow.plusDays(days - 1);
 
         res.put("title", "Kế hoạch du lịch " + dest + " " + days + " ngày " + nights + " đêm");
@@ -246,12 +252,115 @@ public class TripPromptParserService {
         res.put("seniorsCount", p.toLowerCase().contains("già") || p.toLowerCase().contains("ông bà") ? 1 : 0);
         res.put("hasVegetarian", p.toLowerCase().contains("chay"));
         res.put("hasMobilityDifficulty", p.toLowerCase().contains("đi lại"));
+        res.put("interests", mergeInterests(List.of(), p));
 
         Optional<DestinationEntity> match = matchDestination(dest);
         res.put("destinationId", match.map(DestinationEntity::getId).orElse(null));
         res.put("isCustomDestination", match.isEmpty());
 
         return res;
+    }
+
+    /** Nhãn sở thích nhận ra trực tiếp từ câu người dùng gõ: từ khoá (đã bỏ dấu) → nhãn. */
+    private static final Map<String, String> INTEREST_KEYWORDS = new LinkedHashMap<>();
+
+    static {
+        INTEREST_KEYWORDS.put("ca phe", "cà phê");
+        INTEREST_KEYWORDS.put("cafe", "cà phê");
+        INTEREST_KEYWORDS.put("san may", "săn mây");
+        INTEREST_KEYWORDS.put("bien", "biển");
+        INTEREST_KEYWORDS.put("am thuc", "ẩm thực");
+        INTEREST_KEYWORDS.put("an uong", "ẩm thực");
+        INTEREST_KEYWORDS.put("thien nhien", "thiên nhiên");
+        INTEREST_KEYWORDS.put("check in", "check-in");
+        INTEREST_KEYWORDS.put("song ao", "check-in");
+        INTEREST_KEYWORDS.put("tam linh", "văn hóa tâm linh");
+        INTEREST_KEYWORDS.put("di chua", "văn hóa tâm linh");
+        INTEREST_KEYWORDS.put("mao hiem", "mạo hiểm");
+        INTEREST_KEYWORDS.put("trekking", "mạo hiểm");
+        INTEREST_KEYWORDS.put("nghi duong", "nghỉ dưỡng");
+        INTEREST_KEYWORDS.put("mua sam", "mua sắm");
+    }
+
+    /**
+     * Gộp sở thích mô hình trả về với nhãn nhận ra trực tiếp từ câu gõ; nhãn từ câu gõ đứng trước
+     * để sở thích người dùng nêu rõ không bị mô hình thay bằng nhãn chung chung.
+     */
+    static List<String> mergeInterests(List<?> fromModel, String prompt) {
+        String folded = " " + fold(prompt) + " ";
+        java.util.LinkedHashSet<String> merged = new java.util.LinkedHashSet<>();
+        INTEREST_KEYWORDS.forEach((keyword, label) -> {
+            if (folded.contains(" " + keyword + " ")) {
+                merged.add(label);
+            }
+        });
+        if (fromModel != null) {
+            fromModel.stream().filter(java.util.Objects::nonNull).map(Object::toString).map(String::strip)
+                    .filter(v -> !v.isEmpty() && v.length() <= 40).forEach(merged::add);
+        }
+        return merged.stream().limit(6).toList();
+    }
+
+    private static final java.util.regex.Pattern NUMERIC_DATE = java.util.regex.Pattern.compile(
+            // Không khớp số tiền/số lượng: "1.5 triệu", "8.000.000đ", "2.5tr", "3.5k", "1/2 người"
+            "(?<![\\d.,/])(\\d{1,2})\\s*[/\\-.]\\s*(\\d{1,2})(?:\\s*[/\\-.]\\s*(\\d{2,4}))?"
+                    + "(?!\\d|[.,]\\d|\\s*(?:triệu|tr(?!\\p{L})|củ|k(?!\\p{L})|đ(?!\\p{L})|vnd|n(?!\\p{L})|người))",
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE | java.util.regex.Pattern.UNICODE_CHARACTER_CLASS);
+    private static final java.util.regex.Pattern WORD_DATE = java.util.regex.Pattern.compile(
+            "ngày\\s+(\\d{1,2})\\s+tháng\\s+(\\d{1,2})(?:\\s+năm\\s+(\\d{4}))?",
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+
+    /**
+     * Ngày khởi hành: ngày người dùng gõ rõ ("20/12", "ngày 20 tháng 12") thắng giá trị mô hình đoán;
+     * không có thì dùng ngày mô hình trả về nếu hợp lệ; cuối cùng là ngày mai. Ngày không ghi năm
+     * mà đã qua thì hiểu là năm sau; không bao giờ trả ngày trong quá khứ.
+     */
+    static LocalDate startDate(String prompt, String fromModel, LocalDate today) {
+        LocalDate explicit = explicitDate(prompt, today);
+        if (explicit != null) {
+            return explicit;
+        }
+        if (fromModel != null) {
+            try {
+                LocalDate parsed = LocalDate.parse(fromModel.strip());
+                if (!parsed.isBefore(today) && !parsed.isAfter(today.plusYears(2))) {
+                    return parsed;
+                }
+            } catch (DateTimeException ignored) {
+            }
+        }
+        return today.plusDays(1);
+    }
+
+    static LocalDate explicitDate(String prompt, LocalDate today) {
+        if (prompt == null) {
+            return null;
+        }
+        for (java.util.regex.Pattern pattern : List.of(WORD_DATE, NUMERIC_DATE)) {
+            java.util.regex.Matcher m = pattern.matcher(prompt);
+            while (m.find()) {
+                int day = safeInt(m.group(1), 0);
+                int month = safeInt(m.group(2), 0);
+                if (day < 1 || day > 31 || month < 1 || month > 12) {
+                    continue;
+                }
+                try {
+                    if (m.group(3) != null) {
+                        int year = safeInt(m.group(3), today.getYear());
+                        LocalDate date = LocalDate.of(year < 100 ? 2000 + year : year, month, day);
+                        if (!date.isBefore(today)) {
+                            return date;
+                        }
+                        continue;
+                    }
+                    LocalDate date = LocalDate.of(today.getYear(), month, day);
+                    return date.isBefore(today) ? date.plusYears(1) : date;
+                } catch (DateTimeException ignored) {
+                    // 31/02 và tương tự: bỏ qua, tìm cụm khác
+                }
+            }
+        }
+        return null;
     }
 
     private LocalDate today(String timezone) {

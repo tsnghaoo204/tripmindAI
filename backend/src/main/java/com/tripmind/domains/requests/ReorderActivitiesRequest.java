@@ -15,7 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 public class ReorderActivitiesRequest {
 
-    @NotEmpty(message = "Activity IDs list must not be empty")
-    @Size(max = 200, message = "At most 200 activities")
+    @NotEmpty(message = "Danh sách hoạt động không được để trống")
+    @Size(max = 200, message = "Tối đa 200 hoạt động")
     private List<String> activityIds;
 }

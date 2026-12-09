@@ -561,7 +561,7 @@ export function CreateTripModal({ isOpen, onClose, onSuccess, initialPrompt = ""
                 hint="Dùng để tìm địa điểm trên Google Places theo đúng sở thích"
               >
                 <div className={`flex flex-wrap gap-1.5 rounded-lg ${ai("interests")}`}>
-                  {INTERESTS.map((it) => (
+                  {[...INTERESTS, ...interests.filter((x) => !INTERESTS.includes(x))].map((it) => (
                     <button
                       type="button"
                       key={it}

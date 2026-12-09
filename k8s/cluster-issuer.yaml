@@ -1,0 +1,16 @@
+# Can cai cert-manager truoc (xem k8s/README.md). Tai nguyen cap cum, khong thuoc namespace.
+# Thay email: Let's Encrypt gui canh bao chung chi sap het han ve day.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: admin@example.com
+    privateKeySecretRef:
+      name: letsencrypt-prod-account
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik

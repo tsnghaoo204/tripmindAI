@@ -2,8 +2,22 @@ import type { Activity, ActivityType } from "@/client/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatCurrency } from "@/lib/utils"
-import { BedDouble, Bus, Clock, Coffee, HelpCircle, MapPin, Navigation, Sparkles, Star, Trash2, Utensils } from "lucide-react"
+import {
+  BedDouble,
+  Bus,
+  Clock,
+  Coffee,
+  HelpCircle,
+  MapPin,
+  Navigation,
+  Pencil,
+  Sparkles,
+  Star,
+  Trash2,
+  Utensils,
+} from "lucide-react"
 import { ActivityAlternatives, supportsAlternatives } from "./ActivityAlternatives"
+import { SKIP_REASON_LABELS, STATUS_LABELS } from "./EditActivityModal"
 import { isCommunityTip } from "./place-tag"
 
 const TYPE_CONFIG: Record<
@@ -60,17 +74,36 @@ interface ActivityCardProps {
   deleting: boolean
   onExplain: (activityId: string) => void
   onDelete: (activityId: string) => void
+  onEdit: (activity: Activity) => void
   onChanged: () => void
 }
 
-export function ActivityCard({ activity, currency, deleting, onExplain, onDelete, onChanged }: ActivityCardProps) {
+const STATUS_STYLE: Record<string, string> = {
+  DOING: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
+  DONE: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  SKIPPED: "bg-muted text-muted-foreground",
+}
+
+export function ActivityCard({
+  activity,
+  currency,
+  deleting,
+  onExplain,
+  onDelete,
+  onEdit,
+  onChanged,
+}: ActivityCardProps) {
   const placeName = activity.place?.name || activity.placeName
   const cost = activity.estimatedCost
   const cfg = TYPE_CONFIG[activity.activityType] ?? TYPE_CONFIG.OTHER
   const hasCommunityTip = isCommunityTip(activity.place, activity.notes)
 
   return (
-    <Card className={`card-hover-effect border-l-4 ${cfg.border} bg-card hover:border-primary/40 transition-all`}>
+    <Card
+      className={`card-hover-effect border-l-4 ${cfg.border} bg-card hover:border-primary/40 transition-all ${
+        activity.status === "SKIPPED" ? "opacity-60" : ""
+      }`}
+    >
       <CardContent className="p-4 flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 flex-1 min-w-0">
@@ -78,7 +111,24 @@ export function ActivityCard({ activity, currency, deleting, onExplain, onDelete
 
             <div className="space-y-1.5 flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-sm text-foreground tracking-tight">{activity.title}</span>
+                <span
+                  className={`font-bold text-sm text-foreground tracking-tight ${
+                    activity.status === "SKIPPED" ? "line-through" : ""
+                  }`}
+                >
+                  {activity.title}
+                </span>
+
+                {activity.status && activity.status !== "PLANNED" && (
+                  <span
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${STATUS_STYLE[activity.status]}`}
+                  >
+                    {STATUS_LABELS[activity.status]}
+                    {activity.status === "SKIPPED" && activity.skipReason
+                      ? `: ${SKIP_REASON_LABELS[activity.skipReason]}`
+                      : ""}
+                  </span>
+                )}
 
                 <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
                   {cfg.label}
@@ -169,6 +219,16 @@ export function ActivityCard({ activity, currency, deleting, onExplain, onDelete
                 <HelpCircle className="h-3.5 w-3.5" />
               </Button>
             )}
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => onEdit(activity)}
+              className="h-7 w-7 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg cursor-pointer"
+              title="Sửa hoạt động"
+              aria-label={`Sửa hoạt động ${activity.title}`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Button>
             <Button
               size="icon"
               variant="ghost"

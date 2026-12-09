@@ -45,6 +45,11 @@ class KnowledgePromptApiTest extends IntegrationTest {
                 .extracting(e -> e.getTitle()).containsExactly(keep);
         assertThat(knowledgeService.searchKnowledge(null, destination, "", 10))
                 .extracting(k -> k.getTitle()).doesNotContain(hide);
+        // Công cụ AI: từ khoá là tên điểm đến, hoặc không dấu, vẫn ra mẹo (trước đây LIKE nên trả rỗng)
+        assertThat(knowledgeService.searchKnowledge(null, destination, destination, 10))
+                .extracting(k -> k.getTitle()).containsExactly(keep);
+        assertThat(knowledgeService.searchKnowledge(null, destination, "giu lai", 10))
+                .extracting(k -> k.getTitle()).containsExactly(keep);
 
         call(patch("/api/admin/knowledge/" + hiddenId + "/toggle"), admin, null, 200);
         assertThat(knowledgeService.getFormattedKnowledgeForPrompt(byName(destination))).contains(keep, hide);

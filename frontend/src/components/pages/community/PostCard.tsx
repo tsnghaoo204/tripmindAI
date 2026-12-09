@@ -17,6 +17,7 @@ import {
 import { useState } from "react"
 import { toast } from "sonner"
 import { PostComments } from "./PostComments"
+import { PostContent } from "./PostContent"
 import { formatTimeAgo } from "./blog-cache"
 
 interface PostCardProps {
@@ -89,9 +90,12 @@ export function PostCard({
 
           <div className="flex items-center gap-2">
             {post.isConvertedToKnowledge && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+              <div
+                title="Kinh nghiệm trong bài đã được quản trị viên đưa vào cẩm nang mà trợ lý AI dùng để gợi ý lịch trình"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25"
+              >
                 <Sparkles className="h-3 w-3 text-amber-500" aria-hidden />
-                <span>Đã lưu cẩm nang</span>
+                <span>Được chọn vào cẩm nang AI</span>
               </div>
             )}
             {canDelete && (
@@ -111,7 +115,7 @@ export function PostCard({
 
         <div className="space-y-2">
           <h2 className="text-base sm:text-lg font-bold text-foreground">{post.title}</h2>
-          <p className="text-xs sm:text-sm text-muted-foreground whitespace-pre-line leading-relaxed">{post.content}</p>
+          <PostContent content={post.content} title={post.title} />
         </div>
 
         {post.photoUrls && post.photoUrls.length > 0 && (

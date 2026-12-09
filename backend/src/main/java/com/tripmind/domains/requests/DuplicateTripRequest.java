@@ -22,6 +22,6 @@ public class DuplicateTripRequest {
 
     /** Ngày đi của chuyến mới; số ngày giữ nguyên như chuyến cũ. */
     @NotNull(message = "startDate is required")
-    @FutureOrPresent(message = "Start date must not be in the past")
+    @FutureOrPresent(message = "Ngày đi không được ở quá khứ")
     private LocalDate startDate;
 }

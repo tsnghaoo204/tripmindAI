@@ -39,16 +39,23 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
     @Value("${tripmind.http.max-body-size:1MB}")
     private DataSize maxBodySize;
 
+    /** Riêng tải ảnh (multipart) được lớn hơn; FileStorageService vẫn kiểm tra từng tệp. */
+    @Value("${tripmind.http.max-upload-size:11MB}")
+    private DataSize maxUploadSize;
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        long limit = maxBodySize.toBytes();
+        String type = request.getContentType();
+        boolean upload = "POST".equals(request.getMethod()) && "/api/files/upload".equals(request.getRequestURI())
+                && type != null && type.toLowerCase(java.util.Locale.ROOT).startsWith("multipart/");
+        long limit = upload ? maxUploadSize.toBytes() : maxBodySize.toBytes();
         if (request.getContentLengthLong() > limit) {
             response.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding("UTF-8");
             objectMapper.writeValue(response.getOutputStream(), ApiResponse.fail("PAYLOAD_TOO_LARGE",
-                    "Request body exceeds " + limit + " bytes", Map.of("maxBytes", limit)));
+                    "Dữ liệu gửi lên quá lớn (tối đa " + (limit / 1024 / 1024) + " MB)", Map.of("maxBytes", limit)));
             return;
         }
         chain.doFilter(new LimitedRequest(request, limit), response);

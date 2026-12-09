@@ -33,6 +33,8 @@ application-local.yaml
 application-local.properties
 application-*.local.yml
 src/main/resources/application-local.*
+# Secret Kubernetes that (mau: k8s/secret.example.yaml)
+k8s/secret.yaml
 
 # --- Nhat ky & ket xuat loi JVM ----------------------------------------------
 *.log
@@ -85,10 +87,13 @@ coverage/
 *.tsbuildinfo
 npm-debug.log*
 
-# --- Python (scratch/) -------------------------------------------------------
+# --- Python --------------------------------------------------------------------
 __pycache__/
 *.pyc
 .venv/
 
-# --- Anh chup tu scratch/test_full_dom_flows.js ---------------------------
-scratch/artifacts/
+# --- Du lieu chay cuc bo (khong dua len git) ---------------------------------
+# Anh MinIO luu tam tren may dev, dump Redis
+backend/data/
+dump.rdb
+.tanstack/

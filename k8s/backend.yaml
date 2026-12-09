@@ -1,0 +1,95 @@
+# Spring Boot backend. Image build ngay tren VPS va nap vao k3s (xem deploy.sh),
+# nen imagePullPolicy: Never; doi ban moi bang: kubectl -n tripmind rollout restart deploy/backend
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 8088
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  # Giu 1 ban: kho anh du phong nam tren dia cua pod
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      initContainers:
+        # ddl-auto=validate: backend dung ngay neu CSDL chua san sang, nen doi Postgres truoc
+        - name: wait-for-postgres
+          image: postgres:16.10-alpine
+          command: ["sh", "-c", "until pg_isready -h postgres -p 5432; do echo 'doi postgres...'; sleep 2; done"]
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+      securityContext:
+        # Dockerfile dung USER tripmind (uid 1001); can uid dang so de runAsNonRoot kiem tra duoc
+        runAsUser: 1001
+        runAsNonRoot: true
+      containers:
+        - name: backend
+          image: tripmind-backend:latest
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8088
+          envFrom:
+            - configMapRef:
+                name: tripmind-config
+            - secretRef:
+                name: tripmind-secrets
+          env:
+            # application.yml khong map REDIS_PASSWORD, dung khoa Spring truc tiep
+            - name: SPRING_DATA_REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: tripmind-secrets, key: REDIS_PASSWORD }
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=75"
+          volumeMounts:
+            # FileStorageService ghi ban sao du phong vao ./data (= /app/data)
+            - name: file-fallback
+              mountPath: /app/data
+          securityContext:
+            allowPrivilegeEscalation: false
+          # Spring Boot tu bat /actuator/health/{liveness,readiness} khi chay tren Kubernetes
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 1536Mi }
+      volumes:
+        - name: file-fallback
+          emptyDir: {}

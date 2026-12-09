@@ -13,12 +13,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { queryKeys } from "@/hooks/query-keys"
 import { useTrips } from "@/hooks/use-trips"
 import { MAX_BLOG_PHOTOS, validatePhotoUrls } from "@/lib/validation"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { Compass, Image as ImageIcon, Loader2, MapPin, Plus, Send, Sparkles, Upload } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+
+/** Ô gợi ý bản nháp AI để lại, VD "[cảm nhận của bạn về buổi săn mây]" (khớp kiểm tra ở backend). */
+const DRAFT_PLACEHOLDER = /\[[^\]\n]{0,120}của bạn[^\]\n]{0,120}\]/i
 
 export interface InitialPostData {
   title?: string
@@ -51,9 +55,9 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
     try {
       const res = await fileApi.upload(file, "posts")
       setPhotos((prev) => (prev ? `${prev.trim()}\n${res.path}` : res.path))
-      toast.success("Tải ảnh lên MinIO thành công")
+      toast.success("Đã tải ảnh lên")
     } catch (err) {
-      toast.error(getErrorMessage(err, "Không thể tải ảnh lên MinIO"))
+      toast.error(getErrorMessage(err, "Không thể tải ảnh lên"))
     } finally {
       setUploadingPhoto(false)
       if (photoFileInputRef.current) photoFileInputRef.current.value = ""
@@ -61,6 +65,12 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
   }
 
   const { data: myTrips = [] } = useTrips()
+  // Gợi ý tên điểm đến đã có để tránh tạo bộ lọc trùng ("Da Lat" / "Đà Lạt")
+  const { data: knownDestinations = [] } = useQuery({
+    queryKey: queryKeys.blogDestinations,
+    queryFn: blogApi.getDestinations,
+    enabled: isOpen,
+  })
 
   useEffect(() => {
     if (isOpen) {
@@ -99,6 +109,10 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
     e.preventDefault()
     if (!destination.trim() || !title.trim() || !content.trim()) {
       toast.error("Vui lòng nhập đầy đủ điểm đến, tiêu đề và nội dung bài viết!")
+      return
+    }
+    if (DRAFT_PLACEHOLDER.test(content)) {
+      toast.error("Bài còn chỗ trống trong [ngoặc vuông] của bản nháp AI, hãy điền trải nghiệm thật hoặc xoá đi")
       return
     }
     const photoUrls = photos
@@ -142,11 +156,18 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
                 id="post-destination"
                 required
                 maxLength={160}
-                placeholder="VD: Da Nang, Hanoi, Phu Quoc, Hoi An..."
+                list="post-destination-options"
+                autoComplete="off"
+                placeholder="VD: Đà Nẵng, Hà Nội, Phú Quốc, Hội An..."
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
                 className="h-8.5 text-xs bg-background"
               />
+              <datalist id="post-destination-options">
+                {knownDestinations.map((d) => (
+                  <option key={d} value={d} />
+                ))}
+              </datalist>
             </div>
 
             <div className="space-y-1">
@@ -156,7 +177,7 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
               <Input
                 id="post-title"
                 required
-                maxLength={255}
+                maxLength={200}
                 placeholder="VD: Top 5 quán bánh xèo chuẩn vị người bản địa Đà Nẵng..."
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -172,6 +193,7 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
                 id="post-content"
                 required
                 rows={6}
+                maxLength={20000}
                 placeholder="Chia sẻ chi tiết: Tên quán/địa điểm, giá cả, thời gian nên đi, mẹo tránh xếp hàng hoặc lưu ý cho chuyến đi..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
@@ -183,8 +205,8 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
               <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
                 <Sparkles className="h-4 w-4 shrink-0 text-amber-500 animate-pulse" />
                 <span>
-                  Nội dung đã được Trợ lý AI tổng hợp tự động từ chuyến đi thực tế. Bạn có thể kiểm tra và chỉnh sửa
-                  trước khi đăng!
+                  Đây là bản nháp AI viết từ lịch trình của bạn. Hãy điền các chỗ trong [ngoặc vuông] bằng trải nghiệm
+                  thật và sửa chỗ chưa đúng trước khi đăng.
                 </span>
               </div>
             )}
@@ -224,7 +246,7 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <label htmlFor="post-photos" className="font-semibold text-foreground flex items-center gap-1">
-                  <ImageIcon className="h-3 w-3 text-muted-foreground" aria-hidden /> Đường dẫn ảnh MinIO hoặc URL (tối đa {MAX_BLOG_PHOTOS})
+                  <ImageIcon className="h-3 w-3 text-muted-foreground" aria-hidden /> Ảnh (tối đa {MAX_BLOG_PHOTOS})
                 </label>
                 <input
                   type="file"
@@ -241,24 +263,20 @@ export function CreatePostDialog({ isOpen, onClose, onCreated, initialData }: Cr
                   disabled={uploadingPhoto}
                   className="h-6 text-[11px] gap-1 px-2 shrink-0"
                 >
-                  {uploadingPhoto ? (
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                  ) : (
-                    <Upload className="h-3 w-3" />
-                  )}
-                  <span>{uploadingPhoto ? "Đang tải..." : "Tải ảnh lên MinIO"}</span>
+                  {uploadingPhoto ? <Loader2 className="h-3 w-3 animate-spin" /> : <Upload className="h-3 w-3" />}
+                  <span>{uploadingPhoto ? "Đang tải..." : "Tải ảnh lên"}</span>
                 </Button>
               </div>
               <textarea
                 id="post-photos"
                 rows={2}
-                placeholder={"posts/POST0000001/cover.jpg\nhttps://images.unsplash.com/..."}
+                placeholder="https://..."
                 value={photos}
                 onChange={(e) => setPhotos(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background p-2 text-xs outline-none focus:ring-1 focus:ring-primary resize-none font-mono"
               />
               <p className="text-[11px] text-muted-foreground">
-                Mỗi dòng một đường dẫn MinIO (ví dụ: <code className="font-mono text-primary">posts/...jpg</code>) hoặc link https://.
+                Bấm &quot;Tải ảnh lên&quot; hoặc dán link ảnh https://, mỗi dòng một ảnh.
               </p>
             </div>
           </DialogBody>

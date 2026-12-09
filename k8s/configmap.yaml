@@ -1,0 +1,34 @@
+# Cau hinh khong bi mat cho backend (va Postgres dung DB_NAME, DB_USER).
+# Ten mien: tripmind.live. deploy.sh tu choi chay neu con ten mien mau.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tripmind-config
+data:
+  SERVER_PORT: "8088"
+
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: tripmind
+  DB_USER: postgres
+
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+
+  MINIO_ENDPOINT: http://minio:9000
+  MINIO_BUCKET_NAME: tripmind
+
+  # Origin cua frontend, khong dung *
+  CORS_ALLOWED_ORIGINS: https://tripmind.live
+  SWAGGER_ENABLED: "false"
+  # Backend nam sau Traefik: lay IP that tu X-Forwarded-For (Traefik xoa header gia tu client)
+  FORWARD_HEADERS_STRATEGY: native
+
+  # Tro ly AI (9router hoac nha cung cap tuong thich OpenAI). Phai truy cap duoc tu trong pod.
+  LLM_BASE_URL: https://llm.example.com/v1
+  # Danh sach model cach nhau dau phay
+  LLM_MODEL: "gh/gpt-4o,gh/gpt-4o-mini,ag/gemini-3.8-flash"
+
+  USE_MOCK_PLACES: "false"
+  API_RATE_LIMIT_PER_MINUTE: "120"
+  ADMIN_BOOTSTRAP_PROMOTE_EXISTING: "false"

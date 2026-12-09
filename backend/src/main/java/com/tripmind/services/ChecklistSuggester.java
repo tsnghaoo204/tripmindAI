@@ -81,7 +81,11 @@ public class ChecklistSuggester {
         GroupProfile group = trip.getGroupProfile();
         if (group != null && group.childrenCount() > 0) {
             String reason = "Nhóm có " + group.childrenCount() + " trẻ nhỏ";
-            add(items, ChecklistKind.PACK, "Đồ dùng cho trẻ (bỉm, khăn ướt, đồ chơi)", ChecklistCategory.KIDS, null, reason);
+            // Chỉ nhắc bỉm khi có bé dưới 3 tuổi hoặc không biết tuổi các bé.
+            boolean hasToddler = group.childAges() == null || group.childAges().isEmpty()
+                    || group.childAges().stream().anyMatch(age -> age != null && age < 3);
+            add(items, ChecklistKind.PACK, hasToddler ? "Đồ dùng cho trẻ (bỉm, khăn ướt, đồ chơi)"
+                    : "Đồ dùng cho trẻ (khăn ướt, đồ chơi, áo thay)", ChecklistCategory.KIDS, null, reason);
             add(items, ChecklistKind.PACK, "Thuốc hạ sốt cho trẻ", ChecklistCategory.HEALTH, null, reason);
         }
         if (group != null && group.seniorsCount() > 0) {

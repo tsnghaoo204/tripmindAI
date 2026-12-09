@@ -11,6 +11,11 @@ import type {
 
 export type { PageResponse }
 
+export interface UpvoteResult {
+  upvoteCount: number
+  upvoted: boolean
+}
+
 export const blogApi = {
   getPosts: (params?: { destination?: string; search?: string; page?: number; size?: number }) => {
     const q = new URLSearchParams()
@@ -29,7 +34,7 @@ export const blogApi = {
 
   deletePost: (id: string) => request<void>(`/api/blog/posts/${id}`, { method: "DELETE" }),
 
-  togglePostUpvote: (id: string) => request<BlogPost>(`/api/blog/posts/${id}/upvote`, { method: "POST" }),
+  togglePostUpvote: (id: string) => request<UpvoteResult>(`/api/blog/posts/${id}/upvote`, { method: "POST" }),
 
   getComments: (postId: string) => request<BlogComment[]>(`/api/blog/posts/${postId}/comments`),
 
@@ -37,7 +42,7 @@ export const blogApi = {
     request<BlogComment>(`/api/blog/posts/${postId}/comments`, { method: "POST", data: { content } }),
 
   toggleCommentUpvote: (commentId: string) =>
-    request<BlogComment>(`/api/blog/comments/${commentId}/upvote`, { method: "POST" }),
+    request<UpvoteResult>(`/api/blog/comments/${commentId}/upvote`, { method: "POST" }),
 
   extractKnowledge: (postId: string) =>
     request<ExtractedKnowledge>(`/api/admin/blog/posts/${postId}/extract-knowledge`, { method: "POST" }),

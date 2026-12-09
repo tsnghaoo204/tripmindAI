@@ -74,7 +74,7 @@ export function ChecklistSuggestionsDialog({ tripId, isOpen, onClose, onAdded }:
             <Sparkles className="h-5 w-5" aria-hidden />
           </div>
           <div>
-            <DialogTitle className="text-sm">Gợi ý từ Rule Engine & Thời tiết</DialogTitle>
+            <DialogTitle className="text-sm">Gợi ý chuẩn bị theo lịch trình & thời tiết</DialogTitle>
             <DialogDescription>Dựa trên dự báo mưa, bãi biển, chuyến bay & nhóm đi</DialogDescription>
           </div>
         </DialogHeader>

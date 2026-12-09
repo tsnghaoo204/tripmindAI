@@ -1,6 +1,7 @@
 # Ha tang chay local: PostgreSQL + Redis + MinIO (+ backend, xem service `backend`).
 # Bien moi truong doc tu file .env o thu muc goc (xem .env.example).
 # Cong Postgres/Redis/MinIO chi mo tren 127.0.0.1, khong lo ra mang ngoai.
+# May da cai san PostgreSQL chiem cong 5432: dat DB_PORT=5433 trong .env (ca container lan backend deu doc bien nay).
 #
 #   docker compose up -d postgres redis minio  # chi ha tang, backend chay bang mvn
 #   docker compose up -d --build               # ca backend
@@ -39,7 +40,8 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio:latest
+    # MinIO đã ngừng phát hành image trên Docker Hub (minio/minio bị gỡ); dùng bản build cộng đồng pgsty/minio, cùng entrypoint và biến môi trường
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:

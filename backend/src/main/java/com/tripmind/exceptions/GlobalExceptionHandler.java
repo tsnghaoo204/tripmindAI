@@ -31,7 +31,18 @@ public class GlobalExceptionHandler {
         // Đặt sẵn Content-Type: lỗi trước khi mở luồng SSE (Accept: text/event-stream) vẫn trả được JSON.
         return ResponseEntity.status(code.getStatus())
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(ApiResponse.fail(code.name(), ex.getMessage(), ex.getDetails()));
+                .body(ApiResponse.fail(code.name(), userMessage(code, ex.getMessage()), ex.getDetails()));
+    }
+
+    /**
+     * Thông điệp hiện cho người dùng: nhiều chỗ ném lỗi kèm câu tiếng Anh cho log/dev; câu không có
+     * ký tự tiếng Việt thì thay bằng thông điệp tiếng Việt mặc định của mã lỗi.
+     */
+    public static String userMessage(ErrorCode code, String message) {
+        if (message == null || message.isBlank() || message.chars().allMatch(c -> c < 128)) {
+            return code.getDefaultMessage();
+        }
+        return message;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Bot, Clock, RotateCcw, Send, Sparkles, User as UserIcon, X } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+import { ChatMarkdown } from "./ChatMarkdown"
 import { ProposalCard } from "./ProposalCard"
 import {
   type ChatMessageItem,
@@ -293,13 +294,19 @@ export function AiChatDrawer({ tripId, isOpen, onClose, onProposalApplied }: AiC
               <div className={`max-w-[85%] space-y-2 ${m.role === "user" ? "items-end" : "items-start"}`}>
                 {(m.text || m.streaming) && (
                   <div
-                    className={`p-3 rounded-2xl text-sm leading-relaxed whitespace-pre-line ${
+                    className={`p-3 rounded-2xl text-sm leading-relaxed ${
                       m.role === "user"
                         ? "bg-primary text-primary-foreground rounded-br-xs"
                         : "bg-muted/70 text-foreground rounded-bl-xs border border-border/50"
                     }`}
                   >
-                    {m.text || <span className="text-muted-foreground italic">Đang suy nghĩ...</span>}
+                    {!m.text ? (
+                      <span className="text-muted-foreground italic">Đang suy nghĩ...</span>
+                    ) : m.role === "user" ? (
+                      <span className="whitespace-pre-line">{m.text}</span>
+                    ) : (
+                      <ChatMarkdown text={m.text} />
+                    )}
                   </div>
                 )}
                 {m.proposals.map((p) => (

@@ -26,13 +26,18 @@ class AdminApiTest extends IntegrationTest {
 
         String admin = registerAdmin();
 
-        JsonNode executions = get("/api/admin/tool-executions?tool=get_current_trip&status=OK&size=5", admin, 200).get("data");
+        JsonNode executions = get("/api/admin/tool-executions?tool=get_current_trip&status=OK&size=5", admin, 200)
+                .get("data");
         assertThat(executions.get("totalElements").asLong()).isPositive();
         assertThat(executions.at("/content/0/toolName").asText()).isEqualTo("get_current_trip");
 
         JsonNode usage = get("/api/admin/ai-usage", admin, 200).get("data");
         assertThat(usage.get("assistantTurns").asLong()).isPositive();
         assertThat(usage.get("topTools")).isNotEmpty();
+        assertThat(usage.get("monthlyUsage")).isNotEmpty();
+        assertThat(usage.path("peakUsageMonth").path("totalUsage").asLong()).isPositive();
+        assertThat(usage.get("topDestinations")).isNotEmpty();
+        assertThat(usage.at("/topDestinations/0/uniqueUsers").asLong()).isPositive();
 
         JsonNode trips = get("/api/admin/trips?size=5", admin, 200).get("data");
         assertThat(trips.at("/content/0").has("activityCount")).isTrue();
