@@ -16,6 +16,7 @@ public class BlogCommentResponse {
 
     private String id;
     private String postId;
+    private String parentId;
     private PublicUserResponse user;
     private String content;
     private int upvoteCount;
@@ -31,6 +32,7 @@ public class BlogCommentResponse {
         return BlogCommentResponse.builder()
                 .id(entity.getId())
                 .postId(entity.getPost() != null ? entity.getPost().getId() : null)
+                .parentId(entity.getParentId())
                 .user(PublicUserResponse.fromEntity(entity.getUser()))
                 .content(entity.getContent())
                 .upvoteCount(entity.getUpvoteCount())

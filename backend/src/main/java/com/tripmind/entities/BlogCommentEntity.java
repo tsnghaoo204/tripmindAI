@@ -26,6 +26,10 @@ public class BlogCommentEntity {
     @JoinColumn(name = "post_id", nullable = false)
     private BlogPostEntity post;
 
+    /** Bình luận gốc được trả lời; null là bình luận gốc. Chỉ một cấp. */
+    @Column(name = "parent_id", length = 20)
+    private String parentId;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;

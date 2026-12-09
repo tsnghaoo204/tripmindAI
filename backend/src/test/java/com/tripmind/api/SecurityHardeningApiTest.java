@@ -166,6 +166,51 @@ class SecurityHardeningApiTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("Bình luận: trả lời một cấp, xóa theo quyền, đếm lại comment_count")
+    void commentRepliesAndDeletion() throws Exception {
+        Account author = register("secret123");
+        Account other = register("secret123");
+        String postId = createPost(author.token());
+        String otherPostId = createPost(other.token());
+
+        String rootId = call(post("/api/blog/posts/" + postId + "/comments"), author.token(),
+                Map.of("content", "Goc"), 201).at("/data/id").asText();
+        JsonNode reply = call(post("/api/blog/posts/" + postId + "/comments"), other.token(),
+                Map.of("content", "Tra loi", "parentId", rootId), 201).get("data");
+        assertThat(reply.get("parentId").asText()).isEqualTo(rootId);
+
+        // Trả lời vào một câu trả lời: gắn về bình luận gốc, không lồng cấp 2
+        JsonNode nested = call(post("/api/blog/posts/" + postId + "/comments"), author.token(),
+                Map.of("content", "Tra loi tiep", "parentId", reply.get("id").asText()), 201).get("data");
+        assertThat(nested.get("parentId").asText()).isEqualTo(rootId);
+
+        // parentId thuộc bài khác hoặc không tồn tại
+        call(post("/api/blog/posts/" + otherPostId + "/comments"), author.token(),
+                Map.of("content", "Sai bai", "parentId", rootId), 400);
+        call(post("/api/blog/posts/" + postId + "/comments"), author.token(),
+                Map.of("content", "Khong co", "parentId", "CMT9999999"), 404);
+
+        JsonNode list = get("/api/blog/posts/" + postId + "/comments", null, 200).get("data");
+        assertThat(list).hasSize(3);
+        assertThat(list.get(0).get("parentId").isNull()).isTrue();
+        assertThat(get("/api/blog/posts/" + postId, null, 200).at("/data/commentCount").asInt()).isEqualTo(3);
+
+        // Người khác không xóa được; ẩn danh 401
+        call(delete("/api/blog/comments/" + rootId), other.token(), null, 403);
+        call(delete("/api/blog/comments/" + rootId), null, null, 401);
+
+        // Tác giả xóa câu trả lời của mình
+        call(delete("/api/blog/comments/" + reply.get("id").asText()), other.token(), null, 200);
+        assertThat(get("/api/blog/posts/" + postId, null, 200).at("/data/commentCount").asInt()).isEqualTo(2);
+
+        // Admin xóa bình luận gốc: câu trả lời còn lại bị xóa theo
+        call(delete("/api/blog/comments/" + rootId), admin(), null, 200);
+        assertThat(get("/api/blog/posts/" + postId + "/comments", null, 200).get("data")).isEmpty();
+        assertThat(get("/api/blog/posts/" + postId, null, 200).at("/data/commentCount").asInt()).isZero();
+        call(delete("/api/blog/comments/" + rootId), author.token(), null, 404);
+    }
+
+    @Test
     @DisplayName("parse-prompt: ẩn danh 401, quá 1000 ký tự hoặc rỗng 400")
     void parsePromptRequiresAuthAndLimits() throws Exception {
         call(post("/api/trips/parse-prompt"), null, Map.of("prompt", "Da Nang 3 ngay"), 401);

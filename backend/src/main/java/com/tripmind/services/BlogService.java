@@ -162,8 +162,11 @@ public class BlogService {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "User not found"));
 
+        String parentId = resolveParentId(postId, request.getParentId());
+
         BlogCommentEntity comment = BlogCommentEntity.builder()
                 .post(post)
+                .parentId(parentId)
                 .user(user)
                 .content(request.getContent().trim())
                 .build();
@@ -173,6 +176,35 @@ public class BlogService {
         postRepository.updateCommentCount(postId, 1);
         log.info("User ID={} added comment ID={} to post ID={}", userId, saved.getId(), postId);
         return BlogCommentResponse.fromEntity(saved, false);
+    }
+
+    /** Trả lời chỉ một cấp: trả lời vào một câu trả lời thì gắn về bình luận gốc của nó. */
+    private String resolveParentId(String postId, String requestedParentId) {
+        if (requestedParentId == null || requestedParentId.isBlank()) {
+            return null;
+        }
+        BlogCommentEntity parent = commentRepository.findById(requestedParentId.trim())
+                .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Không tìm thấy bình luận được trả lời"));
+        if (!parent.getPost().getId().equals(postId)) {
+            throw new AppException(ErrorCode.VALIDATION_ERROR, "Bình luận được trả lời không thuộc bài viết này");
+        }
+        return parent.getParentId() != null ? parent.getParentId() : parent.getId();
+    }
+
+    /** Tác giả bình luận hoặc Admin được xóa. Xóa bình luận gốc thì các trả lời bị xóa theo (ON DELETE CASCADE). */
+    @Transactional
+    public void deleteComment(String userId, String commentId, boolean isAdmin) {
+        BlogCommentEntity comment = commentRepository.findById(commentId)
+                .orElseThrow(() -> new AppException(ErrorCode.RESOURCE_NOT_FOUND, "Comment not found: " + commentId));
+        if (!comment.getUser().getId().equals(userId) && !isAdmin) {
+            throw new AppException(ErrorCode.FORBIDDEN, "Bạn không có quyền xóa bình luận này");
+        }
+        long removed = 1 + (comment.getParentId() == null ? commentRepository.countByParentId(commentId) : 0);
+        String postId = comment.getPost().getId();
+        commentRepository.delete(comment);
+        commentRepository.flush();
+        postRepository.updateCommentCount(postId, (int) -removed);
+        log.info("Deleted comment ID={} ({} rows) by user ID={} (isAdmin={})", commentId, removed, userId, isAdmin);
     }
 
     @Transactional

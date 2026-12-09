@@ -481,6 +481,8 @@ export interface BlogPost {
 export interface BlogComment {
   id: string
   postId: string
+  /** null: bình luận gốc; có giá trị: trả lời cho bình luận gốc đó (một cấp) */
+  parentId: string | null
   user: BlogUser
   content: string
   upvoteCount: number

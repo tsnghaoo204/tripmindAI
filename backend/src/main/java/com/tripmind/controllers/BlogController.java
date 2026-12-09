@@ -110,6 +110,15 @@ public class BlogController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.created("Đã gửi bình luận", comment));
     }
 
+    @DeleteMapping("/comments/{commentId}")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Xóa bình luận (chỉ tác giả hoặc Admin); xóa bình luận gốc thì xóa cả các trả lời")
+    public ResponseEntity<ApiResponse<Void>> deleteComment(@PathVariable String commentId) {
+        String userId = SecurityUtils.getCurrentUserId();
+        blogService.deleteComment(userId, commentId, SecurityUtils.isAdmin());
+        return ResponseEntity.ok(ApiResponse.ok("Đã xóa bình luận", null));
+    }
+
     @PostMapping("/comments/{commentId}/upvote")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Upvote hoặc bỏ upvote bình luận")

@@ -38,8 +38,13 @@ export const blogApi = {
 
   getComments: (postId: string) => request<BlogComment[]>(`/api/blog/posts/${postId}/comments`),
 
-  addComment: (postId: string, content: string) =>
-    request<BlogComment>(`/api/blog/posts/${postId}/comments`, { method: "POST", data: { content } }),
+  addComment: (postId: string, content: string, parentId?: string) =>
+    request<BlogComment>(`/api/blog/posts/${postId}/comments`, {
+      method: "POST",
+      data: parentId ? { content, parentId } : { content },
+    }),
+
+  deleteComment: (commentId: string) => request<void>(`/api/blog/comments/${commentId}`, { method: "DELETE" }),
 
   toggleCommentUpvote: (commentId: string) =>
     request<UpvoteResult>(`/api/blog/comments/${commentId}/upvote`, { method: "POST" }),

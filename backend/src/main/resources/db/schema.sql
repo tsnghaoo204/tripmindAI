@@ -482,16 +482,20 @@ CREATE INDEX idx_blog_posts_upvotes ON blog_posts(upvote_count DESC, created_at 
 CREATE TABLE blog_comments (
     id VARCHAR(20) PRIMARY KEY DEFAULT ('CMT' || LPAD(nextval('seq_blog_comments')::text, 7, '0')),
     post_id VARCHAR(20) NOT NULL,
+    -- Trả lời một cấp: NULL là bình luận gốc, có giá trị là trả lời cho bình luận gốc đó
+    parent_id VARCHAR(20),
     user_id VARCHAR(20) NOT NULL,
     content TEXT NOT NULL,
     upvote_count INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT fk_blog_comment_post FOREIGN KEY (post_id) REFERENCES blog_posts(id) ON DELETE CASCADE,
-    CONSTRAINT fk_blog_comment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    CONSTRAINT fk_blog_comment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_blog_comment_parent FOREIGN KEY (parent_id) REFERENCES blog_comments(id) ON DELETE CASCADE
 );
 
 CREATE INDEX idx_blog_comments_post ON blog_comments(post_id, created_at ASC);
+CREATE INDEX idx_blog_comments_parent ON blog_comments(parent_id);
 
 -- Gộp lượt thích bài viết (blog_post_upvotes) và bình luận (blog_comment_upvotes)
 CREATE TABLE blog_upvotes (
