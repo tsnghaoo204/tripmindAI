@@ -15,9 +15,24 @@ const HIGHLIGHTS = [
 ]
 
 const ROUTES_PREVIEW = [
-  { place: "Đà Lạt", days: "3N2Đ", tag: "Săn mây Cầu Đất", chip: "bg-[#dce5de] text-[#21422e] border-[#bdcebf] dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-500/30" },
-  { place: "Nha Trang", days: "4N3Đ", tag: "Vịnh & Hải sản", chip: "bg-[#dce5ea] text-[#1f4150] border-[#bdced6] dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-500/30" },
-  { place: "Hội An", days: "3N2Đ", tag: "Phố cổ & Cù Lao", chip: "bg-[#ebe0d1] text-[#4e341b] border-[#d7c4ab] dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-500/30" },
+  {
+    place: "Đà Lạt",
+    days: "3N2Đ",
+    tag: "Săn mây Cầu Đất",
+    chip: "bg-[#dce5de] text-[#21422e] border-[#bdcebf] dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-500/30",
+  },
+  {
+    place: "Nha Trang",
+    days: "4N3Đ",
+    tag: "Vịnh & Hải sản",
+    chip: "bg-[#dce5ea] text-[#1f4150] border-[#bdced6] dark:bg-sky-500/15 dark:text-sky-200 dark:border-sky-500/30",
+  },
+  {
+    place: "Hội An",
+    days: "3N2Đ",
+    tag: "Phố cổ & Cù Lao",
+    chip: "bg-[#ebe0d1] text-[#4e341b] border-[#d7c4ab] dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-500/30",
+  },
 ]
 
 /** Warm editorial split layout shared by login and register screens. */
@@ -32,12 +47,33 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
           viewBox="0 0 800 900"
           fill="none"
           preserveAspectRatio="xMidYMid slice"
-          aria-hidden
+          aria-hidden="true"
         >
-          <path d="M-40 180 C160 90 290 250 510 150 C670 75 740 190 860 120" stroke="#1d5c55" strokeOpacity="0.22" strokeWidth="1.5" />
-          <path d="M-40 240 C190 150 320 310 540 210 C690 140 760 260 860 185" stroke="#1d5c55" strokeOpacity="0.16" strokeWidth="1" />
-          <path d="M-40 580 C180 460 340 620 560 510 C710 435 770 540 860 480" stroke="#9c6a32" strokeOpacity="0.22" strokeWidth="1.2" />
-          <path d="M120 710 Q320 420 620 320" stroke="#1d5c55" strokeOpacity="0.35" strokeWidth="2.5" strokeDasharray="6 6" />
+          <path
+            d="M-40 180 C160 90 290 250 510 150 C670 75 740 190 860 120"
+            stroke="#1d5c55"
+            strokeOpacity="0.22"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M-40 240 C190 150 320 310 540 210 C690 140 760 260 860 185"
+            stroke="#1d5c55"
+            strokeOpacity="0.16"
+            strokeWidth="1"
+          />
+          <path
+            d="M-40 580 C180 460 340 620 560 510 C710 435 770 540 860 480"
+            stroke="#9c6a32"
+            strokeOpacity="0.22"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M120 710 Q320 420 620 320"
+            stroke="#1d5c55"
+            strokeOpacity="0.35"
+            strokeWidth="2.5"
+            strokeDasharray="6 6"
+          />
           <circle cx="120" cy="710" r="7" fill="#1d5c55" />
           <circle cx="385" cy="495" r="6" fill="#9c6a32" />
           <circle cx="620" cy="320" r="8" fill="#1d5c55" />
@@ -58,7 +94,8 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
               Nền tảng lập kế hoạch du lịch
             </span>
             <h2 className="font-display text-4xl xl:text-5xl font-semibold leading-[1.15] tracking-tight text-foreground dark:text-white">
-              Thiết kế hành trình <span className="italic text-primary dark:text-amber-200">trọn vẹn</span>, từng điểm dừng rõ nét.
+              Thiết kế hành trình <span className="italic text-primary dark:text-amber-200">trọn vẹn</span>, từng điểm
+              dừng rõ nét.
             </h2>
             <p className="text-sm xl:text-base text-muted-foreground dark:text-teal-100/80 leading-relaxed max-w-md">
               Quản lý lịch trình theo ngày, xem bản đồ tuyến đi, theo dõi ngân sách và lưu giữ kinh nghiệm từ cộng đồng.

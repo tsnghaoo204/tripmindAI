@@ -1,14 +1,7 @@
 import { APP_CONFIG } from "@/config/app.config"
 import { isGoogleMapsLoaded, loadGoogleMaps } from "@/lib/google-maps-loader"
 import L from "leaflet"
-import {
-  Car,
-  Compass,
-  Layers,
-  Loader2,
-  MapPin,
-  RotateCcw,
-} from "lucide-react"
+import { Car, Compass, Layers, Loader2, MapPin, RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 export interface MapPoint {
@@ -177,6 +170,7 @@ export function TripMap({
   }, [mapEngine])
 
   // 2. Initialize Google Map when SDK is ready and engine is 'google'
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ tạo bản đồ một lần; điểm và kiểu bản đồ được cập nhật ở effect 3 và 4
   useEffect(() => {
     if (mapEngine !== "google" || !isGMapReady || !containerRef.current) return
 
@@ -188,9 +182,10 @@ export function TripMap({
     }
 
     if (!gmapInstanceRef.current) {
-      const initialCenter = validPoints.length > 0
-        ? { lat: validPoints[0].latitude, lng: validPoints[0].longitude }
-        : { lat: 16.0544, lng: 108.2022 } // Da Nang default
+      const initialCenter =
+        validPoints.length > 0
+          ? { lat: validPoints[0].latitude, lng: validPoints[0].longitude }
+          : { lat: 16.0544, lng: 108.2022 } // Da Nang default
 
       const map = new google.maps.Map(containerRef.current, {
         center: initialCenter,
@@ -220,7 +215,7 @@ export function TripMap({
 
     return () => {
       // Clear markers and polyline
-      gmapMarkersRef.current.forEach(({ marker }) => marker.setMap(null))
+      for (const { marker } of gmapMarkersRef.current) marker.setMap(null)
       gmapMarkersRef.current = []
       if (gmapPolylineRef.current) {
         gmapPolylineRef.current.setMap(null)
@@ -235,12 +230,13 @@ export function TripMap({
   }, [mapEngine, isGMapReady])
 
   // 3. Update Google Maps elements (Markers, Polyline, Bounds)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: validPoints tính từ points ở mỗi lần render nên chỉ cần theo dõi points
   useEffect(() => {
     const map = gmapInstanceRef.current
     if (mapEngine !== "google" || !map || !isGMapReady) return
 
     // Clear old markers
-    gmapMarkersRef.current.forEach(({ marker }) => marker.setMap(null))
+    for (const { marker } of gmapMarkersRef.current) marker.setMap(null)
     gmapMarkersRef.current = []
 
     // Clear old polyline
@@ -342,32 +338,32 @@ export function TripMap({
   }, [mapEngine, satelliteView, trafficView])
 
   // 5. Leaflet fallback initialization & rendering
+  // biome-ignore lint/correctness/useExhaustiveDependencies: validPoints tính từ points ở mỗi lần render nên chỉ cần theo dõi points
   useEffect(() => {
     if (mapEngine !== "leaflet" || !containerRef.current) return
 
     // Clean up Google Maps if it was initialized
     if (gmapInstanceRef.current) {
-      gmapMarkersRef.current.forEach(({ marker }) => marker.setMap(null))
+      for (const { marker } of gmapMarkersRef.current) marker.setMap(null)
       gmapMarkersRef.current = []
       if (gmapPolylineRef.current) gmapPolylineRef.current.setMap(null)
       gmapInstanceRef.current = null
     }
 
     if (!leafletInstanceRef.current) {
-      const initialCenter: [number, number] = validPoints.length > 0
-        ? [validPoints[0].latitude, validPoints[0].longitude]
-        : [16.0544, 108.2022]
+      const initialCenter: [number, number] =
+        validPoints.length > 0 ? [validPoints[0].latitude, validPoints[0].longitude] : [16.0544, 108.2022]
 
       const map = L.map(containerRef.current, {
         center: initialCenter,
         zoom: 13,
         zoomControl: true,
-        attributionControl: false,
       })
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      // OpenStreetMap không cần khóa API nhưng bắt buộc ghi nguồn
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        subdomains: "abcd",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map)
 
       const layerGroup = L.layerGroup().addTo(map)
@@ -465,7 +461,7 @@ export function TripMap({
         gmapInstanceRef.current.setZoom(15)
       } else if (validPoints.length > 1) {
         const bounds = new google.maps.LatLngBounds()
-        validPoints.forEach((p) => bounds.extend({ lat: p.latitude, lng: p.longitude }))
+        for (const p of validPoints) bounds.extend({ lat: p.latitude, lng: p.longitude })
         gmapInstanceRef.current.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 })
       }
     } else if (mapEngine === "leaflet" && leafletInstanceRef.current && validPoints.length > 0) {
@@ -489,7 +485,11 @@ export function TripMap({
         <button
           type="button"
           onClick={() => setMapEngine((prev) => (prev === "google" ? "leaflet" : "google"))}
-          title={mapEngine === "google" ? "Đang dùng Google Maps. Bấm để đổi sang Leaflet (OSM)" : "Đang dùng Leaflet (OSM). Bấm để đổi sang Google Maps"}
+          title={
+            mapEngine === "google"
+              ? "Đang dùng Google Maps. Bấm để đổi sang Leaflet (OSM)"
+              : "Đang dùng Leaflet (OSM). Bấm để đổi sang Google Maps"
+          }
           className="flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-lg hover:bg-muted transition-colors cursor-pointer"
         >
           {mapEngine === "google" ? (
@@ -514,7 +514,9 @@ export function TripMap({
             onClick={() => setSatelliteView((prev) => !prev)}
             title={satelliteView ? "Chuyển sang bản đồ đường sá" : "Chuyển sang ảnh vệ tinh"}
             className={`p-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-              satelliteView ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              satelliteView
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
@@ -528,7 +530,9 @@ export function TripMap({
             onClick={() => setTrafficView((prev) => !prev)}
             title={trafficView ? "Tắt thông tin tình trạng giao thông" : "Hiển thị mật độ giao thông thực tế"}
             className={`p-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-              trafficView ? "bg-emerald-600 text-white shadow-xs" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              trafficView
+                ? "bg-emerald-600 text-white shadow-xs"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             <Car className="h-3.5 w-3.5" />

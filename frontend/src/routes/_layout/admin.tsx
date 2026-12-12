@@ -30,8 +30,18 @@ function AdminPage() {
 
   const kpis = [
     { label: "Tài khoản", value: users.data?.totalElements ?? "—", icon: Users, accent: "border-t-primary" },
-    { label: "Kế hoạch chuyến đi", value: trips.data?.totalElements ?? "—", icon: Compass, accent: "border-t-emerald-500" },
-    { label: "Nhật ký công cụ", value: tools.data?.totalElements ?? tools.data?.content.length ?? "—", icon: Wrench, accent: "border-t-amber-500" },
+    {
+      label: "Kế hoạch chuyến đi",
+      value: trips.data?.totalElements ?? "—",
+      icon: Compass,
+      accent: "border-t-emerald-500",
+    },
+    {
+      label: "Nhật ký công cụ",
+      value: tools.data?.totalElements ?? tools.data?.content.length ?? "—",
+      icon: Wrench,
+      accent: "border-t-amber-500",
+    },
     { label: "Phiên bản quản trị", value: "v2.0", icon: ShieldCheck, accent: "border-t-sky-500" },
   ]
 
@@ -85,7 +95,8 @@ function AdminPage() {
             <BarChart3 className="h-4 w-4" aria-hidden /> Thống kê vận hành
           </TabsTrigger>
           <TabsTrigger value="tools">
-            <Wrench className="h-4 w-4" aria-hidden /> Nhật ký công cụ ({tools.data?.totalElements ?? tools.data?.content.length ?? "…"})
+            <Wrench className="h-4 w-4" aria-hidden /> Nhật ký công cụ (
+            {tools.data?.totalElements ?? tools.data?.content.length ?? "…"})
           </TabsTrigger>
         </TabsList>
 

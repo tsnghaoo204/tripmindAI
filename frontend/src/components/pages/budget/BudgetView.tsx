@@ -7,7 +7,17 @@ import { Card } from "@/components/ui/card"
 import { queryKeys } from "@/hooks/query-keys"
 import { formatCurrency } from "@/lib/utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { AlertTriangle, Calendar, DollarSign, PieChart, Receipt, ShieldCheck, Trash2, TrendingUp, Wallet } from "lucide-react"
+import {
+  AlertTriangle,
+  Calendar,
+  DollarSign,
+  PieChart,
+  Receipt,
+  ShieldCheck,
+  Trash2,
+  TrendingUp,
+  Wallet,
+} from "lucide-react"
 import { toast } from "sonner"
 import { ExpenseForm } from "./ExpenseForm"
 import { EXPENSE_CATEGORIES, categoryLabel } from "./budget-categories"
@@ -97,9 +107,7 @@ export function BudgetView({ tripId }: BudgetViewProps) {
   const estPct = budgetTarget > 0 ? Math.min(100, Math.round((summary.estimatedTotal / budgetTarget) * 100)) : 0
 
   const byCategory = EXPENSE_CATEGORIES.map((c) => {
-    const sum = expenses
-      .filter((e) => e.category === c.id)
-      .reduce((acc, e) => acc + (e.amount || 0), 0)
+    const sum = expenses.filter((e) => e.category === c.id).reduce((acc, e) => acc + (e.amount || 0), 0)
     return { id: c.id as ExpenseCategory, label: c.label, total: sum }
   }).filter((row) => row.total > 0)
 
@@ -149,7 +157,9 @@ export function BudgetView({ tripId }: BudgetViewProps) {
           </div>
           <div
             className={`text-2xl font-extrabold tabular-nums ${
-              summary.remaining != null && summary.remaining < 0 ? "text-destructive" : "text-emerald-600 dark:text-emerald-400"
+              summary.remaining != null && summary.remaining < 0
+                ? "text-destructive"
+                : "text-emerald-600 dark:text-emerald-400"
             }`}
           >
             {formatCurrency(summary.remaining, currency)}
@@ -199,7 +209,9 @@ export function BudgetView({ tripId }: BudgetViewProps) {
                 <div className="space-y-1.5">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Dự toán theo lịch trình</span>
-                    <span className="font-semibold tabular-nums">{formatCurrency(summary.estimatedTotal, currency)}</span>
+                    <span className="font-semibold tabular-nums">
+                      {formatCurrency(summary.estimatedTotal, currency)}
+                    </span>
                   </div>
                   <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden">
                     <div

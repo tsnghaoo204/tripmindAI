@@ -10,18 +10,7 @@ import { formatCurrency, formatDateRange } from "@/lib/utils"
 import { PROMPT_MAX_LENGTH } from "@/lib/validation"
 import { useQueryClient } from "@tanstack/react-query"
 import { Link, createFileRoute } from "@tanstack/react-router"
-import {
-  ArrowUpRight,
-  Calendar,
-  Compass,
-  MapPin,
-  Plus,
-  Search,
-  Sparkles,
-  Users,
-  Wallet,
-  Wand2,
-} from "lucide-react"
+import { ArrowUpRight, Calendar, Compass, MapPin, Plus, Search, Sparkles, Users, Wallet, Wand2 } from "lucide-react"
 import { useMemo, useState } from "react"
 
 export const Route = createFileRoute("/_layout/")({
@@ -31,7 +20,10 @@ export const Route = createFileRoute("/_layout/")({
 const QUICK_IDEA_CHIPS = [
   { label: "Nha Trang 2N1Đ", prompt: "tôi muốn lên kế hoạch đi nha trang 2 ngày 1 đêm" },
   { label: "Đà Lạt 3N2Đ", prompt: "tôi muốn đi đà lạt 3 ngày 2 đêm cùng người yêu, ngân sách 5 triệu" },
-  { label: "Phú Quốc gia đình", prompt: "kế hoạch đi phú quốc 4 ngày 3 đêm cho gia đình có 2 bé nhỏ, ngân sách 15 triệu" },
+  {
+    label: "Phú Quốc gia đình",
+    prompt: "kế hoạch đi phú quốc 4 ngày 3 đêm cho gia đình có 2 bé nhỏ, ngân sách 15 triệu",
+  },
   { label: "Quy Nhơn 3N2Đ", prompt: "đi quy nhơn 3 ngày 2 đêm 2 người, ngân sách 6 triệu, ăn chay" },
   { label: "Côn Đảo 3N2Đ", prompt: "lên kế hoạch đi côn đảo 3 ngày 2 đêm cho 4 người" },
 ]
@@ -264,7 +256,9 @@ function DashboardPage() {
                           {trip.name}
                         </h3>
                       </div>
-                      <ArrowUpRight className={`h-4 w-4 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 ${visual.titleText}`} />
+                      <ArrowUpRight
+                        className={`h-4 w-4 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 ${visual.titleText}`}
+                      />
                     </div>
                   </div>
 

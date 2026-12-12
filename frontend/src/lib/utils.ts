@@ -35,7 +35,12 @@ export function formatDateRange(startDate: string, endDate: string): string {
  */
 export function resolveImageUrl(path?: string | null): string {
   if (!path) return ""
-  if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:") || path.startsWith("blob:")) {
+  if (
+    path.startsWith("http://") ||
+    path.startsWith("https://") ||
+    path.startsWith("data:") ||
+    path.startsWith("blob:")
+  ) {
     return path
   }
   const clean = path.startsWith("/") ? path.slice(1) : path

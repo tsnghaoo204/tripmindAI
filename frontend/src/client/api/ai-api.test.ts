@@ -48,7 +48,9 @@ describe("aiApi.streamChat", () => {
         'event: done\ndata: {"messageId":"MSG0000003","conversationId":"CONV0000042"}\n\n',
       ]),
     )
-    expect(callbacks.onProposal).toHaveBeenCalledWith(expect.objectContaining({ proposalId: "PROP0000007", changes: 2 }))
+    expect(callbacks.onProposal).toHaveBeenCalledWith(
+      expect.objectContaining({ proposalId: "PROP0000007", changes: 2 }),
+    )
     expect(callbacks.onDone).toHaveBeenCalledTimes(1)
     expect(callbacks.onDone).toHaveBeenCalledWith({ messageId: "MSG0000003", conversationId: "CONV0000042" })
     expect(callbacks.onError).not.toHaveBeenCalled()

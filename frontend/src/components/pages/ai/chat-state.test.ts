@@ -8,7 +8,13 @@ import {
   setProposalStatus,
 } from "./chat-state"
 
-const event = { proposalId: "PROP0000009", summary: "Đổi quán ăn", estimatedCostDelta: -50000, travelTimeDelta: 12, changes: 3 }
+const event = {
+  proposalId: "PROP0000009",
+  summary: "Đổi quán ăn",
+  estimatedCostDelta: -50000,
+  travelTimeDelta: 12,
+  changes: 3,
+}
 
 function streaming(): ChatMessageItem[] {
   return [{ id: "a", role: "assistant", text: "", proposals: [], streaming: true }]

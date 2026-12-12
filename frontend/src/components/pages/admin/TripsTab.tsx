@@ -74,7 +74,10 @@ export function TripsTab() {
         </div>
         <div className="flex items-center gap-2">
           <div className="relative w-48 sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground"
+              aria-hidden
+            />
             <Input
               aria-label="Tìm chuyến đi"
               placeholder="Tìm tên chuyến, điểm đến, mã..."

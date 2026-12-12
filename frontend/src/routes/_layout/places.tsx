@@ -68,10 +68,12 @@ function getCategoryStyle(category?: string | null) {
       label: "Ẩm thực",
       icon: Utensils,
       banner: "from-[#ebe1d3] via-[#f0e8db] to-[#e3d4c0] dark:from-[#3b1c0e] dark:via-[#6b3216] dark:to-[#4a2210]",
-      badgeClass: "bg-[#f6f4ee]/85 text-[#4e341b] border-[#d7c4ab] dark:bg-amber-400/20 dark:text-amber-100 dark:border-amber-300/30",
+      badgeClass:
+        "bg-[#f6f4ee]/85 text-[#4e341b] border-[#d7c4ab] dark:bg-amber-400/20 dark:text-amber-100 dark:border-amber-300/30",
       iconColor: "text-[#8a5d2e]/30 dark:text-amber-200/25",
       coordColor: "text-[#5c4228]/70 dark:text-white/70",
-      ratingClass: "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#d7c4ab] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
+      ratingClass:
+        "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#d7c4ab] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
     }
   }
   if (kind === "CAFE") {
@@ -79,10 +81,12 @@ function getCategoryStyle(category?: string | null) {
       label: "Cà phê",
       icon: Coffee,
       banner: "from-[#e7dfd7] via-[#ede6df] to-[#ddd1c4] dark:from-[#2d1e17] dark:via-[#543728] dark:to-[#3a251b]",
-      badgeClass: "bg-[#f6f4ee]/85 text-[#473328] border-[#d1c0b2] dark:bg-orange-400/20 dark:text-orange-100 dark:border-orange-300/30",
+      badgeClass:
+        "bg-[#f6f4ee]/85 text-[#473328] border-[#d1c0b2] dark:bg-orange-400/20 dark:text-orange-100 dark:border-orange-300/30",
       iconColor: "text-[#7d5843]/30 dark:text-orange-200/25",
       coordColor: "text-[#593e30]/70 dark:text-white/70",
-      ratingClass: "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#d1c0b2] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
+      ratingClass:
+        "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#d1c0b2] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
     }
   }
   if (kind === "LODGING") {
@@ -90,20 +94,24 @@ function getCategoryStyle(category?: string | null) {
       label: "Lưu trú",
       icon: BedDouble,
       banner: "from-[#dce4ec] via-[#e5ebf0] to-[#d0dce7] dark:from-[#172136] dark:via-[#24395e] dark:to-[#1b2944]",
-      badgeClass: "bg-[#f6f4ee]/85 text-[#223950] border-[#becbd9] dark:bg-sky-400/20 dark:text-sky-100 dark:border-sky-300/30",
+      badgeClass:
+        "bg-[#f6f4ee]/85 text-[#223950] border-[#becbd9] dark:bg-sky-400/20 dark:text-sky-100 dark:border-sky-300/30",
       iconColor: "text-[#3c5a78]/30 dark:text-sky-200/25",
       coordColor: "text-[#2c4359]/70 dark:text-white/70",
-      ratingClass: "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#becbd9] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
+      ratingClass:
+        "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#becbd9] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
     }
   }
   return {
     label: "Tham quan",
     icon: Compass,
     banner: "from-[#dae6e2] via-[#e3ece8] to-[#cddcd7] dark:from-[#0b3135] dark:via-[#135359] dark:to-[#0e3f45]",
-    badgeClass: "bg-[#f6f4ee]/85 text-[#1c443e] border-[#bad0ca] dark:bg-teal-400/20 dark:text-teal-100 dark:border-teal-300/30",
+    badgeClass:
+      "bg-[#f6f4ee]/85 text-[#1c443e] border-[#bad0ca] dark:bg-teal-400/20 dark:text-teal-100 dark:border-teal-300/30",
     iconColor: "text-[#2d635a]/28 dark:text-teal-200/25",
     coordColor: "text-[#224e47]/70 dark:text-white/70",
-    ratingClass: "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#bad0ca] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
+    ratingClass:
+      "bg-[#f6f4ee]/85 text-[#7a4f23] border border-[#bad0ca] dark:bg-black/35 dark:text-amber-300 dark:border-white/10",
   }
 }
 
@@ -242,8 +250,13 @@ function PlacesPage() {
         key={place.id}
         className="card-hover-effect overflow-hidden border-border/80 hover:border-primary/45 flex flex-col group"
       >
-        <div className={`h-36 relative bg-gradient-to-br ${cat.banner} p-4 flex flex-col justify-between overflow-hidden border-b border-border/50`}>
-          <CatIcon className={`pointer-events-none absolute -right-3 -bottom-3 h-24 w-24 ${cat.iconColor}`} aria-hidden />
+        <div
+          className={`h-36 relative bg-gradient-to-br ${cat.banner} p-4 flex flex-col justify-between overflow-hidden border-b border-border/50`}
+        >
+          <CatIcon
+            className={`pointer-events-none absolute -right-3 -bottom-3 h-24 w-24 ${cat.iconColor}`}
+            aria-hidden
+          />
 
           <div className="relative z-10 flex items-center justify-between gap-2">
             <Badge variant="outline" className={`text-[11px] px-2.5 py-0.5 backdrop-blur-md ${cat.badgeClass}`}>
@@ -274,7 +287,9 @@ function PlacesPage() {
                 {Number(place.latitude).toFixed(2)}°N · {Number(place.longitude).toFixed(2)}°E
               </span>
             )}
-            <div className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-bold backdrop-blur-md tabular-nums ${cat.ratingClass}`}>
+            <div
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-bold backdrop-blur-md tabular-nums ${cat.ratingClass}`}
+            >
               <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
               <span>{place.rating != null ? Number(place.rating).toFixed(1) : "4.5"}</span>
             </div>
