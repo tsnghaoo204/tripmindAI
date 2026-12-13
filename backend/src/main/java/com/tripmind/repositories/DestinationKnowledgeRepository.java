@@ -64,6 +64,9 @@ public interface DestinationKnowledgeRepository extends JpaRepository<Destinatio
             Pageable pageable
     );
 
+    /** Các mẹo được trích từ một bài viết, nhận ra qua đuôi đường dẫn nguồn. */
+    List<DestinationKnowledgeEntity> findBySourceUrlEndingWith(String suffix);
+
     @Query("SELECT DISTINCT k.destinationName FROM DestinationKnowledgeEntity k ORDER BY k.destinationName ASC")
     List<String> findDistinctDestinationNames();
 }

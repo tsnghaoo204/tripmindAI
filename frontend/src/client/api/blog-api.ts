@@ -50,10 +50,13 @@ export const blogApi = {
     request<UpvoteResult>(`/api/blog/comments/${commentId}/upvote`, { method: "POST" }),
 
   extractKnowledge: (postId: string) =>
-    request<ExtractedKnowledge>(`/api/admin/blog/posts/${postId}/extract-knowledge`, { method: "POST" }),
+    request<ExtractedKnowledge[]>(`/api/admin/blog/posts/${postId}/extract-knowledge`, { method: "POST" }),
 
-  convertToKnowledge: (postId: string, data: KnowledgeRequest) =>
-    request<DestinationKnowledge>(`/api/admin/blog/posts/${postId}/convert-to-knowledge`, { method: "POST", data }),
+  convertToKnowledge: (postId: string, items: KnowledgeRequest[]) =>
+    request<DestinationKnowledge[]>(`/api/admin/blog/posts/${postId}/convert-to-knowledge`, {
+      method: "POST",
+      data: { items },
+    }),
 
   generateTripRecap: (tripId: string) =>
     request<import("../types").TripRecapResponse>(`/api/blog/trips/${tripId}/recap`, { method: "POST" }),

@@ -136,7 +136,7 @@ public class DestinationKnowledgeService {
      */
     @Transactional(readOnly = true)
     public String getFormattedKnowledgeForPrompt(DestinationEntity destination) {
-        List<DestinationKnowledgeEntity> items = activeFor(destination, 8);
+        List<DestinationKnowledgeEntity> items = activeFor(destination, 20);
 
         if (items.isEmpty()) {
             return "";
