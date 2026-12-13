@@ -27,6 +27,10 @@ final class ItineraryTransportFixer {
 
     /** Nghỉ sau khi xuống xe/máy bay trước hoạt động đầu tiên. */
     static final int REST_AFTER_ARRIVAL_MINUTES = 60;
+    /** Khoảng đệm đi lại khi dời một hoạt động vào chỗ trống. */
+    private static final int MOVE_BUFFER_MINUTES = 15;
+    /** Hoạt động dời giờ phải xong trước giờ này (điểm tham quan thường đóng cửa chiều tối). */
+    private static final LocalTime LATEST_MOVED_END = LocalTime.of(17, 30);
     private static final LocalTime DEFAULT_SHORT_START = LocalTime.of(6, 30);
     private static final LocalTime DEFAULT_RETURN_START = LocalTime.of(14, 0);
 
@@ -169,9 +173,13 @@ final class ItineraryTransportFixer {
         return sb.toString();
     }
 
-    /** Bỏ hoạt động trước khi tới nơi; nơi ở thì dời giờ nhận phòng sang sau giờ tới. */
+    /**
+     * Hoạt động xếp trước khi tới nơi: nơi ở thì dời giờ nhận phòng, điểm tham quan thì dời vào chỗ trống đầu
+     * tiên sau giờ tới; không còn chỗ trống, hoặc là bữa ăn hay săn mây/bình minh đã lỡ giờ, thì bỏ.
+     */
     private static void dropBeforeArrival(List<ProposalChange> changes, ProposalChange outbound, int arriveDay,
                                           LocalTime ready, List<ItineraryGenerationService.Rejected> rejected) {
+        List<Add> early = new ArrayList<>();
         for (int i = 0; i < changes.size(); i++) {
             if (!(changes.get(i) instanceof Add a) || changes.get(i) == outbound) {
                 continue;
@@ -187,11 +195,88 @@ final class ItineraryTransportFixer {
                         a.estimatedCost(), a.costSource(), a.notes(), a.reason()));
                 continue;
             }
-            rejected.add(new ItineraryGenerationService.Rejected(a.dayNumber(), a.title(),
-                    a.place() == null ? null : a.place().name(), inTransit ? "IN_TRANSIT" : "BEFORE_ARRIVAL"));
             changes.remove(i);
             i--;
+            if (!inTransit && a.activityType() == ActivityType.SIGHTSEEING && !isSunrise(a)) {
+                early.add(a);
+                continue;
+            }
+            rejected.add(new ItineraryGenerationService.Rejected(a.dayNumber(), a.title(),
+                    a.place() == null ? null : a.place().name(), inTransit ? "IN_TRANSIT" : "BEFORE_ARRIVAL"));
         }
+        // Dời sau khi đã dọn xong, để chỗ của các mục bị bỏ cũng được tính là trống
+        for (Add a : early) {
+            Optional<Add> moved = moveAfter(changes, a, ready);
+            if (moved.isPresent()) {
+                changes.add(moved.get());
+            } else {
+                rejected.add(new ItineraryGenerationService.Rejected(a.dayNumber(), a.title(),
+                        a.place() == null ? null : a.place().name(), "BEFORE_ARRIVAL"));
+            }
+        }
+    }
+
+    private static boolean isSunrise(Add a) {
+        String text = (a.title() + " " + a.notes()).toLowerCase();
+        return text.contains("săn mây") || text.contains("bình minh") || text.contains("mặt trời mọc");
+    }
+
+    /** Giữ nguyên thời lượng nếu đủ chỗ; chỗ trống hẹp hơn thì rút ngắn, nhưng không dưới 1 giờ. */
+    private static Optional<Add> moveAfter(List<ProposalChange> changes, Add a, LocalTime ready) {
+        long wanted = a.endTime() != null && a.endTime().isAfter(a.startTime())
+                ? minutesOf(a.endTime()) - minutesOf(a.startTime()) : 90;
+        long shortest = Math.min(wanted, 60);
+        // Chưa có bữa trưa thì chừa 12:00-13:00 để bước bù bữa còn chỗ chèn
+        boolean keepLunch = !hasMeal(changes, a.dayNumber(), Meal.LUNCH);
+        for (long start = minutesOf(roundUp15(minutesOf(ready))); start + shortest <= minutesOf(LATEST_MOVED_END); start += 15) {
+            for (long length = wanted; length >= shortest; length -= 15) {
+                long end = start + length;
+                if (keepLunch && start < 13 * 60 && end > 12 * 60) {
+                    continue;
+                }
+                if (end <= minutesOf(LATEST_MOVED_END) && isFree(changes, a.dayNumber(),
+                        timeOf(start - MOVE_BUFFER_MINUTES), timeOf(end + MOVE_BUFFER_MINUTES))) {
+                    return Optional.of(new Add(a.dayNumber(), a.title(), a.activityType(), a.place(), timeOf(start),
+                            timeOf(end), a.estimatedCost(), a.costSource(), a.notes(), a.reason()));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Giờ nhận phòng rơi vào giữa một hoạt động khác thì lùi tới khi hoạt động đó xong. */
+    static void separateCheckIn(List<ProposalChange> changes) {
+        for (int i = 0; i < changes.size(); i++) {
+            if (!(changes.get(i) instanceof Add a) || a.activityType() != ActivityType.ACCOMMODATION || a.startTime() == null) {
+                continue;
+            }
+            LocalTime time = a.startTime();
+            Optional<LocalTime> busyUntil = busyUntil(changes, a.dayNumber(), time);
+            while (busyUntil.isPresent()) {
+                time = busyUntil.get();
+                busyUntil = busyUntil(changes, a.dayNumber(), time);
+            }
+            if (!time.equals(a.startTime())) {
+                LocalTime end = a.endTime() != null && a.endTime().isAfter(time) ? a.endTime() : null;
+                changes.set(i, new Add(a.dayNumber(), a.title(), a.activityType(), a.place(), time, end,
+                        a.estimatedCost(), a.costSource(), a.notes(), a.reason()));
+            }
+        }
+    }
+
+    private static Optional<LocalTime> busyUntil(List<ProposalChange> changes, int day, LocalTime time) {
+        for (ProposalChange c : changes) {
+            if (c instanceof Add a && a.dayNumber() == day && a.activityType() != ActivityType.ACCOMMODATION
+                    && a.startTime() != null && a.endTime() != null
+                    && !a.startTime().isAfter(time) && a.endTime().isAfter(time)) {
+                return Optional.of(a.endTime());
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static LocalTime timeOf(long minuteOfDay) {
+        return LocalTime.of((int) (minuteOfDay / 60), (int) (minuteOfDay % 60));
     }
 
     private static void dropAfterDeparture(List<ProposalChange> changes, ProposalChange ret, LocalTime depart,

@@ -199,6 +199,9 @@ public class ActivityAlternativeService {
                     ? costEstimator.suggest(p.getPriceLevel() != null ? p.getPriceLevel().intValue() : tier.priceLevel(),
                     ActivityType.FOOD, travelers, currency)
                     : balancedCost == null ? null : Math.round(balancedCost * tier.lodgingFactor());
+            if (food) {
+                cost = keepTierOrder(tier.code(), cost, balancedCost);
+            }
             alts.add(ActivityAlternativeEntity.builder()
                     .activity(ref)
                     .place(p)
@@ -215,6 +218,19 @@ public class ActivityAlternativeService {
         }
         alts.sort(Comparator.comparingInt(a -> List.of("BUDGET", BALANCED, "PREMIUM").indexOf(a.getTier())));
         return alts;
+    }
+
+    /**
+     * Mức giá Google quá thô nên nhiều quán cùng ra một con số; giữ cho lựa chọn tiết kiệm luôn rẻ hơn và
+     * lựa chọn cao cấp luôn đắt hơn mức đang chọn. Đây vẫn là số ước tính.
+     */
+    static Long keepTierOrder(String tier, Long cost, Long balanced) {
+        if (cost == null || balanced == null || balanced <= 0) {
+            return cost;
+        }
+        return "BUDGET".equals(tier)
+                ? (cost < balanced ? cost : balanced * 7 / 10)
+                : (cost > balanced ? cost : balanced * 3 / 2);
     }
 
     public ActivityAlternativeResponse toResponse(ActivityAlternativeEntity entity) {

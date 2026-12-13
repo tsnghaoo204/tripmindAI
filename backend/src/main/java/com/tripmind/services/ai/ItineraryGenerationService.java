@@ -957,8 +957,8 @@ public class ItineraryGenerationService {
                 }
 
                 String activityTitle = truncate(item.title().strip(), 200);
-                if (place != null && !activityTitle.toLowerCase().contains(place.name().toLowerCase())) {
-                    activityTitle = activityTitle + " (" + place.name() + ")";
+                if (place != null) {
+                    activityTitle = titleWithPlace(activityTitle, type, place.name());
                 }
                 String reasonStr = place == null ? null : pooled != null
                         ? (pooled.category().contains("cộng đồng")
@@ -988,8 +988,24 @@ public class ItineraryGenerationService {
         ItineraryTransportFixer.fillMissingMeals(changes, days, presence, restaurants,
                 place -> costEstimator.estimate(place.priceLevel(), ActivityType.FOOD, trip.getTravelers(), trip.getCurrency())
                         .getSuggested());
+        ItineraryTransportFixer.separateCheckIn(changes);
         sortByDayAndTime(changes);
         return changes;
+    }
+
+    /**
+     * Tiêu đề phải nhắc đúng địa điểm đã gắn. Bữa ăn và nơi ở dạng "Ăn trưa tại X" thì thay X bằng tên thật,
+     * vì X có thể là quán khác hoặc "khách sạn" chung chung; còn lại thì ghi thêm tên trong ngoặc.
+     */
+    static String titleWithPlace(String title, ActivityType type, String placeName) {
+        if (title.toLowerCase().contains(placeName.toLowerCase())) {
+            return title;
+        }
+        int at = title.toLowerCase().indexOf(" tại ");
+        if (at > 0 && (type == ActivityType.FOOD || type == ActivityType.ACCOMMODATION)) {
+            return truncate(title.substring(0, at) + " tại " + placeName, 200);
+        }
+        return title + " (" + placeName + ")";
     }
 
     /**
