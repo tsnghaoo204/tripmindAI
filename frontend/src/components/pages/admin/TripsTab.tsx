@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "@/contexts/auth-context"
 import { queryKeys } from "@/hooks/query-keys"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -15,11 +16,14 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { AdminQueryError } from "./AdminQueryError"
 import { EditTripDialog } from "./EditTripDialog"
+import { TripInfoDialog } from "./TripInfoDialog"
 
 export const adminTripsQuery = {
   queryKey: queryKeys.admin.trips,
   queryFn: () => adminApi.getTrips(0, 50),
 }
+
+const VIEW_BUTTON = "h-7 px-2 text-xs gap-1 border-primary/30 text-primary hover:bg-primary/10 cursor-pointer"
 
 const PHASE_BADGE = {
   DURING: { label: "ĐANG ĐI", className: "border-emerald-500/40 text-emerald-500 bg-emerald-500/10 font-bold" },
@@ -28,10 +32,12 @@ const PHASE_BADGE = {
 }
 
 export function TripsTab() {
+  const { user: me } = useAuth()
   const queryClient = useQueryClient()
   const { data, isPending, isError, error } = useQuery(adminTripsQuery)
   const [search, setSearch] = useState("")
   const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [viewingTrip, setViewingTrip] = useState<AdminTripRow | null>(null)
   const [editingTrip, setEditingTrip] = useState<AdminTripRow | null>(null)
   const [deletingTrip, setDeletingTrip] = useState<AdminTripRow | null>(null)
 
@@ -147,20 +153,23 @@ export function TripsTab() {
                     <td className="p-3 font-semibold">{t.activityCount || 0} mục</td>
                     <td className="p-3 text-right">
                       <div className="inline-flex items-center gap-1">
-                        <Button
-                          asChild
-                          size="sm"
-                          variant="outline"
-                          className="h-7 px-2 text-xs gap-1 border-primary/30 text-primary hover:bg-primary/10 cursor-pointer"
-                        >
-                          <Link
-                            to="/trips/$tripId"
-                            params={{ tripId: String(t.id) }}
+                        {t.userId === me?.id ? (
+                          <Button asChild size="sm" variant="outline" className={VIEW_BUTTON}>
+                            <Link to="/trips/$tripId" params={{ tripId: t.id }} aria-label={`Xem chuyến ${t.name}`}>
+                              <Eye className="h-3 w-3" /> Xem
+                            </Link>
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setViewingTrip(t)}
+                            className={VIEW_BUTTON}
                             aria-label={`Xem chuyến ${t.name}`}
                           >
                             <Eye className="h-3 w-3" /> Xem
-                          </Link>
-                        </Button>
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           variant="outline"
@@ -190,6 +199,11 @@ export function TripsTab() {
         </table>
       </div>
 
+      <TripInfoDialog
+        trip={viewingTrip}
+        phaseLabel={viewingTrip?.phase ? PHASE_BADGE[viewingTrip.phase].label : "Tự động theo ngày"}
+        onClose={() => setViewingTrip(null)}
+      />
       <EditTripDialog trip={editingTrip} onClose={() => setEditingTrip(null)} />
       <CreateTripModal
         isOpen={isCreateOpen}
