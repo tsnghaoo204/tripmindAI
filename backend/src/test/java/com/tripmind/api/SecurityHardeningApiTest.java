@@ -98,11 +98,25 @@ class SecurityHardeningApiTest extends IntegrationTest {
         llm.reset();
         llm.thenText("{\"title\":\"Mi Quang\",\"content\":\"Nen an o cho Han\",\"category\":\"FOOD\",\"sourceName\":\"gia mao\"}");
         JsonNode extracted = call(post("/api/admin/blog/posts/" + postId + "/extract-knowledge"), admin, null, 200)
-                .get("data");
+                .at("/data/0");
         assertThat(extracted.get("sourceSnippet").asText()).contains("An mi Quang");
         assertThat(extracted.get("sourceName").asText()).isEqualTo("Cộng đồng TripMind - Sec Tester");
         String prompt = llm.prompts().get(llm.prompts().size() - 1).getContents();
         assertThat(prompt).contains("<untrusted_post>").contains("</untrusted_post>");
+
+        // Lưu hàng loạt; lưu lại thì mẹo cũ của bài được thay, không nhân đôi
+        String city = "Batch-" + postId;
+        Map<String, Object> tip = Map.of("destinationName", city, "category", "FOOD", "title", "T", "content", "C",
+                "sourceUrl", "https://tripmind.test/community?post=" + postId);
+        String convert = "/api/admin/blog/posts/" + postId + "/convert-to-knowledge";
+        call(post(convert), other.token(), Map.of("items", List.of(tip)), 403);
+        call(post(convert), admin, Map.of("items", List.of()), 400);
+        assertThat(call(post(convert), admin, Map.of("items", List.of(tip, tip, tip)), 201).get("data")).hasSize(3);
+        String keptId = call(post(convert), admin, Map.of("items", List.of(tip)), 201).at("/data/0/id").asText();
+        JsonNode saved = get("/api/admin/knowledge?destination=" + city, admin, 200).at("/data/content");
+        assertThat(saved).hasSize(1);
+        assertThat(saved.get(0).get("id").asText()).isEqualTo(keptId);
+        assertThat(get("/api/blog/posts/" + postId, null, 200).at("/data/convertedKnowledgeId").asText()).isEqualTo(keptId);
 
         call(delete("/api/blog/posts/" + postId), admin, null, 200);
         get("/api/blog/posts/" + postId, null, 404);
