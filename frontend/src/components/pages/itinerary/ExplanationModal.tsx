@@ -36,6 +36,7 @@ const REASON_LABELS: Record<string, string> = {
   IN_TRANSIT: "Lúc đó đoàn còn đang trên đường tới",
   BEFORE_ARRIVAL: "Trước giờ tới nơi (cần nghỉ sau chặng đi)",
   AFTER_DEPARTURE: "Sau giờ khởi hành chặng về",
+  SUNRISE_TOO_LATE: "Giờ này trời đã sáng, không còn săn mây được",
 }
 
 const TOOL_LABELS: Record<string, string> = {

@@ -31,6 +31,8 @@ final class ItineraryTransportFixer {
     private static final int MOVE_BUFFER_MINUTES = 15;
     /** Hoạt động dời giờ phải xong trước giờ này (điểm tham quan thường đóng cửa chiều tối). */
     private static final LocalTime LATEST_MOVED_END = LocalTime.of(17, 30);
+    /** Bắt đầu từ giờ này trở đi thì không còn là săn mây hay ngắm bình minh. */
+    private static final LocalTime SUNRISE_TOO_LATE = LocalTime.of(7, 30);
     private static final LocalTime DEFAULT_SHORT_START = LocalTime.of(6, 30);
     private static final LocalTime DEFAULT_RETURN_START = LocalTime.of(14, 0);
 
@@ -216,8 +218,34 @@ final class ItineraryTransportFixer {
         }
     }
 
+    /**
+     * Săn mây, ngắm bình minh xếp khi trời đã sáng hẳn: nơi đó vẫn đáng ghé thì giữ thành điểm tham quan thường
+     * (bỏ ghi chú cũ vì nói về việc đi từ lúc trời tối); không có địa điểm, hoặc chính nó là tour săn mây, thì bỏ.
+     */
+    static void fixLateSunrise(List<ProposalChange> changes, List<ItineraryGenerationService.Rejected> rejected) {
+        for (int i = 0; i < changes.size(); i++) {
+            if (!(changes.get(i) instanceof Add a) || a.activityType() != ActivityType.SIGHTSEEING
+                    || a.startTime() == null || a.startTime().isBefore(SUNRISE_TOO_LATE) || !mentionsSunrise(a.title())) {
+                continue;
+            }
+            if (a.place() != null && !mentionsSunrise(a.place().name())) {
+                changes.set(i, new Add(a.dayNumber(), "Tham quan " + a.place().name(), a.activityType(), a.place(),
+                        a.startTime(), a.endTime(), a.estimatedCost(), a.costSource(), null, a.reason()));
+            } else {
+                rejected.add(new ItineraryGenerationService.Rejected(a.dayNumber(), a.title(),
+                        a.place() == null ? null : a.place().name(), "SUNRISE_TOO_LATE"));
+                changes.remove(i);
+                i--;
+            }
+        }
+    }
+
     private static boolean isSunrise(Add a) {
-        String text = (a.title() + " " + a.notes()).toLowerCase();
+        return mentionsSunrise(a.title() + " " + a.notes());
+    }
+
+    private static boolean mentionsSunrise(String value) {
+        String text = value.toLowerCase();
         return text.contains("săn mây") || text.contains("bình minh") || text.contains("mặt trời mọc");
     }
 

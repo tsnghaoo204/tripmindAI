@@ -978,6 +978,7 @@ public class ItineraryGenerationService {
         ItineraryTransportFixer.Presence presence = ItineraryTransportFixer.enforce(changes, days, leg,
                 travelPlan.transportMode(), trip.getGroupProfile(), travelPlan.arrivalTime() != null,
                 travelPlan.departureTime() != null, rejected);
+        ItineraryTransportFixer.fixLateSunrise(changes, rejected);
         fillMissingNights(changes, days, presence.transitNights());
         List<PlaceRef> restaurants = pool.values().stream()
                 .filter(pp -> "nhà hàng".equals(pp.category()))
